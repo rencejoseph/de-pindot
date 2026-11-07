@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>de-pindot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-900 text-zinc-100 font-mono h-screen flex flex-col justify-between p-8">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center max-w-4xl mx-auto w-full">
+        <h1 class="text-2xl font-bold tracking-wider text-emerald-400">de-pindot</h1>
+        <div id="stats" class="text-zinc-400 space-x-4 text-lg">
+            <span>WPM: <strong id="wpm" class="text-white">0</strong></span>
+            <span>Accuracy: <strong id="accuracy" class="text-white">100</strong>%</span>
+            <span>Time: <strong id="timer" class="text-white">30</strong>s</span>
+        </div>
+    </header>
+
+    <!-- Typing Area -->
+    <main class="max-w-4xl mx-auto w-full text-xl leading-relaxed tracking-wide select-none">
+        <div id="word-display" class="bg-zinc-800/50 p-8 rounded-xl border border-zinc-700/50 flex flex-wrap gap-2 h-40 overflow-hidden text-zinc-400">
+            <!-- Words will be dynamically injected here via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer / Controls -->
+    <footer class="text-center text-zinc-500 text-sm">
+        <p>Press any key to start typing. Built with vanilla JS & Tailwind.</p>
+    </footer>
+
+    <!-- Core Script -->
+    <script>
+        const sampleWords = ["code", "secure", "python", "system", "script", "network", "buffer", "packet", "audit", "syntax", "devsecops", "firewall", "binary", "engine", "commit"];
+        const wordDisplay = document.getElementById("word-display");
+
+        // Populate initial words
+        function loadWords() {
+            wordDisplay.innerHTML = "";
+            sampleWords.forEach((word, wordIndex) => {
+                const wordSpan = document.createElement("span");
+                wordSpan.className = "word relative inline-block";
+                if (wordIndex === 0) wordSpan.classList.add("border-b-2", "border-emerald-400"); // Active word indicator
+
+                word.split("").forEach((char, charIndex) => {
+                    const charSpan = document.createElement("span");
+                    charSpan.className = "char";
+                    charSpan.textContent = char;
+                    if (wordIndex === 0 && charIndex === 0) charSpan.classList.add("text-white", "bg-zinc-700");
+                    wordSpan.appendChild(charSpan);
+                });
+
+                wordDisplay.appendChild(wordSpan);
+                // Add a space span between words
+                const spaceSpan = document.createElement("span");
+                spaceSpan.textContent = " ";
+                wordDisplay.appendChild(spaceSpan);
+            });
+        }
+
+        loadWords();
+    </script>
+</body>
+</html>
