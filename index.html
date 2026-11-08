@@ -200,6 +200,15 @@
             color: #854d0e;
         }
 
+        .light-mode #settings-toggle {
+            color: #854d0e;
+        }
+
+        .light-mode #settings-toggle:hover {
+            background-color: #e4e4e7;
+            color: #713f12;
+        }
+
         .light-mode #theme-toggle .moon-icon {
             display: block;
         }
@@ -215,7 +224,165 @@
         .light-mode #theme-toggle .sun-icon {
             display: none;
         }
+
+        body {
+            --app-accent: #34d399;
+            --app-accent-hover: #6ee7b7;
+            --app-accent-soft: #064e3b;
+            --app-accent-ring: #a7f3d0;
+        }
+
+        body.light-mode {
+            --app-accent: #a16207;
+            --app-accent-hover: #854d0e;
+            --app-accent-soft: #fef3c7;
+            --app-accent-ring: #a16207;
+        }
+
+        body[data-accent="sunflower"]:not(.light-mode) {
+            --app-accent: #fbbf24;
+            --app-accent-hover: #fcd34d;
+            --app-accent-soft: #78350f;
+            --app-accent-ring: #fde68a;
+        }
+
+        body[data-accent="blue"]:not(.light-mode) {
+            --app-accent: #60a5fa;
+            --app-accent-hover: #93c5fd;
+            --app-accent-soft: #172554;
+            --app-accent-ring: #bfdbfe;
+        }
+
+        body.light-mode[data-accent="blue"] {
+            --app-accent: #1d4ed8;
+            --app-accent-hover: #1e40af;
+            --app-accent-soft: #dbeafe;
+            --app-accent-ring: #1d4ed8;
+        }
+
+        body[data-accent="violet"]:not(.light-mode) {
+            --app-accent: #c084fc;
+            --app-accent-hover: #d8b4fe;
+            --app-accent-soft: #3b0764;
+            --app-accent-ring: #e9d5ff;
+        }
+
+        body.light-mode[data-accent="violet"] {
+            --app-accent: #7e22ce;
+            --app-accent-hover: #6b21a8;
+            --app-accent-soft: #f3e8ff;
+            --app-accent-ring: #7e22ce;
+        }
+
+        header h1,
+        #results-title,
+        #mode-toggle {
+            color: var(--app-accent) !important;
+        }
+
+        #word-display .text-emerald-400 {
+            color: var(--app-accent) !important;
+        }
+
+        #word-display .border-emerald-400 {
+            border-color: var(--app-accent) !important;
+        }
+
+        #mode-toggle:hover,
+        #restart-button:hover {
+            border-color: var(--app-accent) !important;
+        }
+
+        #theme-toggle:focus,
+        #settings-toggle:focus,
+        #mode-toggle:focus,
+        #duration-setting:focus,
+        #word-count-setting:focus,
+        #language-toggle:focus,
+        #restart-button:focus,
+        #typing-viewport:focus,
+        #results-restart-button:focus,
+        #settings-menu select:focus {
+            --tw-ring-color: var(--app-accent-ring) !important;
+        }
+
+        #results-restart-button {
+            background-color: var(--app-accent) !important;
+        }
+
+        #results-restart-button:hover {
+            background-color: var(--app-accent-hover) !important;
+        }
+
+        #result-chart-legend .bg-emerald-400 {
+            background-color: var(--app-accent) !important;
+        }
+
+        #result-chart-legend .bg-amber-400 {
+            background-color: var(--app-accent-hover) !important;
+        }
+
+        body[data-text-size="small"] #word-display {
+            font-size: 1.25rem;
+        }
+
+        body[data-text-size="large"] #word-display {
+            font-size: 1.875rem;
+        }
+
+        @media (min-width: 640px) {
+            body[data-text-size="small"] #word-display {
+                font-size: 1.5rem;
+            }
+
+            body[data-text-size="large"] #word-display {
+                font-size: 2.25rem;
+            }
+        }
+
+        .light-mode #settings-menu {
+            border-color: #d4d4d8;
+            background-color: #fff;
+        }
+
+        .light-mode #settings-menu h2 {
+            color: #18181b;
+        }
+
+        .light-mode #settings-menu label {
+            color: #52525b;
+        }
+
+        .light-mode #settings-menu select {
+            border-color: #d4d4d8;
+            background-color: #fff;
+            color: #18181b;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+
+        #settings-menu select {
+            appearance: none;
+            padding-right: 2.5rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1rem;
+        }
+
+        @media (max-width: 639px) {
+            #settings-menu {
+                position: fixed;
+                top: var(--settings-menu-top, 5rem);
+                right: 1rem;
+                left: auto;
+                width: min(18rem, calc(100vw - 2rem));
+                max-height: calc(100dvh - var(--settings-menu-top, 5rem) - 1rem);
+                margin-top: 0;
+                overflow-y: auto;
+            }
+        }
     </style>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
 <body class="min-h-screen bg-zinc-900 p-6 font-mono text-zinc-100 sm:p-8">
     <div class="mx-auto flex min-h-[calc(100vh-3rem)] max-w-4xl flex-col justify-between sm:min-h-[calc(100vh-4rem)]">
@@ -227,15 +394,39 @@
                     <span><span id="accuracy-label">Accuracy</span>: <strong id="accuracy" class="text-white">100</strong>%</span>
                     <span><span id="timer-label">Time left</span>: <strong id="timer" class="text-white">30</strong></span>
                 </div>
-                <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
-                    <svg class="moon-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/>
-                    </svg>
-                    <svg class="sun-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4"/>
-                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-1">
+                    <div id="settings-container" class="relative">
+                        <button id="settings-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-menu">
+                            <i class="h-5 w-5" data-lucide="settings" aria-hidden="true"></i>
+                        </button>
+                        <div id="settings-menu" class="hidden absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-zinc-700 bg-zinc-800 p-4 shadow-xl">
+                            <h2 id="settings-title" class="mb-4 text-base font-semibold text-zinc-100"></h2>
+                            <label for="font-setting" id="font-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
+                            <select id="font-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                                <option value="mono" data-label="fontMono"></option>
+                                <option value="sans" data-label="fontSans"></option>
+                                <option value="serif" data-label="fontSerif"></option>
+                            </select>
+                            <label for="text-size-setting" id="text-size-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
+                            <select id="text-size-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                                <option value="small" data-label="sizeSmall"></option>
+                                <option value="medium" data-label="sizeMedium"></option>
+                                <option value="large" data-label="sizeLarge"></option>
+                            </select>
+                            <label for="accent-setting" id="accent-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
+                            <select id="accent-setting" class="w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                                <option value="teal" data-label="colorTeal"></option>
+                                <option value="sunflower" data-label="colorSunflower"></option>
+                                <option value="blue" data-label="colorBlue"></option>
+                                <option value="violet" data-label="colorViolet"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
+                        <i class="moon-icon h-5 w-5" data-lucide="moon" aria-hidden="true"></i>
+                        <i class="sun-icon h-5 w-5" data-lucide="sun" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -243,14 +434,8 @@
             <section id="test-panel">
                 <div class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-700/70 bg-zinc-800/30 px-3 py-2">
                     <button id="mode-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to word-count mode" title="Timed mode">
-                        <svg class="time-mode-icon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <circle cx="12" cy="13" r="8"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 1.5M9 2h6m-3 0v3m5.5 1.5L19 5"/>
-                        </svg>
-                        <svg class="word-mode-icon hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11"/>
-                            <path stroke-linecap="round" d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
-                        </svg>
+                        <i class="time-mode-icon h-4 w-4" data-lucide="timer" aria-hidden="true"></i>
+                        <i class="word-mode-icon hidden h-4 w-4" data-lucide="list-ordered" aria-hidden="true"></i>
                     </button>
                     <button id="duration-setting" type="button" class="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
                         <span id="duration-value" class="text-sm font-semibold text-zinc-100">30 seconds</span>
@@ -260,9 +445,7 @@
                     </button>
                     <button id="language-toggle" type="button" class="ml-auto rounded-md px-2 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch language to English" title="Switch language to English">Filipino</button>
                     <button id="restart-button" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-600 bg-zinc-700 text-zinc-100 hover:border-emerald-400 hover:bg-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Restart test" title="Restart test">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7v5h-5M4.5 9a8 8 0 0 1 13.2-2L20 12m-.5 3a8 8 0 0 1-13.2 2L4 12m0 0V7m0 5h5"/>
-                        </svg>
+                        <i class="h-4 w-4" data-lucide="rotate-ccw" aria-hidden="true"></i>
                     </button>
                 </div>
 
@@ -308,11 +491,13 @@
         </main>
 
         <footer class="text-center text-sm text-zinc-500">
-            <p>A local word list keeps the test fast and available offline.</p>
+            <p id="wordlist-status" aria-live="polite">A local word list keeps the test fast and available offline.</p>
         </footer>
     </div>
 
     <script>
+        lucide.createIcons();
+
         const wordBank = [
             "about", "above", "accept", "account", "action", "active", "actual", "adapt", "address", "adjust",
             "advice", "after", "again", "agent", "agree", "ahead", "allow", "almost", "alone", "along",
@@ -320,30 +505,6 @@
             "author", "avoid", "aware", "basic", "become", "before", "begin", "benefit", "better", "between",
             "beyond", "binary", "border", "build", "button", "calculate", "camera", "capital", "capture", "careful",
             "career", "center", "change", "chapter", "choice", "circle", "client", "cloud", "code", "common",
-            "compare", "complete", "computer", "concept", "connect", "consider", "control", "correct", "create", "current",
-            "custom", "data", "debug", "decide", "default", "define", "design", "detail", "develop", "digital",
-            "display", "document", "during", "early", "easy", "effect", "effort", "either", "element", "email",
-            "enable", "engine", "enough", "ensure", "enter", "environment", "error", "event", "example", "expect",
-            "experience", "feature", "field", "figure", "filter", "final", "first", "focus", "follow", "format",
-            "found", "frame", "function", "future", "general", "generate", "global", "going", "great", "group",
-            "handle", "happen", "healthy", "helpful", "history", "human", "idea", "image", "impact", "important",
-            "include", "index", "input", "inside", "install", "instead", "interest", "internet", "issue", "item",
-            "join", "keep", "keyboard", "knowledge", "language", "large", "later", "learn", "level", "library",
-            "light", "likely", "limit", "local", "logic", "machine", "manage", "manual", "market", "match",
-            "matter", "maybe", "measure", "message", "method", "middle", "model", "modern", "moment", "monitor",
-            "network", "never", "normal", "notice", "number", "object", "often", "online", "option", "order",
-            "output", "outside", "package", "page", "paint", "paper", "parent", "particular", "pattern", "people",
-            "period", "person", "picture", "place", "plan", "platform", "please", "point", "power", "practice",
-            "prepare", "present", "pretty", "print", "process", "product", "program", "project", "provide", "public",
-            "quality", "quick", "rather", "reader", "reason", "record", "reduce", "release", "remember", "remove",
-            "render", "report", "request", "result", "return", "review", "right", "route", "screen", "search",
-            "secure", "select", "server", "service", "setting", "simple", "single", "source", "space", "specific",
-            "speed", "start", "state", "still", "store", "structure", "style", "support", "system", "table",
-            "target", "task", "team", "test", "text", "there", "thing", "think", "through", "time",
-            "today", "together", "tool", "topic", "total", "track", "travel", "type", "under", "understand",
-            "unique", "update", "useful", "user", "usual", "value", "version", "video", "view", "visit",
-            "visual", "voice", "want", "watch", "water", "website", "where", "window", "within", "without",
-            "wonder", "word", "work", "write", "year", "young"
         ];
         const wordDisplay = document.getElementById("word-display");
         const typingViewport = document.getElementById("typing-viewport");
@@ -352,6 +513,12 @@
         const wordCountSetting = document.getElementById("word-count-setting");
         const themeToggle = document.getElementById("theme-toggle");
         const languageToggle = document.getElementById("language-toggle");
+        const settingsContainer = document.getElementById("settings-container");
+        const settingsToggle = document.getElementById("settings-toggle");
+        const settingsMenu = document.getElementById("settings-menu");
+        const fontSetting = document.getElementById("font-setting");
+        const textSizeSetting = document.getElementById("text-size-setting");
+        const accentSetting = document.getElementById("accent-setting");
         const testPanel = document.getElementById("test-panel");
         const resultsPanel = document.getElementById("results-panel");
         const durations = [15, 30, 60, 120];
@@ -364,17 +531,37 @@
                 switchLanguage: "Switch language to",
                 switchToLight: "Switch to light mode",
                 switchToDark: "Switch to dark mode",
+                settings: "Settings",
+                fontFamily: "Font family",
+                typingSize: "Typing text size",
+                accentColor: "Accent color",
+                fontMono: "Monospace",
+                fontSans: "Sans serif",
+                fontSerif: "Serif",
+                sizeSmall: "Small",
+                sizeMedium: "Medium",
+                sizeLarge: "Large",
+                colorTeal: "Teal",
+                colorSunflower: "Sunflower",
+                colorBlue: "Blue",
+                colorViolet: "Violet",
                 wpm: "WPM",
                 rawWpm: "Raw WPM",
-                peakWpm: "Peak WPM",
+                rawWpmHelp: "All character keypresses per minute, including mistakes and corrected characters.",
+                netWpmHelp: "Correct character keypresses per minute; each character is one-fifth of a standard word.",
+                peakWpm: "Peak WPM (2s)",
+                noPeak: "—",
                 charactersTyped: "Characters typed",
                 errorRate: "Error rate",
                 speedOverTime: "Typing speed over time",
-                chartSpeed: "Speed",
+                chartSpeed: "2-second speed",
                 chartAverage: "Average",
                 chartPeak: "Peak",
                 chartSeconds: "Seconds",
-                chartDescription: (peak, average) => `Typing speed by interval. Average ${average} words per minute, peak ${peak}.`,
+                chartDescription: (peak, average) => peak === null
+                    ? `Typing speed chart. Average ${average} words per minute. At least two seconds of typing are needed to calculate peak speed.`
+                    : `Typing speed in complete two-second intervals. Average ${average} words per minute, peak ${peak}.`,
+                chartNoData: "Type for at least 2 seconds to see interval speed.",
                 secondsShort: "s",
                 accuracy: "Accuracy",
                 timeLeft: "Time left",
@@ -398,6 +585,10 @@
                 time: "Time",
                 tryAgain: "Try again",
                 footer: "A local word list keeps the test fast and available offline.",
+                wordListLoading: "Loading the English word list...",
+                wordListOnline: (count) => `Using the English word list (${count.toLocaleString()} words).`,
+                wordListCached: (count) => `Using the cached English word list (${count.toLocaleString()} words).`,
+                wordListFallback: (count) => `Using the offline English word list (${count} words); the server list could not be loaded.`,
                 savedScore: "Score saved.",
                 saveError: (reason) => `Score could not be saved: ${reason} Your session summary is still available.`,
                 unknownError: "Unknown backend error."
@@ -408,17 +599,37 @@
                 switchLanguage: "Palitan ang wika sa",
                 switchToLight: "Lumipat sa maliwanag na tema",
                 switchToDark: "Lumipat sa madilim na tema",
+                settings: "Mga setting",
+                fontFamily: "Uri ng font",
+                typingSize: "Laki ng teksto sa pagta-type",
+                accentColor: "Kulay ng accent",
+                fontMono: "Monospace",
+                fontSans: "Sans serif",
+                fontSerif: "Serif",
+                sizeSmall: "Maliit",
+                sizeMedium: "Katamtaman",
+                sizeLarge: "Malaki",
+                colorTeal: "Teal",
+                colorSunflower: "Sunflower",
+                colorBlue: "Asul",
+                colorViolet: "Lila",
                 wpm: "SKM",
-                rawWpm: "Hilaw na SKM",
-                peakWpm: "Pinakamataas na SKM",
+                rawWpm: "Kabuuang SKM",
+                rawWpmHelp: "Lahat ng na-type na karakter kada minuto, kasama ang mga mali at inayos na karakter.",
+                netWpmHelp: "Tamang karakter kada minuto; katumbas ng ikalimang bahagi ng isang karaniwang salita ang bawat karakter.",
+                peakWpm: "Pinakamataas na SKM (2s)",
+                noPeak: "—",
                 charactersTyped: "Mga na-type na karakter",
                 errorRate: "Bahagdan ng mali",
                 speedOverTime: "Bilis ng pagta-type sa paglipas ng oras",
-                chartSpeed: "Bilis",
+                chartSpeed: "Bilis kada 2 segundo",
                 chartAverage: "Karaniwan",
                 chartPeak: "Pinakamataas",
                 chartSeconds: "Segundo",
-                chartDescription: (peak, average) => `Bilis ng pagta-type kada pagitan. Karaniwang ${average} salita kada minuto, pinakamataas na ${peak}.`,
+                chartDescription: (peak, average) => peak === null
+                    ? `Tsart ng bilis ng pagta-type. Karaniwang ${average} salita kada minuto. Kailangan ng hindi bababa sa dalawang segundong pagta-type para makuha ang pinakamataas na bilis.`
+                    : `Bilis ng pagta-type sa kumpletong dalawang-segundong pagitan. Karaniwang ${average} salita kada minuto, pinakamataas na ${peak}.`,
+                chartNoData: "Mag-type nang hindi bababa sa 2 segundo para makita ang bilis kada pagitan.",
                 secondsShort: "s",
                 accuracy: "Kawastuhan",
                 timeLeft: "Natitirang oras",
@@ -442,6 +653,10 @@
                 time: "Oras",
                 tryAgain: "Subukan muli",
                 footer: "Gumagamit ng lokal na listahan ng salita para mabilis at puwedeng gamitin offline.",
+                wordListLoading: "Kinukuha ang listahan ng mga salitang Filipino...",
+                wordListOnline: (count) => `Ginagamit ang listahang Filipino (${count.toLocaleString()} salita).`,
+                wordListCached: (count) => `Ginagamit ang naka-cache na listahang Filipino (${count.toLocaleString()} salita).`,
+                wordListFallback: (count) => `Ginagamit ang lokal na listahan (${count} salita); hindi makuha ang listahan sa server.`,
                 savedScore: "Na-save ang resulta.",
                 saveError: (reason) => `Hindi na-save ang resulta: ${reason} Nananatili ang buod ng iyong sesyon.`,
                 unknownError: "Hindi alam ang naging problema sa backend."
@@ -449,35 +664,20 @@
         };
         const filipinoWordBank = [
             "ako", "aking", "akin", "alam", "alamin", "alaga", "anak", "araw", "asawa", "atin",
-            "ating", "ayon", "babae", "bago", "bahay", "bakit", "bakit", "bala", "balita", "bansa",
-            "bantay", "bata", "batang", "bayani", "bayan", "baybay", "bilang", "bili", "buhay", "bukas",
-            "buwan", "daan", "dahan", "dahil", "dalawa", "dapat", "dami", "dangal", "dati", "dinig",
-            "dito", "diyan", "doon", "dulo", "dumi", "duyan", "gabi", "galing", "gamot", "ganda",
-            "ganito", "ganoon", "gawa", "gawin", "ginto", "gising", "guro", "gusto", "haba", "habang",
-            "halaga", "halaman", "halik", "hangin", "harap", "hari", "hatid", "hayop", "iba", "ibabaw",
-            "ibig", "igib", "iharap", "ika", "ilaw", "ilan", "ilalim", "ilog", "ina", "ingat",
-            "iniwan", "isip", "isipin", "ito", "iyon", "iyak", "kabayo", "kagabi", "kain", "kaliwa",
-            "kamay", "kami", "kanila", "kanino", "kapag", "kapwa", "karaniwan", "karunungan", "kasama", "kasaysayan",
-            "katabi", "katha", "katiwala", "kaya", "kayo", "kilos", "kinabukasan", "kita", "kuwento", "kulay",
-            "kulog", "kuneho", "kurso", "laban", "labi", "lahat", "lalaki", "lamang", "larawan", "laro",
-            "lawa", "layunin", "libro", "liham", "liwanag", "lila", "lima", "linis", "lolo", "lugar",
-            "lupa", "maaga", "maayos", "madali", "mahal", "mahalaga", "mahirap", "mahusay", "maliit", "malaki",
-            "malamig", "malapit", "malayo", "malinis", "mabilis", "mamaya", "manalo", "maniwala", "marami", "marunong",
-            "masaya", "mata", "matanda", "matamis", "matibay", "may", "maayos", "medyo", "mga", "muli",
-            "mundo", "muni", "nais", "nakita", "namin", "napaka", "narito", "nasa", "nasaan", "natin",
-            "nila", "nito", "niya", "noon", "natin", "obrero", "oras", "ospital", "paa", "paaralan",
-            "paano", "pagasa", "pagibig", "pagkain", "pagod", "pahinga", "pamilya", "pangarap", "panahon", "panalo",
-            "pananaw", "panganib", "pangalan", "pangulo", "papel", "paraan", "pareho", "pamilya", "puno", "puso",
-            "pulang", "punta", "puwede", "pera", "rason", "saan", "sabay", "saging", "sakit", "sala",
-            "salamat", "salita", "sampu", "sana", "sapat", "sarili", "sariwa", "saysay", "sagot", "sayaw",
-            "sila", "sinasabi", "sino", "sinta", "siya", "sulat", "sulong", "sungay", "tabi", "tahanan",
-            "taas", "tao", "tatlo", "tayo", "tubig", "tulog", "tulong", "tunay", "una", "unawa",
-            "ugat", "ulan", "ulo", "umaga", "unang", "upuan", "usap", "uso", "utang",
-            "araw-araw", "iba-iba", "isa-isa", "sama-sama", "sari-sari", "taun-taon",
-            "pag-asa", "pag-ibig", "mag-aaral", "nag-aaral", "balik-bayan", "kapit-bisig",
-            "wakas", "walis", "walo", "wika", "wasto", "yaman", "yaya", "yelo", "yugto", "zoo"
+            "ating", "ayon", "babae", "bago", "bahay", "bakit", "bala", "balita", "bansa", "bantay",
+            "bata", "batang", "bayani", "bayan", "baybay", "bilang", "bili", "buhay", "bukas", "buwan",
+            "daan", "dahan", "dahil", "dalawa", "dapat", "dami", "dangal", "dati", "dinig", "dito",
+            "diyan", "doon", "dulo", "dumi", "duyan", "gabi", "galing", "gamot", "ganda", "ganito",
+            "ganoon", "gawa", "gawin", "ginto", "gising", "guro", "gusto", "haba", "habang", "halaga",
+            "araw-araw", "iba-iba", "isa-isa", "sama-sama", "sari-sari", "taun-taon", "pag-asa", "pag-ibig", "mag-aaral", "nag-aaral",
+            "balik-bayan", "kapit-bisig",
         ];
+        const wordBanks = { en: wordBank, fil: filipinoWordBank };
+        let activeWordBank = filipinoWordBank;
         let currentLanguage = "fil";
+        const apiBaseUrl = (window.DEPINDOT_API_BASE_URL
+            || (window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin))
+            .replace(/\/+$/, "");
 
         let currentWordIndex = 0;
         let currentCharIndex = 0;
@@ -488,6 +688,7 @@
         let speedSamples = [];
         let lastSpeedSampleTime = 0;
         let lastSpeedSampleChars = 0;
+        const displaySettings = { font: "mono", textSize: "medium", accent: "teal" };
         let startTime = null;
         let timerInterval = null;
         let isPlaying = false;
@@ -531,14 +732,153 @@
             localStorage.setItem("de-pindot-theme", isLight ? "light" : "dark");
         }
 
+        function applyDisplaySettings(save = false) {
+            document.body.classList.remove("font-mono", "font-sans", "font-serif");
+            document.body.classList.add(`font-${displaySettings.font}`);
+            document.body.dataset.textSize = displaySettings.textSize;
+            document.body.dataset.accent = displaySettings.accent;
+            fontSetting.value = displaySettings.font;
+            textSizeSetting.value = displaySettings.textSize;
+            accentSetting.value = displaySettings.accent;
+
+            if (save) {
+                localStorage.setItem("de-pindot-font", displaySettings.font);
+                localStorage.setItem("de-pindot-text-size", displaySettings.textSize);
+                localStorage.setItem("de-pindot-accent", displaySettings.accent);
+            }
+
+            if (isFinished) {
+                renderSpeedChart(
+                    Number(document.getElementById("result-time").dataset.seconds),
+                    Number(document.getElementById("result-wpm").textContent),
+                    document.getElementById("result-peak-wpm").dataset.value === ""
+                        ? null
+                        : Number(document.getElementById("result-peak-wpm").dataset.value)
+                );
+            }
+        }
+
+        function loadDisplaySettings() {
+            const font = localStorage.getItem("de-pindot-font");
+            const textSize = localStorage.getItem("de-pindot-text-size");
+            const accent = localStorage.getItem("de-pindot-accent");
+            displaySettings.font = ["mono", "sans", "serif"].includes(font) ? font : "mono";
+            displaySettings.textSize = ["small", "medium", "large"].includes(textSize) ? textSize : "medium";
+            displaySettings.accent = ["teal", "sunflower", "blue", "violet"].includes(accent) ? accent : "teal";
+            applyDisplaySettings();
+        }
+
+        function positionSettingsMenu() {
+            if (window.matchMedia("(max-width: 639px)").matches) {
+                const headerBottom = document.querySelector("header").getBoundingClientRect().bottom;
+                settingsMenu.style.setProperty("--settings-menu-top", `${Math.ceil(headerBottom + 8)}px`);
+            } else {
+                settingsMenu.style.removeProperty("--settings-menu-top");
+            }
+        }
+
+        function isValidWordList(payload, expectedLanguage) {
+            return payload !== null
+                && typeof payload === "object"
+                && payload.language === expectedLanguage
+                && Number.isInteger(payload.version)
+                && payload.version > 0
+                && Array.isArray(payload.words)
+                && payload.words.length > 0
+                && payload.words.length <= 10000
+                && payload.words.every((word) => typeof word === "string" && /^[a-z]+(?:-[a-z]+)*$/i.test(word));
+        }
+
+        function setWordListStatus(languageCode, source) {
+            if (languageCode !== currentLanguage) return;
+            const text = language[currentLanguage];
+            const count = wordBanks[languageCode].length;
+            const message = source === "online"
+                ? text.wordListOnline(count)
+                : source === "cached"
+                    ? text.wordListCached(count)
+                    : source === "loading"
+                        ? text.wordListLoading
+                        : text.wordListFallback(count);
+            document.getElementById("wordlist-status").textContent = message;
+        }
+
+        function loadCachedWordBank(languageCode) {
+            const cacheKey = `de-pindot-wordlist-${languageCode}`;
+            const cachedJson = localStorage.getItem(cacheKey);
+            if (!cachedJson) return false;
+
+            let cachedList;
+            try {
+                cachedList = JSON.parse(cachedJson);
+            } catch (error) {
+                console.error(`Cached ${languageCode} word list is invalid JSON:`, error);
+                localStorage.removeItem(cacheKey);
+                return false;
+            }
+            if (!isValidWordList(cachedList, languageCode)) {
+                console.error(`Cached ${languageCode} word list has an invalid format.`);
+                localStorage.removeItem(cacheKey);
+                return false;
+            }
+
+            wordBanks[languageCode] = [...new Set(cachedList.words)];
+            if (currentLanguage === languageCode) activeWordBank = wordBanks[languageCode];
+            setWordListStatus(languageCode, "cached");
+            return true;
+        }
+
+        async function loadWordBank(languageCode) {
+            const cacheKey = `de-pindot-wordlist-${languageCode}`;
+            const hasCachedList = loadCachedWordBank(languageCode);
+            if (!hasCachedList) setWordListStatus(languageCode, "loading");
+
+            try {
+                const response = await fetch(`${apiBaseUrl}/api/words/${languageCode}`, { cache: "no-cache" });
+                if (!response.ok) {
+                    throw new Error(`Word list request failed with HTTP ${response.status}.`);
+                }
+                const wordList = await response.json();
+                if (!isValidWordList(wordList, languageCode)) {
+                    throw new Error(`The ${languageCode} word list has an invalid format.`);
+                }
+
+                wordBanks[languageCode] = [...new Set(wordList.words)];
+                if (currentLanguage === languageCode) activeWordBank = wordBanks[languageCode];
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify({
+                        language: wordList.language,
+                        version: wordList.version,
+                        words: wordBanks[languageCode]
+                    }));
+                } catch (error) {
+                    console.warn(`Could not cache the ${languageCode} word list:`, error);
+                }
+                setWordListStatus(languageCode, "online");
+                return true;
+            } catch (error) {
+                console.error(`Could not load the ${languageCode} word list:`, error);
+                setWordListStatus(languageCode, hasCachedList ? "cached" : "fallback");
+                return false;
+            }
+        }
+
         function randomWord() {
-            const words = currentLanguage === "fil" ? filipinoWordBank : wordBank;
-            return words[Math.floor(Math.random() * words.length)];
+            return activeWordBank[Math.floor(Math.random() * activeWordBank.length)];
         }
 
         function updateLanguage() {
             const text = language[currentLanguage];
             document.documentElement.lang = currentLanguage === "fil" ? "fil" : "en";
+            document.getElementById("settings-title").textContent = text.settings;
+            settingsToggle.setAttribute("aria-label", text.settings);
+            settingsToggle.title = text.settings;
+            document.getElementById("font-setting-label").textContent = text.fontFamily;
+            document.getElementById("text-size-setting-label").textContent = text.typingSize;
+            document.getElementById("accent-setting-label").textContent = text.accentColor;
+            for (const option of settingsMenu.querySelectorAll("option[data-label]")) {
+                option.textContent = text[option.dataset.label];
+            }
             languageToggle.textContent = text.name;
             languageToggle.setAttribute("aria-label", `${text.switchLanguage} ${text.nextLanguage}`);
             languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
@@ -547,7 +887,9 @@
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
             document.getElementById("results-title").textContent = text.resultsTitle;
             document.getElementById("result-wpm-label").textContent = text.wpm;
+            document.getElementById("result-wpm-label").title = text.netWpmHelp;
             document.getElementById("result-raw-wpm-label").textContent = text.rawWpm;
+            document.getElementById("result-raw-wpm-label").title = text.rawWpmHelp;
             document.getElementById("result-peak-wpm-label").textContent = text.peakWpm;
             document.getElementById("result-characters-label").textContent = text.charactersTyped;
             document.getElementById("result-error-rate-label").textContent = text.errorRate;
@@ -564,7 +906,7 @@
             document.getElementById("restart-button").title = text.restart;
             document.getElementById("results-restart-button").setAttribute("aria-label", text.tryAgain);
             document.getElementById("typing-viewport").setAttribute("aria-label", text.wordsToType);
-            document.querySelector("footer p").textContent = text.footer;
+            document.getElementById("wordlist-status").textContent = text.footer;
             document.getElementById("instructions").textContent = mode === "time"
                 ? text.instructionsTime
                 : text.instructionsWords(targetWordCount);
@@ -664,9 +1006,9 @@
             return seconds <= 0 ? 0 : Math.round((correctChars / 5) / (Math.max(seconds, 1) / 60));
         }
 
-        function recordSpeedSample(elapsed, force = false) {
+        function recordSpeedSample(elapsed) {
             const interval = elapsed - lastSpeedSampleTime;
-            if (interval <= 0 || (!force && interval < 1)) return;
+            if (interval < 2) return;
 
             const intervalCorrectChars = correctChars - lastSpeedSampleChars;
             speedSamples.push({
@@ -687,11 +1029,11 @@
             const bottom = 202;
             const chartDuration = Math.max(elapsed, 1);
             const isLight = document.body.classList.contains("light-mode");
-            const lineColor = isLight ? "#a16207" : "#34d399";
-            const peakColor = isLight ? "#854d0e" : "#6ee7b7";
+            const lineColor = getComputedStyle(document.body).getPropertyValue("--app-accent").trim() || (isLight ? "#a16207" : "#34d399");
+            const peakColor = getComputedStyle(document.body).getPropertyValue("--app-accent-hover").trim() || (isLight ? "#854d0e" : "#6ee7b7");
             const textColor = isLight ? "#52525b" : "#a1a1aa";
             const gridColor = isLight ? "#e4e4e7" : "#3f3f46";
-            const maxWpm = Math.max(4, Math.ceil((peakWpm * 1.2) / 4) * 4);
+            const maxWpm = Math.max(4, Math.ceil((Math.max(peakWpm || 0, averageWpm) * 1.2) / 4) * 4);
             const yForWpm = (wpm) => bottom - (Math.min(wpm, maxWpm) / maxWpm) * (bottom - top);
             const xForTime = (time) => left + (Math.min(time, chartDuration) / chartDuration) * (right - left);
             chart.replaceChildren();
@@ -750,7 +1092,7 @@
             }
 
             document.getElementById("result-chart-average-label").textContent = `${language[currentLanguage].chartAverage} ${averageWpm}`;
-            document.getElementById("result-chart-peak-label").textContent = `${language[currentLanguage].chartPeak} ${peakWpm}`;
+            document.getElementById("result-chart-peak-label").textContent = `${language[currentLanguage].chartPeak} ${peakWpm ?? language[currentLanguage].noPeak}`;
 
             const timeTickCount = chartDuration >= 4 ? 4 : 2;
             for (let index = 0; index <= timeTickCount; index++) {
@@ -774,7 +1116,7 @@
                 }, `${Number(time.toFixed(chartDuration < 5 ? 1 : 0))}${language[currentLanguage].secondsShort}`);
             }
 
-            const samples = speedSamples.length ? speedSamples : [{ time: chartDuration, wpm: 0 }];
+            const samples = speedSamples;
             const stepPoints = [];
             let previousTime = 0;
             for (const sample of samples) {
@@ -783,11 +1125,21 @@
                 previousTime = sample.time;
             }
             const linePoints = stepPoints.map(([x, y]) => `${x},${y}`).join(" ");
-            const areaPoints = `${left},${bottom} ${linePoints} ${xForTime(previousTime)},${bottom}`;
-            addSvgElement("polygon", {
-                points: areaPoints,
-                fill: "url(#speed-area-gradient)"
-            });
+            if (samples.length > 0) {
+                const areaPoints = `${left},${bottom} ${linePoints} ${xForTime(previousTime)},${bottom}`;
+                addSvgElement("polygon", {
+                    points: areaPoints,
+                    fill: "url(#speed-area-gradient)"
+                });
+            } else {
+                addSvgElement("text", {
+                    x: (left + right) / 2,
+                    y: (top + bottom) / 2,
+                    fill: textColor,
+                    "font-size": 13,
+                    "text-anchor": "middle"
+                }, language[currentLanguage].chartNoData);
+            }
             addSvgElement("line", {
                 x1: left,
                 y1: yForWpm(averageWpm),
@@ -798,25 +1150,27 @@
                 "stroke-dasharray": "5 5",
                 opacity: 0.8
             });
-            addSvgElement("polyline", {
-                points: linePoints,
-                fill: "none",
-                stroke: lineColor,
-                "stroke-width": 3.5,
-                "stroke-linecap": "square",
-                "stroke-linejoin": "round"
-            });
-            const peakSample = samples.reduce((highest, sample) => sample.wpm >= highest.wpm ? sample : highest, samples[0]);
-            const peakX = xForTime(peakSample.time);
-            const peakY = yForWpm(peakSample.wpm);
-            addSvgElement("circle", {
-                cx: peakX,
-                cy: peakY,
-                r: 5,
-                fill: peakColor,
-                stroke: isLight ? "#fff" : "#18181b",
-                "stroke-width": 2
-            });
+            if (samples.length > 0) {
+                addSvgElement("polyline", {
+                    points: linePoints,
+                    fill: "none",
+                    stroke: lineColor,
+                    "stroke-width": 3.5,
+                    "stroke-linecap": "square",
+                    "stroke-linejoin": "round"
+                });
+                const peakSample = samples.reduce((highest, sample) => sample.wpm > highest.wpm ? sample : highest, samples[0]);
+                const peakX = xForTime(peakSample.time);
+                const peakY = yForWpm(peakSample.wpm);
+                addSvgElement("circle", {
+                    cx: peakX,
+                    cy: peakY,
+                    r: 5,
+                    fill: peakColor,
+                    stroke: isLight ? "#fff" : "#18181b",
+                    "stroke-width": 2
+                });
+            }
             addSvgElement("text", {
                 x: right,
                 y: chartHeight - 4,
@@ -878,11 +1232,13 @@
             clearInterval(timerInterval);
 
             const elapsed = mode === "time" ? duration : Math.max(elapsedSeconds(), 1);
-            recordSpeedSample(elapsed, true);
+            recordSpeedSample(elapsed);
             const finalWpm = currentWpm(elapsed);
             const finalAccuracy = currentAccuracy();
             const rawWpm = Math.round((totalCharsTyped / 5) / (elapsed / 60));
-            const peakWpm = Math.max(currentWpm(elapsed), ...speedSamples.map((sample) => sample.wpm));
+            const peakWpm = speedSamples.length > 0
+                ? Math.max(...speedSamples.map((sample) => sample.wpm))
+                : null;
             document.getElementById("wpm").textContent = finalWpm;
             document.getElementById("accuracy").textContent = finalAccuracy;
             document.getElementById("timer").textContent = mode === "time" ? "0" : formatTime(elapsed);
@@ -891,7 +1247,8 @@
             document.getElementById("result-errors").textContent = errors;
             document.getElementById("result-words").textContent = completedWords;
             document.getElementById("result-raw-wpm").textContent = rawWpm;
-            document.getElementById("result-peak-wpm").textContent = peakWpm;
+            document.getElementById("result-peak-wpm").textContent = peakWpm ?? language[currentLanguage].noPeak;
+            document.getElementById("result-peak-wpm").dataset.value = peakWpm === null ? "" : String(peakWpm);
             document.getElementById("result-characters").textContent = totalCharsTyped;
             document.getElementById("result-error-rate").textContent = totalCharsTyped === 0
                 ? "0"
@@ -908,7 +1265,7 @@
 
         async function submitScoreToBackend(username, wpm, accuracy, totalChars) {
             try {
-                const response = await fetch("http://127.0.0.1:8000/api/submit-score", {
+                const response = await fetch(`${apiBaseUrl}/api/submit-score`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ username, wpm, accuracy, total_chars: totalChars })
@@ -970,6 +1327,12 @@
         }
 
         window.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) {
+                settingsMenu.classList.add("hidden");
+                settingsToggle.setAttribute("aria-expanded", "false");
+                settingsToggle.focus();
+                return;
+            }
             if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
             if (event.ctrlKey || event.metaKey || event.altKey || isFinished) return;
             if ([" ", "Backspace"].includes(event.key)) event.preventDefault();
@@ -1040,20 +1403,48 @@
         document.getElementById("results-restart-button").addEventListener("click", resetFromControl);
         themeToggle.addEventListener("click", () => {
             setTheme(!document.body.classList.contains("light-mode"));
-            if (isFinished) {
-                renderSpeedChart(
-                    Number(document.getElementById("result-time").dataset.seconds),
-                    Number(document.getElementById("result-wpm").textContent),
-                    Number(document.getElementById("result-peak-wpm").textContent)
-                );
+            applyDisplaySettings();
+        });
+        settingsToggle.addEventListener("click", () => {
+            const isOpening = settingsMenu.classList.contains("hidden");
+            if (isOpening) positionSettingsMenu();
+            settingsMenu.classList.toggle("hidden", !isOpening);
+            settingsToggle.setAttribute("aria-expanded", String(isOpening));
+        });
+        window.addEventListener("resize", () => {
+            if (!settingsMenu.classList.contains("hidden")) positionSettingsMenu();
+        });
+        document.addEventListener("pointerdown", (event) => {
+            if (!settingsContainer.contains(event.target)) {
+                settingsMenu.classList.add("hidden");
+                settingsToggle.setAttribute("aria-expanded", "false");
             }
         });
-        languageToggle.addEventListener("click", (event) => {
+        fontSetting.addEventListener("change", () => {
+            displaySettings.font = fontSetting.value;
+            applyDisplaySettings(true);
+        });
+        textSizeSetting.addEventListener("change", () => {
+            displaySettings.textSize = textSizeSetting.value;
+            applyDisplaySettings(true);
+        });
+        accentSetting.addEventListener("change", () => {
+            displaySettings.accent = accentSetting.value;
+            applyDisplaySettings(true);
+        });
+        languageToggle.addEventListener("click", async (event) => {
+            const languageButton = event.currentTarget;
             currentLanguage = currentLanguage === "fil" ? "en" : "fil";
             localStorage.setItem("de-pindot-language", currentLanguage);
+            activeWordBank = wordBanks[currentLanguage];
             updateLanguage();
             resetTest({ newWords: true });
-            event.currentTarget.blur();
+            const requestedLanguage = currentLanguage;
+            const loaded = await loadWordBank(requestedLanguage);
+            if (loaded && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
+                resetTest({ newWords: true });
+            }
+            languageButton.blur();
         });
         modeToggle.addEventListener("click", (event) => {
             mode = mode === "time" ? "words" : "time";
@@ -1069,8 +1460,17 @@
         });
         currentLanguage = localStorage.getItem("de-pindot-language") === "en" ? "en" : "fil";
         setTheme(localStorage.getItem("de-pindot-theme") === "light");
+        loadDisplaySettings();
+        loadCachedWordBank(currentLanguage);
+        activeWordBank = wordBanks[currentLanguage];
         updateLanguage();
         resetTest({ newWords: true });
+        const initialLanguage = currentLanguage;
+        loadWordBank(initialLanguage).then((loaded) => {
+            if (loaded && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
+                resetTest({ newWords: true });
+            }
+        });
     </script>
 </body>
 </html>
