@@ -457,6 +457,11 @@
                                 <option value="blue" data-label="colorBlue"></option>
                                 <option value="violet" data-label="colorViolet"></option>
                             </select>
+                            <label for="key-sound-setting" id="key-sound-setting-label" class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-xs text-zinc-400">
+                                <span></span>
+                                <input id="key-sound-setting" type="checkbox" class="h-4 w-4 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            </label>
+                            <p id="key-sound-status" class="mt-2 text-xs text-rose-400" aria-live="polite"></p>
                         </div>
                     </div>
                     <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
@@ -599,6 +604,8 @@
         const fontSetting = document.getElementById("font-setting");
         const textSizeSetting = document.getElementById("text-size-setting");
         const accentSetting = document.getElementById("accent-setting");
+        const keySoundSetting = document.getElementById("key-sound-setting");
+        const keySoundStatus = document.getElementById("key-sound-status");
         const testPanel = document.getElementById("test-panel");
         const resultsPanel = document.getElementById("results-panel");
         const progressPanel = document.getElementById("progress-panel");
@@ -620,6 +627,8 @@
                 fontFamily: "Font family",
                 typingSize: "Typing text size",
                 accentColor: "Accent color",
+                keySound: "Mechanical key sound",
+                keySoundUnavailable: "Could not play the keyboard sound.",
                 fontMono: "Monospace",
                 fontSans: "Sans serif",
                 fontSerif: "Serif",
@@ -711,6 +720,8 @@
                 fontFamily: "Uri ng font",
                 typingSize: "Laki ng teksto sa pagta-type",
                 accentColor: "Kulay ng accent",
+                keySound: "Tunog ng mechanical keyboard",
+                keySoundUnavailable: "Hindi mapatugtog ang tunog ng keyboard.",
                 fontMono: "Monospace",
                 fontSans: "Sans serif",
                 fontSerif: "Serif",
@@ -823,6 +834,9 @@
         let lastSpeedSampleTime = 0;
         let lastSpeedSampleChars = 0;
         const displaySettings = { font: "mono", textSize: "medium", accent: "teal" };
+        let keySoundEnabled = localStorage.getItem("de-pindot-key-sound") === "true";
+        const keySoundPlayers = [];
+        let nextKeySoundPlayer = 0;
         let startTime = null;
         let timerInterval = null;
         let isPlaying = false;
@@ -874,6 +888,7 @@
             fontSetting.value = displaySettings.font;
             textSizeSetting.value = displaySettings.textSize;
             accentSetting.value = displaySettings.accent;
+            keySoundSetting.checked = keySoundEnabled;
 
             if (save) {
                 localStorage.setItem("de-pindot-font", displaySettings.font);
@@ -900,6 +915,42 @@
             displaySettings.textSize = ["small", "medium", "large"].includes(textSize) ? textSize : "medium";
             displaySettings.accent = ["teal", "sunflower", "blue", "violet"].includes(accent) ? accent : "teal";
             applyDisplaySettings();
+        }
+
+        function prepareKeySoundPlayers() {
+            if (keySoundPlayers.length > 0) return;
+            for (let index = 0; index < 4; index++) {
+                const player = new Audio(new URL("key-press.wav", document.baseURI).href);
+                player.preload = "auto";
+                player.volume = 0.35;
+                keySoundPlayers.push(player);
+            }
+        }
+
+        function playKeySound() {
+            if (!keySoundEnabled) return;
+            try {
+                prepareKeySoundPlayers();
+                const player = keySoundPlayers[nextKeySoundPlayer];
+                nextKeySoundPlayer = (nextKeySoundPlayer + 1) % keySoundPlayers.length;
+                player.currentTime = 0;
+                const playback = player.play();
+                if (playback) {
+                    playback.catch((error) => {
+                        keySoundEnabled = false;
+                        keySoundSetting.checked = false;
+                        localStorage.setItem("de-pindot-key-sound", "false");
+                        keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
+                        console.error("Could not play the keyboard sound:", error);
+                    });
+                }
+            } catch (error) {
+                keySoundEnabled = false;
+                keySoundSetting.checked = false;
+                localStorage.setItem("de-pindot-key-sound", "false");
+                keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
+                console.error("Could not play the keyboard sound:", error);
+            }
         }
 
         function positionSettingsMenu() {
@@ -1207,6 +1258,7 @@
             document.getElementById("settings-title").textContent = text.settings;
             settingsToggle.setAttribute("aria-label", text.settings);
             settingsToggle.title = text.settings;
+            document.querySelector("#key-sound-setting-label span").textContent = text.keySound;
             document.getElementById("font-setting-label").textContent = text.fontFamily;
             document.getElementById("text-size-setting-label").textContent = text.typingSize;
             document.getElementById("accent-setting-label").textContent = text.accentColor;
@@ -1674,11 +1726,15 @@
             }
         }
 
-        function processTypingKey(key) {
+        function processTypingKey(key, shouldPlaySound = true) {
             if (isFinished) return;
             const currentWord = wordDisplay.children[currentWordIndex];
             if (!currentWord) return;
             const charSpans = currentWord.children;
+
+            if (shouldPlaySound && (key === " " || key === "Backspace" || key.length === 1)) {
+                playKeySound();
+            }
 
             if (!isPlaying && key.length === 1 && key !== " ") {
                 startTest();
@@ -1762,7 +1818,7 @@
             }
 
             for (const character of typedText) {
-                processTypingKey(character);
+                processTypingKey(character, inputType !== "insertFromPaste");
             }
         });
 
@@ -1787,6 +1843,12 @@
 
         document.getElementById("restart-button").addEventListener("click", resetFromControl);
         document.getElementById("results-restart-button").addEventListener("click", resetFromControl);
+        keySoundSetting.addEventListener("change", () => {
+            keySoundEnabled = keySoundSetting.checked;
+            localStorage.setItem("de-pindot-key-sound", String(keySoundEnabled));
+            keySoundStatus.textContent = "";
+            if (keySoundEnabled) prepareKeySoundPlayers();
+        });
         progressToggle.addEventListener("click", () => {
             if (activePanelId === "progress-panel") {
                 setActivePanel(previousPanelId);

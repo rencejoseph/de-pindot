@@ -19,6 +19,8 @@ These are project-maintained starter lists, not a complete dictionary or a third
 
 Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
 
+The **Mechanical key sound** option in Settings plays a short, trimmed keyboard recording while typing. It is off by default and can be toggled at any time.
+
 ## Run locally
 
 From the repository root, start the FastAPI server:
