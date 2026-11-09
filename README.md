@@ -23,8 +23,21 @@ From the repository root, start the FastAPI server:
 backend\venv\Scripts\python -m uvicorn backend.main:app --reload
 ```
 
-Open `index.html` in a browser. When opened as a local file, the app requests the word lists from `http://127.0.0.1:8000`. The page can still be used with the built-in fallback if the backend is offline.
+Open `public\index.html` in a browser. When opened as a local file, the app requests the word lists from `http://127.0.0.1:8000`. The page can still be used with the built-in fallback if the backend is offline.
 
 ## Deployment
 
-Deploy the backend and word-list files together so the API can read `backend/wordlists`. If the frontend and API are on different origins, define `window.DEPINDOT_API_BASE_URL` before the application script to point to the API's base URL, and configure the backend's CORS allowlist for the frontend domain. When the frontend is served from the same origin as the API, no override is needed.
+### Vercel
+
+The repository is arranged for a single Vercel project:
+
+- `main.py` exposes the FastAPI application as a Vercel Python entrypoint.
+- `requirements.txt` lists the Python runtime dependencies.
+- `public\index.html` is served as the static frontend.
+- `backend\wordlists` contains the JSON files used by the API.
+
+To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel should detect the FastAPI app from `main.py` and `requirements.txt`. The frontend and API share an origin, so the app's default API URL works without setting `DEPINDOT_API_BASE_URL`.
+
+Pushes to the connected production branch create production deployments; other branches and pull requests get preview deployments. Test `/`, `/api/words/en`, and `/api/words/fil` on the deployment before sharing it. Check the Vercel usage limits and configure firewall or rate-limit rules before a public launch.
+
+For local development, the `backend\venv\Scripts\python -m uvicorn backend.main:app --reload` command above remains the recommended server.
