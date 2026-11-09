@@ -129,7 +129,7 @@
 
         .light-mode header h1,
         .light-mode #results-panel h2 {
-            color: #854d0e;
+            color: var(--app-accent);
         }
 
         .light-mode #stats {
@@ -220,7 +220,7 @@
         #language-toggle[data-language="en"] #language-en-full,
         #language-toggle[data-language="fil"] #language-fil-short,
         #language-toggle[data-language="fil"] #language-fil-full {
-            color: #a7f3d0;
+            color: var(--app-accent);
         }
 
         .light-mode #language-toggle {
@@ -242,7 +242,7 @@
         .light-mode #language-toggle[data-language="en"] #language-en-full,
         .light-mode #language-toggle[data-language="fil"] #language-fil-short,
         .light-mode #language-toggle[data-language="fil"] #language-fil-full {
-            color: #18181b;
+            color: var(--app-accent);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -269,16 +269,11 @@
             display: none;
         }
 
-        .light-mode #mode-toggle {
-            color: #854d0e;
-        }
-
-        .light-mode #mode-toggle:hover,
         .light-mode #duration-setting:hover,
         .light-mode #word-count-setting:hover {
-            border-color: #a16207;
-            background-color: #fef3c7;
-            color: #854d0e;
+            border-color: var(--app-accent) !important;
+            background-color: var(--app-accent-soft);
+            color: var(--app-accent);
         }
 
         .light-mode #duration-value,
@@ -287,30 +282,25 @@
         }
 
         .light-mode #restart-button {
-            border-color: #a1a1aa;
+            border-color: #e4e4e7 !important;
             background-color: #e4e4e7;
-            color: #18181b;
-        }
-
-        .light-mode #restart-button:hover {
-            border-color: #a16207;
-            background-color: #d4d4d8;
+            color: #52525b;
         }
 
         .light-mode #restart-button:focus,
         .light-mode #results-restart-button:focus,
         .light-mode #typing-viewport:focus,
         .light-mode #theme-toggle:focus {
-            --tw-ring-color: #a16207;
+            --tw-ring-color: var(--app-accent-ring);
         }
 
         .light-mode #results-restart-button {
-            background-color: #a16207;
+            background-color: var(--app-accent);
             color: #fff;
         }
 
         .light-mode #results-restart-button:hover {
-            background-color: #854d0e;
+            background-color: var(--app-accent-hover);
         }
 
         .light-mode #instructions,
@@ -347,7 +337,7 @@
         }
 
         .light-mode #result-chart-legend .bg-emerald-400 {
-            background-color: #a16207;
+            background-color: var(--app-accent);
         }
 
         .light-mode #result-chart-legend .border-zinc-400 {
@@ -355,7 +345,7 @@
         }
 
         .light-mode #result-chart-legend .bg-amber-400 {
-            background-color: #854d0e;
+            background-color: var(--app-accent-hover);
         }
 
         .light-mode #typing-frame::before {
@@ -367,45 +357,25 @@
         }
 
         .light-mode #word-display .bg-zinc-800 {
-            background-color: #fef3c7;
+            background-color: var(--app-accent-soft);
         }
 
         .light-mode #word-display .text-emerald-400 {
-            color: #854d0e;
+            color: var(--app-accent-hover);
         }
 
         .light-mode #word-display .border-emerald-400 {
-            border-color: #a16207;
-        }
-
-        .light-mode #theme-toggle:hover {
-            background-color: #e4e4e7;
-        }
-
-        .light-mode #theme-toggle {
-            color: #854d0e;
-        }
-
-        .light-mode #settings-toggle {
-            color: #854d0e;
-        }
-
-        .light-mode #settings-toggle:hover {
-            background-color: #e4e4e7;
-            color: #713f12;
+            border-color: var(--app-accent);
         }
 
         .light-mode #key-sound-toggle,
-        .light-mode #focus-toggle,
         .light-mode #focus-exit {
-            color: #854d0e;
+            color: var(--app-accent);
         }
 
-        .light-mode #key-sound-toggle:hover,
-        .light-mode #focus-toggle:hover,
         .light-mode #focus-exit:hover {
             background-color: #e4e4e7;
-            color: #713f12;
+            color: var(--app-accent-hover);
         }
 
         .light-mode #practice-content-menu,
@@ -426,15 +396,6 @@
         .light-mode #practice-content-menu {
             border-color: #d4d4d8;
             background-color: #fff;
-        }
-
-        .light-mode #practice-content-toggle {
-            color: #854d0e;
-        }
-
-        .light-mode #practice-content-toggle:hover {
-            background-color: #e4e4e7;
-            color: #713f12;
         }
 
         .light-mode #practice-content-menu button:hover {
@@ -542,6 +503,13 @@
         }
 
         body.light-mode {
+            --app-accent: #0f766e;
+            --app-accent-hover: #115e59;
+            --app-accent-soft: #ccfbf1;
+            --app-accent-ring: #0f766e;
+        }
+
+        body.light-mode[data-accent="sunflower"] {
             --app-accent: #a16207;
             --app-accent-hover: #854d0e;
             --app-accent-soft: #fef3c7;
@@ -583,9 +551,15 @@
             --app-accent-ring: #7e22ce;
         }
 
+        body.light-mode[data-accent="teal"] {
+            --app-accent: #0f766e;
+            --app-accent-hover: #115e59;
+            --app-accent-soft: #ccfbf1;
+            --app-accent-ring: #0f766e;
+        }
+
         header h1,
-        #results-title,
-        #mode-toggle {
+        #results-title {
             color: var(--app-accent) !important;
         }
 
@@ -597,9 +571,69 @@
             border-color: var(--app-accent) !important;
         }
 
+        #restart-button {
+            border-color: #3f3f46 !important;
+            color: #d4d4d8;
+        }
+
+        #mode-toggle {
+            color: #d4d4d8 !important;
+        }
+
+        #practice-content-toggle,
+        #focus-toggle {
+            color: #d4d4d8 !important;
+        }
+
         #mode-toggle:hover,
+        #practice-content-toggle:hover,
+        #focus-toggle:hover,
         #restart-button:hover {
-            border-color: var(--app-accent) !important;
+            border-color: var(--app-accent-soft) !important;
+            background-color: var(--app-accent-soft) !important;
+            color: var(--app-accent-hover) !important;
+        }
+
+        body.light-mode #mode-toggle,
+        body.light-mode #practice-content-toggle,
+        body.light-mode #focus-toggle,
+        body.light-mode #restart-button {
+            color: #52525b !important;
+        }
+
+        body.light-mode #mode-toggle:hover,
+        body.light-mode #practice-content-toggle:hover,
+        body.light-mode #focus-toggle:hover,
+        body.light-mode #restart-button:hover {
+            border-color: var(--app-accent-soft) !important;
+            background-color: var(--app-accent-soft) !important;
+            color: var(--app-accent-hover) !important;
+        }
+
+        #header-actions > #progress-toggle,
+        #header-actions > #key-sound-toggle,
+        #header-actions > #settings-container > #settings-toggle,
+        #header-actions > #theme-toggle {
+            color: #d4d4d8 !important;
+        }
+
+        body.light-mode #header-actions > #progress-toggle,
+        body.light-mode #header-actions > #key-sound-toggle,
+        body.light-mode #header-actions > #settings-container > #settings-toggle,
+        body.light-mode #header-actions > #theme-toggle {
+            color: #52525b !important;
+        }
+
+        #header-actions > #progress-toggle:hover,
+        #header-actions > #key-sound-toggle:hover,
+        #header-actions > #settings-container > #settings-toggle:hover,
+        #header-actions > #theme-toggle:hover,
+        body.light-mode #header-actions > #progress-toggle:hover,
+        body.light-mode #header-actions > #key-sound-toggle:hover,
+        body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
+        body.light-mode #header-actions > #theme-toggle:hover {
+            background-color: var(--app-accent-soft) !important;
+            color: var(--app-accent-hover) !important;
         }
 
         #theme-toggle:focus,
@@ -856,6 +890,10 @@
         }
 
         @media (min-width: 640px) {
+            #stats {
+                column-gap: clamp(1.25rem, 3vw, 2rem);
+            }
+
             #stats > span {
                 display: inline-flex;
                 align-items: baseline;
@@ -1658,8 +1696,14 @@
             focusExit.classList.toggle("hidden", !enabled);
             focusToggle.setAttribute("aria-label", enabled ? language[currentLanguage].focusExit : language[currentLanguage].focusEnter);
             focusToggle.title = enabled ? language[currentLanguage].focusExit : language[currentLanguage].focusEnter;
-            if (enabled) typingInput.focus();
-            else focusToggle.focus();
+            if (enabled) {
+                typingInput.focus();
+                requestAnimationFrame(() => {
+                    if (focusMode) centerCurrentWord();
+                });
+            } else {
+                focusToggle.focus();
+            }
         }
 
         function setTheme(isLight) {
@@ -1708,8 +1752,8 @@
         }
 
         function applyDisplaySettings(save = false) {
-            document.body.classList.remove("font-mono", "font-sans", "font-serif");
-            document.body.classList.add(`font-${displaySettings.font}`);
+            typingFrame.classList.remove("font-mono", "font-sans", "font-serif");
+            typingFrame.classList.add(`font-${displaySettings.font}`);
             document.body.dataset.textSize = displaySettings.textSize;
             document.body.dataset.accent = displaySettings.accent;
             fontSetting.value = displaySettings.font;
@@ -2458,6 +2502,19 @@
             const charRect = activeChar.getBoundingClientRect();
             const centerX = viewportRect.left + typingViewport.clientLeft + typingViewport.clientWidth / 2;
             scrollToPosition(typingViewport.scrollLeft + charRect.left - centerX, smooth);
+        }
+
+        function centerCurrentWord() {
+            const word = wordDisplay.children[currentWordIndex];
+            if (!word) return;
+
+            const viewportRect = typingViewport.getBoundingClientRect();
+            const wordRect = word.getBoundingClientRect();
+            const centerX = viewportRect.left + typingViewport.clientLeft + typingViewport.clientWidth / 2;
+            scrollToPosition(
+                typingViewport.scrollLeft + wordRect.left + wordRect.width / 2 - centerX,
+                false
+            );
         }
 
         function elapsedSeconds() {
