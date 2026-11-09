@@ -19,7 +19,15 @@ These are project-maintained starter lists, not a complete dictionary or a third
 
 Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
 
-The **Mechanical key sound** option in Settings plays a short, trimmed keyboard recording while typing. It is off by default and can be toggled at any time.
+The speaker button in the header toggles a short, trimmed keyboard recording while typing. It is off by default; your choice is saved in this browser.
+
+## Custom practice and focus mode
+
+Open the practice-content popup in the test controls to choose random words, a saved word list, or a passage. Use **Manage custom content** in the popup to create, save, update, or delete lists and passages. Word lists are sampled randomly; passages are typed in order with their punctuation and capitalization. Custom content is kept in this browser and limited to 10,000 characters per item and 2,000 words per list.
+
+Use the expand button in the test controls to enter focus mode. It hides the surrounding interface while keeping the test active. Press **Escape** or use the floating exit button to leave focus mode.
+
+The results page offers a private, rule-based typing tip based on accuracy and, when enough comparable history exists, recent sessions in the same language, test mode, and content type. It does not send typing data to an AI service.
 
 ## Run locally
 

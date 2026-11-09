@@ -7,6 +7,62 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @media (min-width: 640px) {
+            html {
+                scrollbar-gutter: stable;
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            ::view-transition-group(root) {
+                animation-duration: 1200ms;
+            }
+
+            ::view-transition-image-pair(root) {
+                isolation: isolate;
+            }
+
+            ::view-transition-old(root) {
+                animation: none;
+                z-index: 1;
+            }
+
+            ::view-transition-new(root) {
+                animation: theme-circle-reveal 1200ms ease-in-out both;
+                z-index: 2;
+            }
+
+            html[data-theme-transition="to-dark"]::view-transition-old(root) {
+                animation: theme-circle-close 1200ms ease-in-out both;
+                z-index: 2;
+            }
+
+            html[data-theme-transition="to-dark"]::view-transition-new(root) {
+                animation: none;
+                z-index: 1;
+            }
+
+            @keyframes theme-circle-reveal {
+                from {
+                    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+                }
+
+                to {
+                    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+                }
+            }
+
+            @keyframes theme-circle-close {
+                from {
+                    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+                }
+
+                to {
+                    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+                }
+            }
+        }
+
         #typing-viewport {
             scrollbar-width: none;
         }
@@ -108,13 +164,109 @@
             color: #52525b;
         }
 
+        .light-mode #duration-value,
+        .light-mode #duration-compact,
+        .light-mode #word-count-value,
+        .light-mode #word-count-compact {
+            color: #18181b;
+        }
+
         .light-mode #language-toggle {
+            border-color: #d4d4d8;
+            background-color: #fff;
             color: #52525b;
         }
 
         .light-mode #language-toggle:hover {
             background-color: #e4e4e7;
             color: #18181b;
+        }
+
+        .language-divider {
+            border-color: #52525b;
+        }
+
+        #language-toggle {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border: 0;
+            background-color: #27272a;
+            box-shadow: inset 0 0 0 1px rgb(161 161 170 / 0.18);
+        }
+
+        #language-toggle::before {
+            position: absolute;
+            z-index: -1;
+            inset: 3px auto 3px 3px;
+            width: calc(50% - 3px);
+            border-radius: 9999px;
+            background-color: #52525b;
+            content: "";
+            transition: transform 180ms ease, background-color 180ms ease;
+        }
+
+        #language-toggle[data-language="fil"]::before {
+            transform: translateX(100%);
+        }
+
+        #language-toggle .language-short,
+        #language-toggle .language-full {
+            color: #a1a1aa;
+            transition: color 180ms ease;
+        }
+
+        #language-toggle[data-language="en"] #language-en-short,
+        #language-toggle[data-language="en"] #language-en-full,
+        #language-toggle[data-language="fil"] #language-fil-short,
+        #language-toggle[data-language="fil"] #language-fil-full {
+            color: #a7f3d0;
+        }
+
+        .light-mode #language-toggle {
+            background-color: #e4e4e7;
+            box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.08);
+        }
+
+        .light-mode #language-toggle::before {
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgb(24 24 27 / 0.16);
+        }
+
+        .light-mode #language-toggle .language-short,
+        .light-mode #language-toggle .language-full {
+            color: #71717a;
+        }
+
+        .light-mode #language-toggle[data-language="en"] #language-en-short,
+        .light-mode #language-toggle[data-language="en"] #language-en-full,
+        .light-mode #language-toggle[data-language="fil"] #language-fil-short,
+        .light-mode #language-toggle[data-language="fil"] #language-fil-full {
+            color: #18181b;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #language-toggle::before,
+            #language-toggle .language-short,
+            #language-toggle .language-full {
+                transition: none;
+            }
+        }
+
+        .language-divider {
+            display: none;
+        }
+
+        .language-full {
+            display: inline;
+        }
+
+        .language-short {
+            display: none;
+        }
+
+        .limit-compact {
+            display: none;
         }
 
         .light-mode #mode-toggle {
@@ -164,6 +316,7 @@
         .light-mode #instructions,
         .light-mode footer,
         .light-mode #backend-status,
+        .light-mode #coaching-tip,
         .light-mode #results-panel .text-zinc-400,
         .light-mode #progress-panel .text-zinc-400,
         .light-mode #progress-status {
@@ -240,6 +393,129 @@
         .light-mode #settings-toggle:hover {
             background-color: #e4e4e7;
             color: #713f12;
+        }
+
+        .light-mode #key-sound-toggle,
+        .light-mode #focus-toggle,
+        .light-mode #focus-exit {
+            color: #854d0e;
+        }
+
+        .light-mode #key-sound-toggle:hover,
+        .light-mode #focus-toggle:hover,
+        .light-mode #focus-exit:hover {
+            background-color: #e4e4e7;
+            color: #713f12;
+        }
+
+        .light-mode #practice-content-menu,
+        .light-mode #content-dialog select,
+        .light-mode #content-dialog input,
+        .light-mode #content-dialog textarea {
+            border-color: #d4d4d8;
+            background-color: #fff;
+            color: #18181b;
+        }
+
+        .light-mode #content-dialog {
+            border-color: #d4d4d8;
+            background-color: #fff;
+            color: #18181b;
+        }
+
+        .light-mode #practice-content-menu {
+            border-color: #d4d4d8;
+            background-color: #fff;
+        }
+
+        .light-mode #practice-content-toggle {
+            color: #854d0e;
+        }
+
+        .light-mode #practice-content-toggle:hover {
+            background-color: #e4e4e7;
+            color: #713f12;
+        }
+
+        .light-mode #practice-content-menu button:hover {
+            background-color: #f4f4f5;
+        }
+
+        .light-mode #practice-content-menu .text-zinc-400,
+        .light-mode #practice-content-menu .text-zinc-500 {
+            color: #52525b;
+        }
+
+        #content-dialog::backdrop {
+            background: rgb(0 0 0 / 0.65);
+        }
+
+        body.focus-mode {
+            padding: 1rem;
+            background-color: #18181b;
+            --focus-background: #18181b;
+        }
+
+        body.light-mode.focus-mode {
+            background-color: #f4f4f5;
+            --focus-background: #f4f4f5;
+        }
+
+        body.focus-mode > div {
+            max-width: none;
+            min-height: calc(100dvh - 2rem);
+            background-color: inherit;
+        }
+
+        body.focus-mode header,
+        body.focus-mode footer,
+        body.focus-mode #test-controls,
+        body.focus-mode #instructions {
+            display: none;
+        }
+
+        body.focus-mode main {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        body.focus-mode #test-panel {
+            width: 100%;
+        }
+
+        body.focus-mode #typing-viewport {
+            height: min(55vh, 24rem);
+            border-color: transparent;
+        }
+
+        body.focus-mode #typing-frame,
+        body.focus-mode #typing-viewport {
+            background-color: var(--focus-background);
+        }
+
+        body.focus-mode #focus-exit {
+            border-color: transparent;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        body.focus-mode #typing-frame::before,
+        body.focus-mode #typing-frame::after {
+            display: none;
+        }
+
+        body.focus-mode #word-display {
+            font-size: clamp(2rem, 6vw, 4rem);
+        }
+
+        #focus-exit {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 30;
         }
 
         .light-mode #theme-toggle .moon-icon {
@@ -404,6 +680,169 @@
         }
 
         @media (max-width: 639px) {
+            body {
+                padding: 1rem !important;
+            }
+
+            body > div {
+                min-height: calc(100vh - 2rem);
+                justify-content: flex-start !important;
+                gap: 1.5rem;
+            }
+
+            header {
+                display: grid !important;
+                grid-template-columns: 1fr auto;
+                gap: 0.75rem;
+            }
+
+            header > div:not(#stats) {
+                display: contents !important;
+            }
+
+            #stats {
+                display: grid;
+                grid-column: 1 / -1;
+                grid-row: 2;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                align-items: center;
+                column-gap: 0.25rem;
+                font-size: 0.625rem;
+                padding-inline: 0.25rem;
+            }
+
+            #stats > span {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.125rem;
+                white-space: nowrap;
+                text-align: center;
+            }
+
+            #stats .stat-label {
+                font-size: 0.75rem;
+                line-height: 1.15;
+                white-space: normal;
+            }
+
+            #stats strong {
+                font-size: 1.125rem;
+                line-height: 1;
+            }
+
+            header h1 {
+                font-size: 1.25rem !important;
+                line-height: 1.75rem;
+            }
+
+            #header-actions {
+                grid-column: 2;
+                grid-row: 1;
+                justify-self: end;
+            }
+
+            #header-actions > button,
+            #header-actions #settings-toggle {
+                width: 2rem;
+                height: 2rem;
+                padding: 0.375rem;
+            }
+
+            footer {
+                margin-top: auto;
+            }
+
+            main {
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+            }
+
+            #test-controls {
+                display: grid !important;
+                grid-template-columns: 2.25rem 2.5rem 2.25rem 2.25rem 4rem 2.25rem;
+                justify-content: space-between;
+                justify-items: center;
+                gap: 0.25rem;
+                width: min(100%, 20rem);
+                margin-inline: auto;
+                margin-bottom: 1.25rem;
+                border: 0;
+                background: transparent;
+                padding: 0;
+            }
+
+            #mode-toggle {
+                grid-column: 1;
+            }
+
+            #duration-setting,
+            #word-count-setting {
+                grid-column: 2;
+                justify-self: stretch;
+                width: 2.5rem;
+                min-height: 2.5rem;
+                padding-inline: 0;
+            }
+
+            #practice-content-picker {
+                grid-column: 3;
+            }
+
+            #focus-toggle {
+                grid-column: 4;
+            }
+
+            #language-toggle {
+                grid-column: 5;
+                grid-row: 1;
+                justify-self: center;
+                width: 4rem;
+                height: 2rem;
+                min-height: 0;
+                margin-left: 0;
+                padding: 2px;
+                gap: 0;
+            }
+
+            #restart-button {
+                grid-column: 6;
+                grid-row: 1;
+            }
+
+            #mode-toggle,
+            #practice-content-toggle,
+            #focus-toggle,
+            #restart-button {
+                width: 2.25rem;
+                height: 2.5rem;
+            }
+
+            .limit-full {
+                display: none;
+            }
+
+            .limit-compact {
+                display: inline;
+                font-size: 0.8125rem;
+            }
+
+            .language-full {
+                display: none;
+            }
+
+            .language-short {
+                display: inline;
+                width: 50%;
+                padding: 0.25rem 0;
+                text-align: center;
+            }
+
+            #practice-content-menu {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
             #settings-menu {
                 position: fixed;
                 top: var(--settings-menu-top, 5rem);
@@ -415,23 +854,77 @@
                 overflow-y: auto;
             }
         }
+
+        @media (min-width: 640px) {
+            #stats > span {
+                display: inline-flex;
+                align-items: baseline;
+                gap: 0.25rem;
+            }
+
+            #stats {
+                order: 1;
+            }
+
+            header > div:not(#stats) {
+                order: 2;
+            }
+
+            #language-toggle {
+                border: 1px solid #3f3f46;
+                background-color: rgb(39 39 42 / 0.5);
+                box-shadow: none;
+            }
+
+            #language-toggle::before {
+                inset: 3px auto 3px 3px;
+                width: calc(50% - 3px);
+            }
+
+            .light-mode #language-toggle {
+                border-color: #d4d4d8;
+                background-color: #fff;
+                box-shadow: none;
+            }
+
+            .light-mode #language-toggle::before {
+                background-color: #f4f4f5;
+                box-shadow: none;
+            }
+
+            .limit-full {
+                display: inline;
+            }
+
+            .limit-compact {
+                display: none;
+            }
+
+            .language-full {
+                display: inline;
+            }
+
+            .language-short {
+                display: none;
+            }
+        }
     </style>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
-<body class="min-h-screen bg-zinc-900 p-6 font-mono text-zinc-100 sm:p-8">
-    <div class="mx-auto flex min-h-[calc(100vh-3rem)] max-w-4xl flex-col justify-between sm:min-h-[calc(100vh-4rem)]">
+<body class="min-h-screen bg-zinc-900 p-4 font-mono text-zinc-100 sm:p-8">
+    <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-4xl flex-col justify-between sm:min-h-[calc(100vh-4rem)]">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 class="text-2xl font-bold tracking-wider text-emerald-400">de-pindot</h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
-                <div id="stats" class="flex flex-wrap gap-x-5 gap-y-2 text-lg text-zinc-400" aria-live="polite">
-                    <span><span id="wpm-label">WPM</span>: <strong id="wpm" class="text-white">0</strong></span>
-                    <span><span id="accuracy-label">Accuracy</span>: <strong id="accuracy" class="text-white">100</strong>%</span>
-                    <span><span id="timer-label">Time left</span>: <strong id="timer" class="text-white">30</strong></span>
-                </div>
-                <div class="flex items-center gap-1">
+                <div id="header-actions" class="flex items-center gap-1">
                     <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="View progress" title="View progress">
                         <i class="h-5 w-5" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
                     </button>
+                    <button id="key-sound-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-pressed="false">
+                        <i class="sound-on-icon h-5 w-5" data-lucide="volume-2" aria-hidden="true"></i>
+                        <i class="sound-off-icon hidden h-5 w-5" data-lucide="volume-x" aria-hidden="true"></i>
+                    </button>
+                    <span id="key-sound-status" class="sr-only" aria-live="polite"></span>
                     <div id="settings-container" class="relative">
                         <button id="settings-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-menu">
                             <i class="h-5 w-5" data-lucide="settings" aria-hidden="true"></i>
@@ -457,11 +950,6 @@
                                 <option value="blue" data-label="colorBlue"></option>
                                 <option value="violet" data-label="colorViolet"></option>
                             </select>
-                            <label for="key-sound-setting" id="key-sound-setting-label" class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-xs text-zinc-400">
-                                <span></span>
-                                <input id="key-sound-setting" type="checkbox" class="h-4 w-4 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300">
-                            </label>
-                            <p id="key-sound-status" class="mt-2 text-xs text-rose-400" aria-live="polite"></p>
                         </div>
                     </div>
                     <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
@@ -470,22 +958,45 @@
                     </button>
                 </div>
             </div>
+            <div id="stats" class="flex flex-wrap gap-x-5 gap-y-2 text-lg text-zinc-400" aria-live="polite">
+                <span><span class="stat-label"><span id="wpm-label">WPM</span>:</span><strong id="wpm" class="text-white">0</strong></span>
+                <span><span class="stat-label"><span id="accuracy-label">Accuracy</span>:</span><strong class="text-white"><span id="accuracy">100</span>%</strong></span>
+                <span><span class="stat-label"><span id="timer-label">Time left</span>:</span><strong id="timer" class="text-white">30</strong></span>
+            </div>
         </header>
 
         <main class="my-10 w-full">
             <section id="test-panel">
-                <div class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-700/70 bg-zinc-800/30 px-3 py-2">
+                <div id="test-controls" class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-700/70 bg-zinc-800/30 px-3 py-2">
                     <button id="mode-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to word-count mode" title="Timed mode">
                         <i class="time-mode-icon h-4 w-4" data-lucide="timer" aria-hidden="true"></i>
                         <i class="word-mode-icon hidden h-4 w-4" data-lucide="list-ordered" aria-hidden="true"></i>
                     </button>
-                    <button id="duration-setting" type="button" class="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
-                        <span id="duration-value" class="text-sm font-semibold text-zinc-100">30 seconds</span>
+                    <button id="duration-setting" type="button" class="flex items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
+                        <span id="duration-value" class="limit-full text-sm font-semibold text-zinc-100">30 seconds</span>
+                        <span id="duration-compact" class="limit-compact text-sm font-semibold text-zinc-100" aria-hidden="true">30s</span>
                     </button>
-                    <button id="word-count-setting" type="button" class="hidden items-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change word count, currently 25 words" title="Change word count">
-                        <span id="word-count-value" class="text-sm font-semibold text-zinc-100">25 words</span>
+                    <button id="word-count-setting" type="button" class="hidden items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change word count, currently 25 words" title="Change word count">
+                        <span id="word-count-value" class="limit-full text-sm font-semibold text-zinc-100">25 words</span>
+                        <span id="word-count-compact" class="limit-compact text-sm font-semibold text-zinc-100" aria-hidden="true">25w</span>
                     </button>
-                    <button id="language-toggle" type="button" class="ml-auto rounded-md px-2 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch language to English" title="Switch language to English">Filipino</button>
+                    <div id="practice-content-picker" class="relative">
+                        <button id="practice-content-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-haspopup="true" aria-expanded="false" aria-controls="practice-content-menu">
+                            <i class="h-4 w-4" data-lucide="library" aria-hidden="true"></i>
+                            <span id="practice-content-selection" class="sr-only"></span>
+                        </button>
+                        <div id="practice-content-menu" class="hidden absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-zinc-700 bg-zinc-800 p-2 shadow-xl" role="group"></div>
+                    </div>
+                    <button id="focus-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Enter focus mode" title="Enter focus mode">
+                        <i class="h-4 w-4" data-lucide="maximize" aria-hidden="true"></i>
+                    </button>
+                    <button id="language-toggle" type="button" class="ml-auto flex items-center gap-1 rounded-full p-1 text-xs font-semibold text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch language to English" title="Switch language to English">
+                        <span id="language-en-full" class="language-full rounded-full px-2 py-1" aria-hidden="true"></span>
+                        <span id="language-en-short" class="language-short rounded-full" aria-hidden="true">EN</span>
+                        <span class="language-divider h-4 border-l border-zinc-600" aria-hidden="true"></span>
+                        <span id="language-fil-full" class="language-full rounded-full px-2 py-1" aria-hidden="true"></span>
+                        <span id="language-fil-short" class="language-short rounded-full" aria-hidden="true">FIL</span>
+                    </button>
                     <button id="restart-button" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-600 bg-zinc-700 text-zinc-100 hover:border-emerald-400 hover:bg-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Restart test" title="Restart test">
                         <i class="h-4 w-4" data-lucide="rotate-ccw" aria-hidden="true"></i>
                     </button>
@@ -500,6 +1011,48 @@
                 </div>
             </section>
 
+            <dialog id="content-dialog" class="w-[min(42rem,calc(100%-2rem))] rounded-xl border border-zinc-700 bg-zinc-800 p-0 text-zinc-100 shadow-2xl">
+                <form id="content-form" class="space-y-4 p-5 sm:p-6">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h2 id="content-dialog-title" class="text-xl font-bold text-emerald-400"></h2>
+                            <p id="content-dialog-description" class="mt-1 text-sm text-zinc-400"></p>
+                        </div>
+                        <button id="content-dialog-close" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Close">
+                            <i class="h-4 w-4" data-lucide="x" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <label class="block text-sm text-zinc-400"><span id="content-load-label"></span>
+                        <select id="content-load-select" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"></select>
+                    </label>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="block text-sm text-zinc-400"><span id="content-type-label"></span>
+                            <select id="content-type-input" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
+                                <option value="list"></option>
+                                <option value="passage"></option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-zinc-400"><span id="content-name-label"></span>
+                            <input id="content-name-input" type="text" maxlength="60" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
+                        </label>
+                    </div>
+                    <label class="block text-sm text-zinc-400"><span id="content-text-label"></span>
+                        <textarea id="content-text-input" rows="8" maxlength="10000" class="mt-1 w-full resize-y rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"></textarea>
+                    </label>
+                    <p id="content-editor-status" class="min-h-5 text-sm text-rose-400" aria-live="polite"></p>
+                    <div class="flex flex-wrap justify-between gap-3">
+                        <button id="content-delete-button" type="button" class="rounded-md border border-rose-400/50 px-3 py-2 text-sm text-rose-300 hover:bg-rose-400/10"></button>
+                        <div class="flex gap-2">
+                            <button id="content-cancel-button" type="button" class="rounded-md border border-zinc-600 px-3 py-2 text-sm hover:bg-zinc-700"></button>
+                            <button id="content-save-button" type="submit" class="rounded-md bg-emerald-500 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-emerald-400"></button>
+                        </div>
+                    </div>
+                </form>
+            </dialog>
+            <button id="focus-exit" type="button" class="hidden rounded-full border border-zinc-600 bg-zinc-800/90 p-3 text-zinc-100 shadow-lg hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Exit focus mode" title="Exit focus mode">
+                <i class="h-5 w-5" data-lucide="minimize" aria-hidden="true"></i>
+            </button>
+
             <section id="results-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-6 sm:p-8" aria-live="polite">
                 <h2 id="results-title" class="mb-6 text-2xl font-bold text-emerald-400"></h2>
                 <div class="grid grid-cols-2 gap-5 sm:grid-cols-4">
@@ -508,6 +1061,10 @@
                     <div><p id="result-errors-label" class="text-sm text-zinc-400"></p><p id="result-errors" class="text-3xl font-bold"></p></div>
                     <div><p id="result-words-label" class="text-sm text-zinc-400"></p><p id="result-words" class="text-3xl font-bold"></p></div>
                 </div>
+                <aside class="mt-6 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4" aria-live="polite">
+                    <h3 id="coaching-title" class="font-semibold text-emerald-400"></h3>
+                    <p id="coaching-tip" class="mt-1 text-sm text-zinc-300"></p>
+                </aside>
                 <div class="mt-8">
                     <h3 id="result-chart-title" class="mb-3 text-lg font-semibold"></h3>
                     <div id="result-chart-container" class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 sm:p-4">
@@ -604,8 +1161,21 @@
         const fontSetting = document.getElementById("font-setting");
         const textSizeSetting = document.getElementById("text-size-setting");
         const accentSetting = document.getElementById("accent-setting");
-        const keySoundSetting = document.getElementById("key-sound-setting");
+        const keySoundToggle = document.getElementById("key-sound-toggle");
         const keySoundStatus = document.getElementById("key-sound-status");
+        const practiceContentPicker = document.getElementById("practice-content-picker");
+        const practiceContentToggle = document.getElementById("practice-content-toggle");
+        const practiceContentMenu = document.getElementById("practice-content-menu");
+        const practiceContentSelection = document.getElementById("practice-content-selection");
+        const contentDialog = document.getElementById("content-dialog");
+        const contentLoadSelect = document.getElementById("content-load-select");
+        const contentTypeInput = document.getElementById("content-type-input");
+        const contentNameInput = document.getElementById("content-name-input");
+        const contentTextInput = document.getElementById("content-text-input");
+        const contentEditorStatus = document.getElementById("content-editor-status");
+        const contentDeleteButton = document.getElementById("content-delete-button");
+        const focusToggle = document.getElementById("focus-toggle");
+        const focusExit = document.getElementById("focus-exit");
         const testPanel = document.getElementById("test-panel");
         const resultsPanel = document.getElementById("results-panel");
         const progressPanel = document.getElementById("progress-panel");
@@ -616,6 +1186,9 @@
         const initialWordBuffer = 30;
         const sessionHistoryKey = "de-pindot-session-history";
         const maxSessionHistory = 50;
+        const customContentKey = "de-pindot-custom-content";
+        const maxCustomContentChars = 10000;
+        const maxCustomListWords = 2000;
         const language = {
             en: {
                 name: "English",
@@ -627,8 +1200,49 @@
                 fontFamily: "Font family",
                 typingSize: "Typing text size",
                 accentColor: "Accent color",
-                keySound: "Mechanical key sound",
+                soundOn: "Mute key sound",
+                soundOff: "Enable key sound",
                 keySoundUnavailable: "Could not play the keyboard sound.",
+                practiceContent: "Practice content",
+                randomContent: "Random words",
+                customList: "My word list",
+                customPassage: "Passage",
+                chooseContent: "Choose saved content",
+                noSavedContent: "No saved content",
+                passageInstructions: "Type the passage in order, preserving punctuation and capitalization. It ends when you finish the last word.",
+                manageContent: "Manage custom content",
+                contentDialogTitle: "Custom practice content",
+                contentDialogDescription: "Your lists and passages stay in this browser.",
+                loadContent: "Load saved content",
+                newContent: "Create new",
+                contentType: "Content type",
+                contentName: "Name",
+                wordListType: "Word list",
+                passageType: "Passage",
+                wordListText: "Words (separate with spaces or new lines)",
+                passageText: "Passage text (up to 10,000 characters)",
+                saveContent: "Save",
+                deleteContent: "Delete",
+                cancel: "Cancel",
+                contentNameRequired: "Enter a name for this content.",
+                contentTextRequired: "Enter some words or passage text.",
+                contentTooLong: "Keep custom content to 10,000 characters or fewer.",
+                tooManyWords: "A word list can contain up to 2,000 words.",
+                contentSaved: "Custom content saved in this browser.",
+                contentDeleted: "Custom content deleted.",
+                confirmDeleteContent: "Delete this saved content?",
+                contentStorageError: "Could not save this content in the browser.",
+                savedContentLimit: "You can save up to 50 custom items in this browser.",
+                focusEnter: "Enter focus mode",
+                focusExit: "Exit focus mode",
+                coachingTitle: "Typing tip",
+                coachSlowDown: "Try slowing down a little and focus on accuracy. Speed will come with practice.",
+                coachAccuracy: "Good pace. Aim for fewer mistakes before trying to type faster.",
+                coachBuildSpeed: "Your accuracy is strong. Try gradually increasing your speed while keeping it steady.",
+                coachKeepPracticing: "Nice work. Keep practicing at a comfortable pace to build consistency.",
+                coachProtectAccuracy: "Your speed increased, but accuracy fell compared with your recent tests. Slow down slightly to regain control.",
+                coachSpeedUp: "Your accuracy is holding steady. Try a little more speed on your next test.",
+                coachBalanced: "Great balance of speed and accuracy. Keep it up!",
                 fontMono: "Monospace",
                 fontSans: "Sans serif",
                 fontSerif: "Serif",
@@ -720,8 +1334,49 @@
                 fontFamily: "Uri ng font",
                 typingSize: "Laki ng teksto sa pagta-type",
                 accentColor: "Kulay ng accent",
-                keySound: "Tunog ng mechanical keyboard",
+                soundOn: "I-mute ang tunog ng pagta-type",
+                soundOff: "I-on ang tunog ng pagta-type",
                 keySoundUnavailable: "Hindi mapatugtog ang tunog ng keyboard.",
+                practiceContent: "Pagpraktisan",
+                randomContent: "Random na mga salita",
+                customList: "Aking listahan ng salita",
+                customPassage: "Talata",
+                chooseContent: "Pumili ng naka-save na teksto",
+                noSavedContent: "Walang naka-save na teksto",
+                passageInstructions: "I-type ang talata ayon sa pagkakasunod-sunod at panatilihin ang bantas at malaki/maliit na letra. Matatapos ito sa huling salita.",
+                manageContent: "Ayusin ang sariling teksto",
+                contentDialogTitle: "Sariling teksto para sa ensayo",
+                contentDialogDescription: "Sa browser na ito lang mananatili ang iyong mga listahan at talata.",
+                loadContent: "Magbukas ng naka-save na teksto",
+                newContent: "Gumawa ng bago",
+                contentType: "Uri ng teksto",
+                contentName: "Pangalan",
+                wordListType: "Listahan ng salita",
+                passageType: "Talata",
+                wordListText: "Mga salita (paghiwalayin gamit ang espasyo o bagong linya)",
+                passageText: "Teksto ng talata (hanggang 10,000 karakter)",
+                saveContent: "I-save",
+                deleteContent: "Burahin",
+                cancel: "Kanselahin",
+                contentNameRequired: "Maglagay ng pangalan para sa teksto.",
+                contentTextRequired: "Maglagay ng mga salita o teksto ng talata.",
+                contentTooLong: "Hanggang 10,000 karakter lang ang puwede sa sariling teksto.",
+                tooManyWords: "Hanggang 2,000 salita lang ang puwede sa isang listahan.",
+                contentSaved: "Naka-save ang sariling teksto sa browser na ito.",
+                contentDeleted: "Nabura na ang sariling teksto.",
+                confirmDeleteContent: "Burahin ang naka-save na teksto?",
+                contentStorageError: "Hindi ma-save ang teksto sa browser na ito.",
+                savedContentLimit: "Hanggang 50 sariling teksto lang ang puwedeng i-save sa browser na ito.",
+                focusEnter: "Pumasok sa focus mode",
+                focusExit: "Lumabas sa focus mode",
+                coachingTitle: "Tip sa pagta-type",
+                coachSlowDown: "Subukang bumagal nang kaunti at pagtuunan ang kawastuhan. Bibilis ka rin sa pagsasanay.",
+                coachAccuracy: "Maganda ang bilis. Bawasan muna ang mga mali bago subukang bumilis.",
+                coachBuildSpeed: "Maganda ang kawastuhan. Unti-unting bilisan habang pinananatili ito.",
+                coachKeepPracticing: "Magaling. Magpatuloy sa komportableng bilis para maging mas tuloy-tuloy.",
+                coachProtectAccuracy: "Bumilis ka pero bumaba ang kawastuhan kumpara sa mga nakaraang pagsusulit. Bawasan nang kaunti ang bilis para mas makontrol.",
+                coachSpeedUp: "Nananatiling maayos ang kawastuhan. Subukang bumilis nang kaunti sa susunod.",
+                coachBalanced: "Maganda ang balanse ng bilis at kawastuhan. Ipagpatuloy!",
                 fontMono: "Monospace",
                 fontSans: "Sans serif",
                 fontSerif: "Serif",
@@ -818,8 +1473,15 @@
         let activeWordBank = filipinoWordBank;
         let currentLanguage = "fil";
         let sessionHistory = loadSessionHistory();
+        let customContent = loadCustomContent();
         let previousPanelId = "test-panel";
         let activePanelId = "test-panel";
+        let contentMode = ["random", "list", "passage"].includes(localStorage.getItem("de-pindot-content-mode"))
+            ? localStorage.getItem("de-pindot-content-mode")
+            : "random";
+        let selectedCustomContentId = localStorage.getItem("de-pindot-selected-content") || "";
+        let editingCustomContentId = null;
+        let focusMode = false;
         const apiBaseUrl = (window.DEPINDOT_API_BASE_URL
             || (window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin))
             .replace(/\/+$/, "");
@@ -857,19 +1519,147 @@
             const text = language[currentLanguage];
             const isWordMode = mode === "words";
             const modeLabel = isWordMode ? text.wordMode : text.timedMode;
+            const usesWordCount = isWordMode && contentMode !== "passage";
             modeToggle.setAttribute("aria-label", isWordMode ? text.switchToTime : text.switchToWords);
             modeToggle.title = modeLabel;
             modeToggle.setAttribute("aria-pressed", String(isWordMode));
             modeToggle.querySelector(".time-mode-icon").classList.toggle("hidden", isWordMode);
             modeToggle.querySelector(".word-mode-icon").classList.toggle("hidden", !isWordMode);
             document.getElementById("duration-value").textContent = `${duration} ${duration === 1 ? text.second : text.seconds}`;
+            document.getElementById("duration-compact").textContent = `${duration}s`;
             document.getElementById("word-count-value").textContent = `${targetWordCount} ${text.words}`;
+            document.getElementById("word-count-compact").textContent = String(targetWordCount);
             durationSetting.setAttribute("aria-label", text.changeDuration(duration));
+            durationSetting.title = text.changeDuration(duration);
             wordCountSetting.setAttribute("aria-label", text.changeWordCount(targetWordCount));
+            wordCountSetting.title = text.changeWordCount(targetWordCount);
             durationSetting.classList.toggle("hidden", isWordMode);
             durationSetting.classList.toggle("flex", !isWordMode);
-            wordCountSetting.classList.toggle("hidden", !isWordMode);
-            wordCountSetting.classList.toggle("flex", isWordMode);
+            wordCountSetting.classList.toggle("hidden", !usesWordCount);
+            wordCountSetting.classList.toggle("flex", usesWordCount);
+        }
+
+        function getSelectedCustomContent() {
+            return customContent.find((item) => item.id === selectedCustomContentId && item.type === contentMode) || null;
+        }
+
+        function updateContentControls() {
+            const text = language[currentLanguage];
+            const available = customContent.filter((item) => item.type === contentMode);
+            if (!available.some((item) => item.id === selectedCustomContentId) && available.length > 0) {
+                selectedCustomContentId = available[0].id;
+                localStorage.setItem("de-pindot-selected-content", selectedCustomContentId);
+            } else if (available.length === 0) {
+                selectedCustomContentId = "";
+            }
+            const selected = getSelectedCustomContent();
+            practiceContentSelection.textContent = contentMode === "random"
+                ? text.randomContent
+                : selected?.title || (contentMode === "list" ? text.customList : text.customPassage);
+            practiceContentToggle.setAttribute("aria-label", `${text.practiceContent}: ${practiceContentSelection.textContent}`);
+            practiceContentToggle.title = `${text.practiceContent}: ${practiceContentSelection.textContent}`;
+            practiceContentToggle.disabled = isPlaying;
+            renderContentPicker();
+            typingInput.disabled = contentMode !== "random" && !selected;
+            updatePracticeInstructions();
+        }
+
+        function renderContentPicker() {
+            const text = language[currentLanguage];
+            practiceContentMenu.replaceChildren();
+            const randomButton = document.createElement("button");
+            randomButton.type = "button";
+            randomButton.className = "w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+            randomButton.textContent = text.randomContent;
+            randomButton.addEventListener("click", () => selectPracticeContent("random"));
+            practiceContentMenu.appendChild(randomButton);
+
+            for (const type of ["list", "passage"]) {
+                const heading = document.createElement("p");
+                heading.className = "px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-zinc-400";
+                heading.textContent = type === "list" ? text.customList : text.customPassage;
+                practiceContentMenu.appendChild(heading);
+                const items = customContent.filter((item) => item.type === type);
+                if (items.length === 0) {
+                    const empty = document.createElement("p");
+                    empty.className = "px-3 py-2 text-sm text-zinc-500";
+                    empty.textContent = text.noSavedContent;
+                    practiceContentMenu.appendChild(empty);
+                }
+                for (const item of items) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+                    button.textContent = item.title;
+                    button.setAttribute("aria-pressed", String(contentMode === type && selectedCustomContentId === item.id));
+                    button.addEventListener("click", () => {
+                        selectedCustomContentId = item.id;
+                        localStorage.setItem("de-pindot-selected-content", item.id);
+                        selectPracticeContent(type);
+                    });
+                    practiceContentMenu.appendChild(button);
+                }
+            }
+
+            const manageButton = document.createElement("button");
+            manageButton.type = "button";
+            manageButton.className = "mt-2 flex w-full items-center gap-2 rounded-md border-t border-zinc-700 px-3 py-3 text-left text-sm text-emerald-300 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+            manageButton.textContent = text.manageContent;
+            manageButton.addEventListener("click", () => {
+                practiceContentMenu.classList.add("hidden");
+                practiceContentToggle.setAttribute("aria-expanded", "false");
+                openContentEditor();
+            });
+            practiceContentMenu.appendChild(manageButton);
+        }
+
+        function selectPracticeContent(type) {
+            contentMode = type;
+            localStorage.setItem("de-pindot-content-mode", contentMode);
+            practiceContentMenu.classList.add("hidden");
+            practiceContentToggle.setAttribute("aria-expanded", "false");
+            updateModeControls();
+            updateContentControls();
+            resetTest();
+        }
+
+        function updatePracticeInstructions() {
+            const text = language[currentLanguage];
+            const selected = getSelectedCustomContent();
+            const instructions = contentMode === "random"
+                ? (mode === "time" ? text.instructionsTime : text.instructionsWords(targetWordCount))
+                : !selected
+                    ? text.noSavedContent
+                    : contentMode === "passage"
+                        ? text.passageInstructions
+                        : (mode === "time" ? text.instructionsTime : text.instructionsWords(targetWordCount));
+            document.getElementById("instructions").textContent = instructions;
+        }
+
+        function setConfigControlsDisabled(disabled) {
+            for (const control of [modeToggle, durationSetting, wordCountSetting, languageToggle, practiceContentToggle, focusToggle]) {
+                control.disabled = disabled;
+            }
+        }
+
+        function updateKeySoundToggle() {
+            const text = language[currentLanguage];
+            const iconIsOn = keySoundEnabled;
+            keySoundToggle.querySelector(".sound-on-icon").classList.toggle("hidden", !iconIsOn);
+            keySoundToggle.querySelector(".sound-off-icon").classList.toggle("hidden", iconIsOn);
+            keySoundToggle.setAttribute("aria-pressed", String(keySoundEnabled));
+            keySoundToggle.setAttribute("aria-label", keySoundEnabled ? text.soundOn : text.soundOff);
+            keySoundToggle.title = keySoundEnabled ? text.soundOn : text.soundOff;
+        }
+
+        function setFocusMode(enabled) {
+            focusMode = enabled;
+            document.body.classList.toggle("focus-mode", enabled);
+            focusExit.classList.toggle("hidden", !enabled);
+            focusToggle.setAttribute("aria-label", enabled ? language[currentLanguage].focusExit : language[currentLanguage].focusEnter);
+            focusToggle.title = enabled ? language[currentLanguage].focusExit : language[currentLanguage].focusEnter;
+            if (enabled) typingInput.focus();
+            else focusToggle.focus();
         }
 
         function setTheme(isLight) {
@@ -880,6 +1670,43 @@
             localStorage.setItem("de-pindot-theme", isLight ? "light" : "dark");
         }
 
+        function transitionTheme(isLight) {
+            const startViewTransition = document.startViewTransition;
+            if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                delete document.documentElement.dataset.themeTransition;
+                setTheme(isLight);
+                applyDisplaySettings();
+                renderProgress();
+                return;
+            }
+
+            const buttonBounds = themeToggle.getBoundingClientRect();
+            const x = buttonBounds.left + buttonBounds.width / 2;
+            const y = buttonBounds.top + buttonBounds.height / 2;
+            const radius = Math.hypot(
+                Math.max(x, window.innerWidth - x),
+                Math.max(y, window.innerHeight - y)
+            );
+            document.documentElement.style.setProperty("--theme-reveal-x", `${x}px`);
+            document.documentElement.style.setProperty("--theme-reveal-y", `${y}px`);
+            document.documentElement.style.setProperty("--theme-reveal-radius", `${radius}px`);
+            document.documentElement.dataset.themeTransition = isLight ? "to-light" : "to-dark";
+
+            const transition = startViewTransition.call(document, () => {
+                setTheme(isLight);
+                applyDisplaySettings();
+                renderProgress();
+            });
+            themeToggle.disabled = true;
+            transition.finished.then(() => {
+                themeToggle.disabled = false;
+                delete document.documentElement.dataset.themeTransition;
+            }, () => {
+                themeToggle.disabled = false;
+                delete document.documentElement.dataset.themeTransition;
+            });
+        }
+
         function applyDisplaySettings(save = false) {
             document.body.classList.remove("font-mono", "font-sans", "font-serif");
             document.body.classList.add(`font-${displaySettings.font}`);
@@ -888,7 +1715,6 @@
             fontSetting.value = displaySettings.font;
             textSizeSetting.value = displaySettings.textSize;
             accentSetting.value = displaySettings.accent;
-            keySoundSetting.checked = keySoundEnabled;
 
             if (save) {
                 localStorage.setItem("de-pindot-font", displaySettings.font);
@@ -938,17 +1764,17 @@
                 if (playback) {
                     playback.catch((error) => {
                         keySoundEnabled = false;
-                        keySoundSetting.checked = false;
                         localStorage.setItem("de-pindot-key-sound", "false");
                         keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
+                        updateKeySoundToggle();
                         console.error("Could not play the keyboard sound:", error);
                     });
                 }
             } catch (error) {
                 keySoundEnabled = false;
-                keySoundSetting.checked = false;
                 localStorage.setItem("de-pindot-key-sound", "false");
                 keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
+                updateKeySoundToggle();
                 console.error("Could not play the keyboard sound:", error);
             }
         }
@@ -1049,7 +1875,211 @@
         }
 
         function randomWord() {
-            return activeWordBank[Math.floor(Math.random() * activeWordBank.length)];
+            const selected = getSelectedCustomContent();
+            const words = contentMode === "list" && selected
+                ? selected.text.trim().split(/\s+/)
+                : activeWordBank;
+            return words[Math.floor(Math.random() * words.length)];
+        }
+
+        function parseCustomWords(text) {
+            return text.trim().split(/\s+/).filter(Boolean);
+        }
+
+        function isValidCustomContent(item) {
+            return item !== null
+                && typeof item === "object"
+                && typeof item.id === "string"
+                && item.id.length > 0
+                && typeof item.title === "string"
+                && item.title.trim().length > 0
+                && ["list", "passage"].includes(item.type)
+                && typeof item.text === "string"
+                && item.text.trim().length > 0
+                && item.text.length <= maxCustomContentChars
+                && (item.type !== "list" || parseCustomWords(item.text).length <= maxCustomListWords);
+        }
+
+        function loadCustomContent() {
+            try {
+                const stored = localStorage.getItem(customContentKey);
+                if (!stored) return [];
+                const parsed = JSON.parse(stored);
+                if (!Array.isArray(parsed)) {
+                    console.error("Saved custom practice content has an invalid format.");
+                    return [];
+                }
+                const valid = parsed.filter(isValidCustomContent);
+                if (valid.length !== parsed.length) {
+                    console.warn("Invalid saved custom practice content was ignored.");
+                }
+                return valid;
+            } catch (error) {
+                console.error("Could not load custom practice content:", error);
+                return [];
+            }
+        }
+
+        function saveCustomContent() {
+            try {
+                localStorage.setItem(customContentKey, JSON.stringify(customContent));
+                return true;
+            } catch (error) {
+                console.error("Could not save custom practice content:", error);
+                return false;
+            }
+        }
+
+        function updateContentDialogOptions(selectedId = "") {
+            const text = language[currentLanguage];
+            contentLoadSelect.replaceChildren();
+            const newOption = document.createElement("option");
+            newOption.value = "";
+            newOption.textContent = text.newContent;
+            contentLoadSelect.appendChild(newOption);
+            for (const item of customContent) {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = `${item.title} (${item.type === "list" ? text.wordListType : text.passageType})`;
+                contentLoadSelect.appendChild(option);
+            }
+            contentLoadSelect.value = selectedId;
+            contentDeleteButton.disabled = selectedId === "";
+            contentDeleteButton.classList.toggle("opacity-50", selectedId === "");
+        }
+
+        function loadContentIntoEditor(contentId) {
+            const item = customContent.find((candidate) => candidate.id === contentId);
+            editingCustomContentId = item?.id || null;
+            contentTypeInput.value = item?.type || (contentMode === "passage" ? "passage" : "list");
+            contentNameInput.value = item?.title || "";
+            contentTextInput.value = item?.text || "";
+            document.getElementById("content-text-label").textContent = contentTypeInput.value === "list"
+                ? language[currentLanguage].wordListText
+                : language[currentLanguage].passageText;
+            contentDeleteButton.disabled = !item;
+            contentDeleteButton.classList.toggle("opacity-50", !item);
+            contentEditorStatus.textContent = "";
+        }
+
+        function openContentEditor() {
+            updateContentDialogOptions();
+            loadContentIntoEditor("");
+            contentDialog.showModal();
+        }
+
+        function saveContentFromEditor(event) {
+            event.preventDefault();
+            const text = language[currentLanguage];
+            const title = contentNameInput.value.trim();
+            const contentText = contentTextInput.value.trim();
+            const type = contentTypeInput.value;
+            if (!title) {
+                contentEditorStatus.textContent = text.contentNameRequired;
+                contentNameInput.focus();
+                return;
+            }
+            if (!contentText) {
+                contentEditorStatus.textContent = text.contentTextRequired;
+                contentTextInput.focus();
+                return;
+            }
+            if (contentText.length > maxCustomContentChars) {
+                contentEditorStatus.textContent = text.contentTooLong;
+                contentTextInput.focus();
+                return;
+            }
+            if (type === "list" && parseCustomWords(contentText).length > maxCustomListWords) {
+                contentEditorStatus.textContent = text.tooManyWords;
+                contentTextInput.focus();
+                return;
+            }
+            if (!editingCustomContentId && customContent.length >= 50) {
+                contentEditorStatus.textContent = text.savedContentLimit;
+                return;
+            }
+
+            const item = {
+                id: editingCustomContentId || newContentId(),
+                title,
+                type,
+                text: contentText
+            };
+            const previousContent = customContent;
+            customContent = [item, ...customContent.filter((candidate) => candidate.id !== item.id)];
+            if (!saveCustomContent()) {
+                customContent = previousContent;
+                contentEditorStatus.textContent = text.contentStorageError;
+                return;
+            }
+
+            editingCustomContentId = item.id;
+            selectedCustomContentId = item.id;
+            contentMode = type;
+            localStorage.setItem("de-pindot-selected-content", item.id);
+            localStorage.setItem("de-pindot-content-mode", contentMode);
+            updateContentDialogOptions(item.id);
+            updateContentControls();
+            resetTest();
+            contentDialog.close();
+        }
+
+        function deleteContentFromEditor() {
+            const text = language[currentLanguage];
+            if (!editingCustomContentId || !window.confirm(text.confirmDeleteContent)) return;
+            const previousContent = customContent;
+            customContent = customContent.filter((item) => item.id !== editingCustomContentId);
+            if (!saveCustomContent()) {
+                customContent = previousContent;
+                contentEditorStatus.textContent = text.contentStorageError;
+                return;
+            }
+            if (selectedCustomContentId === editingCustomContentId) {
+                selectedCustomContentId = "";
+                localStorage.removeItem("de-pindot-selected-content");
+            }
+            editingCustomContentId = null;
+            if (!customContent.some((item) => item.type === contentMode)) {
+                contentMode = "random";
+                localStorage.setItem("de-pindot-content-mode", contentMode);
+            }
+            updateContentDialogOptions();
+            loadContentIntoEditor("");
+            updateContentControls();
+            resetTest();
+            contentEditorStatus.textContent = text.contentDeleted;
+        }
+
+        function getPracticeWords() {
+            const selected = getSelectedCustomContent();
+            if (!selected) return [];
+            return parseCustomWords(selected.text);
+        }
+
+        function getCoachingTip(session, previousSessions) {
+            const text = language[session.language];
+            if (session.accuracy < 85) return text.coachSlowDown;
+            if (session.accuracy < 93) return text.coachAccuracy;
+
+            const comparable = previousSessions.filter((previous) =>
+                previous.language === session.language
+                && previous.mode === session.mode
+                && (previous.contentMode || "random") === session.contentMode
+            ).slice(0, 5);
+            if (comparable.length >= 3) {
+                const averageWpm = comparable.reduce((total, previous) => total + previous.wpm, 0) / comparable.length;
+                const averageAccuracy = comparable.reduce((total, previous) => total + previous.accuracy, 0) / comparable.length;
+                if (session.accuracy < averageAccuracy - 4) return text.coachProtectAccuracy;
+                if (session.accuracy >= averageAccuracy - 1 && session.wpm < averageWpm * 0.9) return text.coachSpeedUp;
+                if (session.accuracy >= averageAccuracy - 1 && session.wpm >= averageWpm * 1.05) return text.coachBalanced;
+            }
+
+            if (session.accuracy >= 98) return text.coachBuildSpeed;
+            return text.coachKeepPracticing;
+        }
+
+        function newContentId() {
+            return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
         }
 
         function isValidSession(session) {
@@ -1258,14 +2288,38 @@
             document.getElementById("settings-title").textContent = text.settings;
             settingsToggle.setAttribute("aria-label", text.settings);
             settingsToggle.title = text.settings;
-            document.querySelector("#key-sound-setting-label span").textContent = text.keySound;
+            updateKeySoundToggle();
+            focusToggle.setAttribute("aria-label", text.focusEnter);
+            focusToggle.title = text.focusEnter;
+            focusExit.setAttribute("aria-label", text.focusExit);
+            focusExit.title = text.focusExit;
             document.getElementById("font-setting-label").textContent = text.fontFamily;
             document.getElementById("text-size-setting-label").textContent = text.typingSize;
             document.getElementById("accent-setting-label").textContent = text.accentColor;
+            document.getElementById("content-dialog-title").textContent = text.contentDialogTitle;
+            document.getElementById("content-dialog-description").textContent = text.contentDialogDescription;
+            document.getElementById("content-load-label").textContent = text.loadContent;
+            document.getElementById("content-type-label").textContent = text.contentType;
+            document.getElementById("content-name-label").textContent = text.contentName;
+            document.getElementById("content-text-label").textContent = contentTypeInput.value === "list" ? text.wordListText : text.passageText;
+            contentTypeInput.options[0].textContent = text.wordListType;
+            contentTypeInput.options[1].textContent = text.passageType;
+            document.getElementById("content-save-button").textContent = text.saveContent;
+            contentDeleteButton.textContent = text.deleteContent;
+            document.getElementById("content-cancel-button").textContent = text.cancel;
+            updateContentDialogOptions(contentLoadSelect.value);
             for (const option of settingsMenu.querySelectorAll("option[data-label]")) {
                 option.textContent = text[option.dataset.label];
             }
-            languageToggle.textContent = text.name;
+            const englishLanguageLabel = document.getElementById("language-en-full");
+            const filipinoLanguageLabel = document.getElementById("language-fil-full");
+            englishLanguageLabel.textContent = language.en.name;
+            filipinoLanguageLabel.textContent = language.fil.name;
+            languageToggle.dataset.language = currentLanguage;
+            englishLanguageLabel.setAttribute("aria-current", String(currentLanguage === "en"));
+            filipinoLanguageLabel.setAttribute("aria-current", String(currentLanguage === "fil"));
+            document.getElementById("language-en-short").setAttribute("aria-current", String(currentLanguage === "en"));
+            document.getElementById("language-fil-short").setAttribute("aria-current", String(currentLanguage === "fil"));
             languageToggle.setAttribute("aria-label", `${text.switchLanguage} ${text.nextLanguage}`);
             languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
             document.getElementById("wpm-label").textContent = text.wpm;
@@ -1290,6 +2344,7 @@
             document.getElementById("progress-clear-button").textContent = text.clearHistory;
             document.getElementById("progress-back-button").textContent = text.progressBack;
             document.getElementById("result-wpm-label").textContent = text.wpm;
+            document.getElementById("coaching-title").textContent = text.coachingTitle;
             document.getElementById("result-wpm-label").title = text.netWpmHelp;
             document.getElementById("result-raw-wpm-label").textContent = text.rawWpm;
             document.getElementById("result-raw-wpm-label").title = text.rawWpmHelp;
@@ -1310,10 +2365,8 @@
             document.getElementById("results-restart-button").setAttribute("aria-label", text.tryAgain);
             document.getElementById("typing-viewport").setAttribute("aria-label", text.wordsToType);
             document.getElementById("wordlist-status").textContent = text.footer;
-            document.getElementById("instructions").textContent = mode === "time"
-                ? text.instructionsTime
-                : text.instructionsWords(targetWordCount);
             updateModeControls();
+            updateContentControls();
             setTheme(document.body.classList.contains("light-mode"));
             renderProgress();
         }
@@ -1333,9 +2386,18 @@
         function loadWords() {
             wordDisplay.replaceChildren();
             currentWordIndex = 0;
-            const wordCount = mode === "words" ? targetWordCount : initialWordBuffer;
+            if (contentMode !== "random" && !getSelectedCustomContent()) {
+                updateCursor({ smooth: false });
+                return;
+            }
+            const passageWords = contentMode === "passage" ? getPracticeWords() : [];
+            const wordCount = contentMode === "passage"
+                ? passageWords.length
+                : mode === "words"
+                    ? targetWordCount
+                    : initialWordBuffer;
             for (let i = 0; i < wordCount; i++) {
-                wordDisplay.appendChild(createWord(randomWord()));
+                wordDisplay.appendChild(createWord(contentMode === "passage" ? passageWords[i] : randomWord()));
             }
             updateCursor({ smooth: false });
         }
@@ -1611,7 +2673,9 @@
 
         function startTest() {
             if (isPlaying || isFinished) return;
+            if (contentMode !== "random" && !getSelectedCustomContent()) return;
             isPlaying = true;
+            setConfigControlsDisabled(true);
             progressToggle.disabled = true;
             startTime = Date.now();
             timerInterval = setInterval(updateStats, 100);
@@ -1622,7 +2686,11 @@
             completedWords++;
             currentWordIndex++;
             currentCharIndex = 0;
-            if (mode === "time" && wordDisplay.children.length - currentWordIndex <= 10) {
+            if (contentMode === "passage" && currentWordIndex >= getPracticeWords().length) {
+                finishTest();
+                return;
+            }
+            if (mode === "time" && contentMode !== "passage" && wordDisplay.children.length - currentWordIndex <= 10) {
                 for (let i = 0; i < initialWordBuffer; i++) {
                     wordDisplay.appendChild(createWord(randomWord()));
                 }
@@ -1636,7 +2704,9 @@
             isPlaying = false;
             clearInterval(timerInterval);
 
-            const elapsed = mode === "time" ? duration : Math.max(elapsedSeconds(), 1);
+            const elapsed = mode === "time"
+                ? Math.max(Math.min(elapsedSeconds(), duration), 1)
+                : Math.max(elapsedSeconds(), 1);
             recordSpeedSample(elapsed);
             const finalWpm = currentWpm(elapsed);
             const finalAccuracy = currentAccuracy();
@@ -1644,12 +2714,13 @@
             const peakWpm = speedSamples.length > 0
                 ? Math.max(...speedSamples.map((sample) => sample.wpm))
                 : null;
-            sessionHistory.unshift({
+            const session = {
                 id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
                 timestamp: new Date().toISOString(),
                 elapsedSeconds: elapsed,
                 language: currentLanguage,
                 mode,
+                contentMode,
                 duration,
                 targetWordCount,
                 wpm: finalWpm,
@@ -1657,9 +2728,12 @@
                 errors,
                 wordsCompleted: completedWords,
                 rawWpm
-            });
+            };
+            const coachingTip = getCoachingTip(session, sessionHistory);
+            sessionHistory.unshift(session);
             sessionHistory = sessionHistory.slice(0, maxSessionHistory);
             const sessionSaved = saveSessionHistory();
+            setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             document.getElementById("wpm").textContent = finalWpm;
             document.getElementById("accuracy").textContent = finalAccuracy;
@@ -1675,17 +2749,20 @@
             document.getElementById("result-error-rate").textContent = totalCharsTyped === 0
                 ? "0"
                 : Math.round((errors / totalCharsTyped) * 100);
+            document.getElementById("coaching-title").textContent = language[currentLanguage].coachingTitle;
+            document.getElementById("coaching-tip").textContent = coachingTip;
             renderSpeedChart(elapsed, finalWpm, peakWpm);
             document.getElementById("result-time").textContent = formatTime(elapsed);
             document.getElementById("result-time").dataset.seconds = elapsed;
             document.getElementById("backend-status").textContent = sessionSaved
                 ? language[currentLanguage].localSaved
                 : language[currentLanguage].historySaveError;
+            if (focusMode) setFocusMode(false);
             setActivePanel("results-panel");
             renderProgress();
         }
 
-        function resetTest({ newWords = false } = {}) {
+        function resetTest() {
             clearInterval(timerInterval);
             currentWordIndex = 0;
             currentCharIndex = 0;
@@ -1699,6 +2776,7 @@
             startTime = null;
             isPlaying = false;
             isFinished = false;
+            setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             scrollToPosition(0, false);
             const text = language[currentLanguage];
@@ -1707,23 +2785,9 @@
             document.getElementById("wpm").textContent = "0";
             document.getElementById("accuracy").textContent = "100";
             updateModeControls();
-            document.getElementById("instructions").textContent = mode === "time"
-                ? text.instructionsTime
-                : text.instructionsWords(targetWordCount);
+            updatePracticeInstructions();
             setActivePanel("test-panel");
-            if (newWords || wordDisplay.children.length === 0) {
-                loadWords();
-            } else {
-                while (wordDisplay.children.length < targetWordCount) {
-                    wordDisplay.appendChild(createWord(randomWord()));
-                }
-                for (const word of wordDisplay.children) {
-                    for (const char of word.children) {
-                        char.className = "char text-zinc-500";
-                    }
-                }
-                updateCursor({ smooth: false });
-            }
+            loadWords();
         }
 
         function processTypingKey(key, shouldPlaySound = true) {
@@ -1782,7 +2846,12 @@
             updateCursor();
             updateStats();
 
-            if (mode === "words" && currentCharIndex === charSpans.length && completedWords + 1 >= targetWordCount) {
+            const passageComplete = contentMode === "passage"
+                && currentWordIndex + 1 >= getPracticeWords().length;
+            const wordCountComplete = mode === "words"
+                && contentMode !== "passage"
+                && completedWords + 1 >= targetWordCount;
+            if (currentCharIndex === charSpans.length && (passageComplete || wordCountComplete)) {
                 completedWords++;
                 finishTest();
             }
@@ -1823,10 +2892,21 @@
         });
 
         window.addEventListener("keydown", (event) => {
+            if (contentDialog.open && event.key === "Escape") return;
+            if (event.key === "Escape" && !practiceContentMenu.classList.contains("hidden")) {
+                practiceContentMenu.classList.add("hidden");
+                practiceContentToggle.setAttribute("aria-expanded", "false");
+                practiceContentToggle.focus();
+                return;
+            }
             if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) {
                 settingsMenu.classList.add("hidden");
                 settingsToggle.setAttribute("aria-expanded", "false");
                 settingsToggle.focus();
+                return;
+            }
+            if (event.key === "Escape" && focusMode) {
+                setFocusMode(false);
                 return;
             }
             if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
@@ -1836,18 +2916,41 @@
         });
 
         function resetFromControl(event) {
-            const startsFreshTest = ["restart-button", "results-restart-button"].includes(event.currentTarget.id);
-            resetTest({ newWords: startsFreshTest });
+            resetTest();
             event.currentTarget.blur();
         }
 
         document.getElementById("restart-button").addEventListener("click", resetFromControl);
         document.getElementById("results-restart-button").addEventListener("click", resetFromControl);
-        keySoundSetting.addEventListener("change", () => {
-            keySoundEnabled = keySoundSetting.checked;
+        keySoundToggle.addEventListener("click", () => {
+            keySoundEnabled = !keySoundEnabled;
             localStorage.setItem("de-pindot-key-sound", String(keySoundEnabled));
             keySoundStatus.textContent = "";
+            updateKeySoundToggle();
             if (keySoundEnabled) prepareKeySoundPlayers();
+        });
+        focusToggle.addEventListener("click", () => setFocusMode(!focusMode));
+        focusExit.addEventListener("click", () => setFocusMode(false));
+        practiceContentToggle.addEventListener("click", () => {
+            const opening = practiceContentMenu.classList.contains("hidden");
+            if (opening) renderContentPicker();
+            practiceContentMenu.classList.toggle("hidden", !opening);
+            practiceContentToggle.setAttribute("aria-expanded", String(opening));
+        });
+        document.getElementById("content-form").addEventListener("submit", saveContentFromEditor);
+        document.getElementById("content-load-select").addEventListener("change", (event) => {
+            loadContentIntoEditor(event.currentTarget.value);
+        });
+        contentTypeInput.addEventListener("change", () => {
+            document.getElementById("content-text-label").textContent = contentTypeInput.value === "list"
+                ? language[currentLanguage].wordListText
+                : language[currentLanguage].passageText;
+        });
+        contentDeleteButton.addEventListener("click", deleteContentFromEditor);
+        document.getElementById("content-dialog-close").addEventListener("click", () => contentDialog.close());
+        document.getElementById("content-cancel-button").addEventListener("click", () => contentDialog.close());
+        contentDialog.addEventListener("click", (event) => {
+            if (event.target === contentDialog) contentDialog.close();
         });
         progressToggle.addEventListener("click", () => {
             if (activePanelId === "progress-panel") {
@@ -1894,9 +2997,7 @@
             renderProgress();
         });
         themeToggle.addEventListener("click", () => {
-            setTheme(!document.body.classList.contains("light-mode"));
-            applyDisplaySettings();
-            renderProgress();
+            transitionTheme(!document.body.classList.contains("light-mode"));
         });
         settingsToggle.addEventListener("click", () => {
             const isOpening = settingsMenu.classList.contains("hidden");
@@ -1908,6 +3009,10 @@
             if (!settingsMenu.classList.contains("hidden")) positionSettingsMenu();
         });
         document.addEventListener("pointerdown", (event) => {
+            if (!practiceContentPicker.contains(event.target)) {
+                practiceContentMenu.classList.add("hidden");
+                practiceContentToggle.setAttribute("aria-expanded", "false");
+            }
             if (!settingsContainer.contains(event.target)) {
                 settingsMenu.classList.add("hidden");
                 settingsToggle.setAttribute("aria-expanded", "false");
@@ -1931,11 +3036,11 @@
             localStorage.setItem("de-pindot-language", currentLanguage);
             activeWordBank = wordBanks[currentLanguage];
             updateLanguage();
-            resetTest({ newWords: true });
+            resetTest();
             const requestedLanguage = currentLanguage;
             const loaded = await loadWordBank(requestedLanguage);
             if (loaded && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
-                resetTest({ newWords: true });
+                resetTest();
             }
             languageButton.blur();
         });
@@ -1957,11 +3062,11 @@
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];
         updateLanguage();
-        resetTest({ newWords: true });
+        resetTest();
         const initialLanguage = currentLanguage;
         loadWordBank(initialLanguage).then((loaded) => {
             if (loaded && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
-                resetTest({ newWords: true });
+                resetTest();
             }
         });
     </script>
