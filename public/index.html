@@ -75,6 +75,10 @@
             user-select: none;
         }
 
+        body.showing-results #stats {
+            display: none !important;
+        }
+
         #typing-frame {
             position: relative;
         }
@@ -1582,6 +1586,9 @@
         let keySoundEnabled = localStorage.getItem("de-pindot-key-sound") === "true";
         const keySoundPlayers = [];
         let nextKeySoundPlayer = 0;
+        let keySoundContext = null;
+        let keySoundBuffer = null;
+        let keySoundBufferPromise = null;
         let startTime = null;
         let timerInterval = null;
         let isPlaying = false;
@@ -1835,15 +1842,70 @@
         function prepareKeySoundPlayers() {
             if (keySoundPlayers.length > 0) return;
             for (let index = 0; index < 4; index++) {
-                const player = new Audio(new URL("key-press.wav", document.baseURI).href);
+                const player = new Audio();
                 player.preload = "auto";
                 player.volume = 0.35;
+                player.src = new URL("key-press.wav", document.baseURI).href;
+                player.load();
                 keySoundPlayers.push(player);
+            }
+        }
+
+        function prepareKeySoundAudio(activate = false) {
+            prepareKeySoundPlayers();
+            const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+            if (window.location.protocol === "file:" || !AudioContextConstructor) return;
+
+            try {
+                if (!keySoundContext || keySoundContext.state === "closed") {
+                    keySoundContext = new AudioContextConstructor();
+                }
+                if (activate && keySoundContext.state !== "running") {
+                    keySoundContext.resume().catch((error) => {
+                        console.warn("Could not activate keyboard audio:", error);
+                    });
+                }
+                if (keySoundBufferPromise) return;
+
+                const soundUrl = new URL("key-press.wav", document.baseURI);
+                keySoundBufferPromise = fetch(soundUrl)
+                    .then((response) => {
+                        if (!response.ok) throw new Error(`Keyboard sound request failed with HTTP ${response.status}.`);
+                        return response.arrayBuffer();
+                    })
+                    .then((audioData) => keySoundContext.decodeAudioData(audioData))
+                    .then((buffer) => {
+                        keySoundBuffer = buffer;
+                    })
+                    .catch((error) => {
+                        console.warn("Could not prepare keyboard audio; using the media-player fallback:", error);
+                    });
+            } catch (error) {
+                console.warn("Could not prepare Web Audio; using the media-player fallback:", error);
+            }
+        }
+
+        function playWebAudioKeySound() {
+            if (!keySoundContext || keySoundContext.state !== "running" || !keySoundBuffer) return false;
+            try {
+                const source = keySoundContext.createBufferSource();
+                const gain = keySoundContext.createGain();
+                source.buffer = keySoundBuffer;
+                gain.gain.value = 0.35;
+                source.connect(gain);
+                gain.connect(keySoundContext.destination);
+                source.start();
+                return true;
+            } catch (error) {
+                console.warn("Could not play the keyboard sound with Web Audio:", error);
+                return false;
             }
         }
 
         function playKeySound() {
             if (!keySoundEnabled) return;
+            if (playWebAudioKeySound()) return;
+
             try {
                 prepareKeySoundPlayers();
                 const player = keySoundPlayers[nextKeySoundPlayer];
@@ -2232,6 +2294,7 @@
                 previousPanelId = panelId;
             }
             activePanelId = panelId;
+            document.body.classList.toggle("showing-results", panelId === "results-panel");
             testPanel.classList.toggle("hidden", panelId !== "test-panel");
             resultsPanel.classList.toggle("hidden", panelId !== "results-panel");
             progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
@@ -2770,7 +2833,10 @@
         }
 
         function formatTimerStat(seconds) {
-            return `${seconds}${language[currentLanguage].secondsShort}`;
+            const wholeSeconds = Math.floor(seconds);
+            const minutes = Math.floor(wholeSeconds / 60);
+            const minuteDisplay = minutes === 0 ? "00" : String(minutes);
+            return `${minuteDisplay}:${String(wholeSeconds % 60).padStart(2, "0")}`;
         }
 
         function formatTime(seconds) {
@@ -2974,6 +3040,9 @@
         typingFrame.addEventListener("pointerdown", () => {
             typingInput.focus();
             if (typingInput.value.length === 0) resetTypingInput();
+            if (keySoundEnabled) {
+                prepareKeySoundAudio(true);
+            }
         });
         typingInput.addEventListener("beforeinput", (event) => {
             if (event.inputType === "deleteContentBackward") {
@@ -3035,7 +3104,9 @@
             localStorage.setItem("de-pindot-key-sound", String(keySoundEnabled));
             keySoundStatus.textContent = "";
             updateKeySoundToggle();
-            if (keySoundEnabled) prepareKeySoundPlayers();
+            if (keySoundEnabled) {
+                prepareKeySoundAudio(true);
+            }
         });
         focusToggle.addEventListener("click", () => setFocusMode(!focusMode));
         focusExit.addEventListener("click", () => setFocusMode(false));
@@ -3169,6 +3240,7 @@
         loadDisplaySettings();
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];
+        prepareKeySoundAudio();
         updateLanguage();
         resetTest();
         const initialLanguage = currentLanguage;
