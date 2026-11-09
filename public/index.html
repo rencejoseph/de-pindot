@@ -67,6 +67,14 @@
             scrollbar-width: none;
         }
 
+        header h1,
+        #stats,
+        #instructions,
+        #wordlist-status {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
         #typing-frame {
             position: relative;
         }
@@ -203,7 +211,7 @@
             border-radius: 9999px;
             background-color: #52525b;
             content: "";
-            transition: transform 180ms ease, background-color 180ms ease;
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
         }
 
         #language-toggle[data-language="fil"]::before {
@@ -213,7 +221,7 @@
         #language-toggle .language-short,
         #language-toggle .language-full {
             color: #a1a1aa;
-            transition: color 180ms ease;
+            transition: color 220ms ease;
         }
 
         #language-toggle[data-language="en"] #language-en-short,
@@ -951,6 +959,36 @@
                 display: none;
             }
         }
+
+        @media (min-width: 640px) and (max-width: 899px) {
+            header {
+                display: grid !important;
+                grid-template-columns: 1fr auto;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            header > div:not(#stats) {
+                display: contents !important;
+            }
+
+            header h1 {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            #header-actions {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            #stats {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                justify-self: center;
+                flex-wrap: nowrap;
+            }
+        }
     </style>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
@@ -1297,6 +1335,7 @@
                 colorBlue: "Blue",
                 colorViolet: "Violet",
                 wpm: "WPM",
+                wpmFull: "Words per minute",
                 rawWpm: "Raw WPM",
                 rawWpmHelp: "All character keypresses per minute, including mistakes and corrected characters.",
                 netWpmHelp: "Correct character keypresses per minute; each character is one-fifth of a standard word.",
@@ -1315,7 +1354,7 @@
                 chartNoData: "Type for at least 2 seconds to see interval speed.",
                 secondsShort: "s",
                 accuracy: "Accuracy",
-                timeLeft: "Time left",
+                timeLeft: "Time",
                 elapsed: "Elapsed",
                 second: "second",
                 seconds: "seconds",
@@ -1328,8 +1367,8 @@
                 changeDuration: (value) => `Change duration, currently ${value} seconds`,
                 changeWordCount: (value) => `Change word count, currently ${value} words`,
                 restart: "Restart test",
-                instructionsTime: "Type the displayed words, then press Space to continue. The test starts with your first letter.",
-                instructionsWords: (count) => `Type all ${count} words. Press Space after each word; the test ends when you finish the last word.`,
+                instructionsTime: "Type the displayed words, then press Space to continue. The timer starts with your first key press.",
+                instructionsWords: (count) => `Type all ${count} words. Press Space after each word; testing ends when you finish the last word.`,
                 resultsTitle: "Test complete",
                 errors: "Errors",
                 wordsCompleted: "Words completed",
@@ -1431,6 +1470,7 @@
                 colorBlue: "Asul",
                 colorViolet: "Lila",
                 wpm: "SKM",
+                wpmFull: "Salita kada minuto",
                 rawWpm: "Kabuuang SKM",
                 rawWpmHelp: "Lahat ng na-type na karakter kada minuto, kasama ang mga mali at inayos na karakter.",
                 netWpmHelp: "Tamang karakter kada minuto; katumbas ng ikalimang bahagi ng isang karaniwang salita ang bawat karakter.",
@@ -1449,7 +1489,7 @@
                 chartNoData: "Mag-type nang hindi bababa sa 2 segundo para makita ang bilis kada pagitan.",
                 secondsShort: "s",
                 accuracy: "Kawastuhan",
-                timeLeft: "Natitirang oras",
+                timeLeft: "Oras",
                 elapsed: "Lumipas",
                 second: "segundo",
                 seconds: "segundo",
@@ -2371,7 +2411,9 @@
             document.getElementById("language-fil-short").setAttribute("aria-current", String(currentLanguage === "fil"));
             languageToggle.setAttribute("aria-label", `${text.switchLanguage} ${text.nextLanguage}`);
             languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
-            document.getElementById("wpm-label").textContent = text.wpm;
+            const wpmLabel = document.getElementById("wpm-label");
+            wpmLabel.textContent = text.wpm;
+            wpmLabel.title = text.wpmFull;
             document.getElementById("accuracy-label").textContent = text.accuracy;
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
             document.getElementById("results-title").textContent = text.resultsTitle;
@@ -2717,7 +2759,7 @@
 
             if (mode === "time") {
                 document.getElementById("timer-label").textContent = language[currentLanguage].timeLeft;
-                document.getElementById("timer").textContent = Math.max(0, duration - Math.floor(elapsed));
+                document.getElementById("timer").textContent = formatTimerStat(Math.max(0, duration - Math.floor(elapsed)));
                 if (isPlaying && elapsed >= duration) {
                     finishTest();
                 }
@@ -2725,6 +2767,10 @@
                 document.getElementById("timer-label").textContent = language[currentLanguage].elapsed;
                 document.getElementById("timer").textContent = formatTime(elapsed);
             }
+        }
+
+        function formatTimerStat(seconds) {
+            return `${seconds}${language[currentLanguage].secondsShort}`;
         }
 
         function formatTime(seconds) {
@@ -2799,7 +2845,7 @@
             progressToggle.disabled = false;
             document.getElementById("wpm").textContent = finalWpm;
             document.getElementById("accuracy").textContent = finalAccuracy;
-            document.getElementById("timer").textContent = mode === "time" ? "0" : formatTime(elapsed);
+            document.getElementById("timer").textContent = mode === "time" ? formatTimerStat(0) : formatTime(elapsed);
             document.getElementById("result-wpm").textContent = finalWpm;
             document.getElementById("result-accuracy").textContent = finalAccuracy;
             document.getElementById("result-errors").textContent = errors;
@@ -2843,7 +2889,7 @@
             scrollToPosition(0, false);
             const text = language[currentLanguage];
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
-            document.getElementById("timer").textContent = mode === "time" ? duration : "00:00";
+            document.getElementById("timer").textContent = mode === "time" ? formatTimerStat(duration) : "00:00";
             document.getElementById("wpm").textContent = "0";
             document.getElementById("accuracy").textContent = "100";
             updateModeControls();
