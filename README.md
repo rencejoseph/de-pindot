@@ -34,6 +34,7 @@ The repository is arranged for a single Vercel project:
 - `main.py` exposes the FastAPI application as a Vercel Python entrypoint.
 - `requirements.txt` lists the Python runtime dependencies.
 - `public\index.html` is served as the static frontend.
+- `public\favicon.svg` is the browser-tab icon.
 - `backend\wordlists` contains the JSON files used by the API.
 
 To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel should detect the FastAPI app from `main.py` and `requirements.txt`. The frontend and API share an origin, so the app's default API URL works without setting `DEPINDOT_API_BASE_URL`.
