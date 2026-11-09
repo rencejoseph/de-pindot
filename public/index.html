@@ -164,14 +164,28 @@
         .light-mode #instructions,
         .light-mode footer,
         .light-mode #backend-status,
-        .light-mode #results-panel .text-zinc-400 {
+        .light-mode #results-panel .text-zinc-400,
+        .light-mode #progress-panel .text-zinc-400,
+        .light-mode #progress-status {
             color: #52525b;
         }
 
         .light-mode #typing-viewport,
-        .light-mode #results-panel {
+        .light-mode #results-panel,
+        .light-mode #progress-panel {
             border-color: #d4d4d8;
             background-color: #fff;
+        }
+
+        .light-mode #progress-language-filter {
+            border-color: #d4d4d8;
+            background-color: #fff;
+            color: #18181b;
+        }
+
+        .light-mode #progress-panel .bg-zinc-900\/30 {
+            border-color: #d4d4d8;
+            background-color: #fafafa;
         }
 
         .light-mode #result-chart-container {
@@ -313,6 +327,7 @@
         }
 
         #theme-toggle:focus,
+        #progress-toggle:focus,
         #settings-toggle:focus,
         #mode-toggle:focus,
         #duration-setting:focus,
@@ -414,6 +429,9 @@
                     <span><span id="timer-label">Time left</span>: <strong id="timer" class="text-white">30</strong></span>
                 </div>
                 <div class="flex items-center gap-1">
+                    <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="View progress" title="View progress">
+                        <i class="h-5 w-5" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
+                    </button>
                     <div id="settings-container" class="relative">
                         <button id="settings-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-menu">
                             <i class="h-5 w-5" data-lucide="settings" aria-hidden="true"></i>
@@ -508,6 +526,45 @@
                     <span id="results-restart-label"></span>
                 </button>
             </section>
+
+            <section id="progress-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="progress-title">
+                <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 id="progress-title" class="text-2xl font-bold text-emerald-400"></h2>
+                        <p id="progress-description" class="mt-2 text-sm text-zinc-400"></p>
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-zinc-400">
+                        <span id="progress-filter-label"></span>
+                        <select id="progress-language-filter" class="rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            <option value="all"></option>
+                            <option value="en"></option>
+                            <option value="fil"></option>
+                        </select>
+                    </label>
+                </div>
+                <div class="mb-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3"><p id="progress-sessions-label" class="text-xs text-zinc-400"></p><p id="progress-sessions" class="mt-1 text-2xl font-bold"></p></div>
+                    <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3"><p id="progress-best-label" class="text-xs text-zinc-400"></p><p id="progress-best" class="mt-1 text-2xl font-bold"></p></div>
+                    <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3"><p id="progress-average-label" class="text-xs text-zinc-400"></p><p id="progress-average" class="mt-1 text-2xl font-bold"></p></div>
+                    <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3"><p id="progress-accuracy-label" class="text-xs text-zinc-400"></p><p id="progress-accuracy" class="mt-1 text-2xl font-bold"></p></div>
+                </div>
+                <div class="mb-7">
+                    <h3 id="progress-chart-title" class="mb-3 text-lg font-semibold"></h3>
+                    <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 sm:p-4">
+                        <svg id="progress-chart" class="h-48 w-full" viewBox="0 0 640 220" role="img"></svg>
+                        <p id="progress-empty" class="hidden py-8 text-center text-sm text-zinc-400"></p>
+                    </div>
+                </div>
+                <div>
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                        <h3 id="progress-recent-title" class="text-lg font-semibold"></h3>
+                        <button id="progress-clear-button" type="button" class="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-400 hover:border-rose-400 hover:text-rose-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"></button>
+                    </div>
+                    <p id="progress-status" class="mb-3 text-xs text-zinc-500" aria-live="polite"></p>
+                    <div id="progress-session-list" class="space-y-2"></div>
+                </div>
+                <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"></button>
+            </section>
         </main>
 
         <footer class="text-center text-sm text-zinc-500">
@@ -544,9 +601,14 @@
         const accentSetting = document.getElementById("accent-setting");
         const testPanel = document.getElementById("test-panel");
         const resultsPanel = document.getElementById("results-panel");
+        const progressPanel = document.getElementById("progress-panel");
+        const progressToggle = document.getElementById("progress-toggle");
+        const progressFilter = document.getElementById("progress-language-filter");
         const durations = [15, 30, 60, 120];
         const wordCounts = [10, 25, 50, 100];
         const initialWordBuffer = 30;
+        const sessionHistoryKey = "de-pindot-session-history";
+        const maxSessionHistory = 50;
         const language = {
             en: {
                 name: "English",
@@ -607,14 +669,37 @@
                 wordsCompleted: "Words completed",
                 time: "Time",
                 tryAgain: "Try again",
+                progress: "View progress",
+                progressTitle: "Your progress",
+                progressDescription: "Your completed tests are saved only in this browser.",
+                progressFilter: "Language",
+                allLanguages: "All",
+                sessions: "Sessions",
+                personalBest: "Personal best",
+                averageSpeed: "Average speed",
+                bestAccuracy: "Best accuracy",
+                recentSpeed: "Recent speed",
+                recentSessions: "Recent sessions",
+                progressEmpty: "Complete a test to start tracking your progress.",
+                progressNoSessions: "No sessions for this language yet.",
+                clearHistory: "Clear history",
+                confirmClearHistory: "Clear all locally saved typing sessions?",
+                historyCleared: "Local session history cleared.",
+                historyClearError: "Could not clear local session history.",
+                progressBack: "Back to test",
+                oldest: "Oldest",
+                latest: "Latest",
+                progressChartDescription: (count) => `Typing speed across the last ${count} completed sessions.`,
+                sessionMode: (session) => session.mode === "time"
+                    ? `${session.duration} sec`
+                    : `${session.targetWordCount} words`,
+                localSaved: "Session saved on this device only.",
+                historySaveError: "This session is shown, but could not be saved in this browser.",
                 footer: "A local word list keeps the test fast and available offline.",
                 wordListLoading: "Loading the English word list...",
                 wordListOnline: (count) => `Using the English word list (${count.toLocaleString()} words).`,
                 wordListCached: (count) => `Using the cached English word list (${count.toLocaleString()} words).`,
                 wordListFallback: (count) => `Using the offline English word list (${count} words); the server list could not be loaded.`,
-                savedScore: "Score saved.",
-                saveError: (reason) => `Score could not be saved: ${reason} Your session summary is still available.`,
-                unknownError: "Unknown backend error."
             },
             fil: {
                 name: "Filipino",
@@ -675,14 +760,37 @@
                 wordsCompleted: "Mga natapos na salita",
                 time: "Oras",
                 tryAgain: "Subukan muli",
+                progress: "Tingnan ang progreso",
+                progressTitle: "Iyong progreso",
+                progressDescription: "Sa browser na ito lamang naka-save ang iyong mga pagsusulit.",
+                progressFilter: "Wika",
+                allLanguages: "Lahat",
+                sessions: "Mga sesyon",
+                personalBest: "Pinakamataas",
+                averageSpeed: "Karaniwang bilis",
+                bestAccuracy: "Pinakamataas na kawastuhan",
+                recentSpeed: "Kamakailang bilis",
+                recentSessions: "Mga kamakailang sesyon",
+                progressEmpty: "Kumpletuhin ang pagsusulit para masubaybayan ang progreso.",
+                progressNoSessions: "Wala pang sesyon sa wikang ito.",
+                clearHistory: "Burahin ang kasaysayan",
+                confirmClearHistory: "Burahin ang lahat ng lokal na naka-save na sesyon?",
+                historyCleared: "Nabura na ang lokal na kasaysayan ng sesyon.",
+                historyClearError: "Hindi mabura ang lokal na kasaysayan ng sesyon.",
+                progressBack: "Bumalik sa pagsusulit",
+                oldest: "Pinakaluma",
+                latest: "Pinakabago",
+                progressChartDescription: (count) => `Bilis ng pagta-type sa huling ${count} natapos na sesyon.`,
+                sessionMode: (session) => session.mode === "time"
+                    ? `${session.duration} segundo`
+                    : `${session.targetWordCount} salita`,
+                localSaved: "Sa device na ito lamang naka-save ang sesyon.",
+                historySaveError: "Ipinapakita ang sesyon pero hindi ito na-save sa browser na ito.",
                 footer: "Gumagamit ng lokal na listahan ng salita para mabilis at puwedeng gamitin offline.",
                 wordListLoading: "Kinukuha ang listahan ng mga salitang Filipino...",
                 wordListOnline: (count) => `Ginagamit ang listahang Filipino (${count.toLocaleString()} salita).`,
                 wordListCached: (count) => `Ginagamit ang naka-cache na listahang Filipino (${count.toLocaleString()} salita).`,
                 wordListFallback: (count) => `Ginagamit ang lokal na listahan (${count} salita); hindi makuha ang listahan sa server.`,
-                savedScore: "Na-save ang resulta.",
-                saveError: (reason) => `Hindi na-save ang resulta: ${reason} Nananatili ang buod ng iyong sesyon.`,
-                unknownError: "Hindi alam ang naging problema sa backend."
             }
         };
         const filipinoWordBank = [
@@ -698,6 +806,9 @@
         const wordBanks = { en: wordBank, fil: filipinoWordBank };
         let activeWordBank = filipinoWordBank;
         let currentLanguage = "fil";
+        let sessionHistory = loadSessionHistory();
+        let previousPanelId = "test-panel";
+        let activePanelId = "test-panel";
         const apiBaseUrl = (window.DEPINDOT_API_BASE_URL
             || (window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin))
             .replace(/\/+$/, "");
@@ -890,6 +1001,206 @@
             return activeWordBank[Math.floor(Math.random() * activeWordBank.length)];
         }
 
+        function isValidSession(session) {
+            return session !== null
+                && typeof session === "object"
+                && typeof session.id === "string"
+                && Number.isFinite(Date.parse(session.timestamp))
+                && Number.isFinite(session.elapsedSeconds)
+                && session.elapsedSeconds > 0
+                && ["en", "fil"].includes(session.language)
+                && ["time", "words"].includes(session.mode)
+                && Number.isFinite(session.duration)
+                && session.duration > 0
+                && Number.isInteger(session.targetWordCount)
+                && session.targetWordCount > 0
+                && Number.isInteger(session.wpm)
+                && session.wpm >= 0
+                && Number.isInteger(session.accuracy)
+                && session.accuracy >= 0
+                && session.accuracy <= 100
+                && Number.isInteger(session.errors)
+                && session.errors >= 0
+                && Number.isInteger(session.wordsCompleted)
+                && session.wordsCompleted >= 0
+                && Number.isInteger(session.rawWpm)
+                && session.rawWpm >= 0;
+        }
+
+        function loadSessionHistory() {
+            try {
+                const storedHistory = localStorage.getItem(sessionHistoryKey);
+                if (!storedHistory) return [];
+                const parsedHistory = JSON.parse(storedHistory);
+                if (!Array.isArray(parsedHistory)) {
+                    console.error("Saved session history has an invalid format.");
+                    return [];
+                }
+                const validSessions = parsedHistory.filter(isValidSession);
+                if (validSessions.length !== parsedHistory.length) {
+                    console.warn("Invalid entries in saved session history were ignored.");
+                }
+                return validSessions.slice(0, maxSessionHistory);
+            } catch (error) {
+                console.error("Could not load local session history:", error);
+                return [];
+            }
+        }
+
+        function saveSessionHistory() {
+            try {
+                localStorage.setItem(sessionHistoryKey, JSON.stringify(sessionHistory));
+                return true;
+            } catch (error) {
+                console.error("Could not save local session history:", error);
+                return false;
+            }
+        }
+
+        function setActivePanel(panelId) {
+            if (panelId !== "progress-panel") {
+                previousPanelId = panelId;
+            }
+            activePanelId = panelId;
+            testPanel.classList.toggle("hidden", panelId !== "test-panel");
+            resultsPanel.classList.toggle("hidden", panelId !== "results-panel");
+            progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
+        }
+
+        function createSvgElement(tag, attributes = {}) {
+            const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+            for (const [name, value] of Object.entries(attributes)) {
+                element.setAttribute(name, String(value));
+            }
+            return element;
+        }
+
+        function renderProgressChart(sessions) {
+            const chart = document.getElementById("progress-chart");
+            const emptyMessage = document.getElementById("progress-empty");
+            chart.replaceChildren();
+            chart.classList.toggle("hidden", sessions.length === 0);
+            emptyMessage.classList.toggle("hidden", sessions.length > 0);
+            emptyMessage.textContent = sessions.length > 0
+                ? ""
+                : sessionHistory.length > 0
+                    ? language[currentLanguage].progressNoSessions
+                    : language[currentLanguage].progressEmpty;
+            if (sessions.length === 0) return;
+
+            const oldestFirst = sessions.slice(0, 10).reverse();
+            const chartWidth = 640;
+            const chartHeight = 220;
+            const left = 44;
+            const right = 18;
+            const top = 14;
+            const bottom = 34;
+            const plotWidth = chartWidth - left - right;
+            const plotHeight = chartHeight - top - bottom;
+            const maxSpeed = Math.max(10, Math.ceil(Math.max(...oldestFirst.map((session) => session.wpm)) / 10) * 10);
+            const textColor = document.body.classList.contains("light-mode") ? "#71717a" : "#a1a1aa";
+            const gridColor = document.body.classList.contains("light-mode") ? "#e4e4e7" : "#3f3f46";
+
+            for (const tick of [0, maxSpeed / 2, maxSpeed]) {
+                const y = top + plotHeight * (1 - tick / maxSpeed);
+                chart.appendChild(createSvgElement("line", {
+                    x1: left, y1: y, x2: chartWidth - right, y2: y,
+                    stroke: gridColor, "stroke-width": 1
+                }));
+                const label = createSvgElement("text", {
+                    x: left - 8, y: y + 4, fill: textColor, "font-size": 11, "text-anchor": "end"
+                });
+                label.textContent = String(Math.round(tick));
+                chart.appendChild(label);
+            }
+
+            const points = oldestFirst.map((session, index) => {
+                const x = oldestFirst.length === 1
+                    ? left + plotWidth / 2
+                    : left + (plotWidth * index) / (oldestFirst.length - 1);
+                const y = top + plotHeight * (1 - session.wpm / maxSpeed);
+                return { x, y, session };
+            });
+            chart.appendChild(createSvgElement("polyline", {
+                points: points.map(({ x, y }) => `${x},${y}`).join(" "),
+                fill: "none",
+                stroke: "var(--app-accent)",
+                "stroke-width": 3,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round"
+            }));
+
+            for (const { x, y, session } of points) {
+                const point = createSvgElement("circle", {
+                    cx: x, cy: y, r: 4, fill: "var(--app-accent)", stroke: document.body.classList.contains("light-mode") ? "#fff" : "#18181b", "stroke-width": 2
+                });
+                point.appendChild(createSvgElement("title"));
+                point.firstChild.textContent = `${session.wpm} ${language[session.language].wpm} · ${session.accuracy}%`;
+                chart.appendChild(point);
+            }
+
+            const oldestLabel = createSvgElement("text", {
+                x: left, y: chartHeight - 8, fill: textColor, "font-size": 11, "text-anchor": "start"
+            });
+            oldestLabel.textContent = language[currentLanguage].oldest;
+            chart.appendChild(oldestLabel);
+            const latestLabel = createSvgElement("text", {
+                x: chartWidth - right, y: chartHeight - 8, fill: textColor, "font-size": 11, "text-anchor": "end"
+            });
+            latestLabel.textContent = language[currentLanguage].latest;
+            chart.appendChild(latestLabel);
+            chart.setAttribute("aria-label", language[currentLanguage].progressChartDescription(oldestFirst.length));
+        }
+
+        function renderRecentSessions(sessions) {
+            const list = document.getElementById("progress-session-list");
+            list.replaceChildren();
+            const dateFormatter = new Intl.DateTimeFormat(
+                currentLanguage === "fil" ? "fil-PH" : "en-US",
+                { dateStyle: "medium", timeStyle: "short" }
+            );
+
+            for (const session of sessions.slice(0, 10)) {
+                const row = document.createElement("article");
+                row.className = "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3";
+
+                const description = document.createElement("div");
+                description.className = "min-w-0";
+                const date = document.createElement("p");
+                date.className = "text-sm font-semibold";
+                date.textContent = dateFormatter.format(new Date(session.timestamp));
+                const details = document.createElement("p");
+                details.className = "mt-1 text-xs text-zinc-400";
+                details.textContent = `${language[session.language].name} · ${language[session.language].sessionMode(session)} · ${language[currentLanguage].errors}: ${session.errors} · ${language[currentLanguage].wordsCompleted}: ${session.wordsCompleted}`;
+                description.append(date, details);
+
+                const stats = document.createElement("p");
+                stats.className = "text-right text-sm";
+                stats.textContent = `${session.wpm} ${language[session.language].wpm} · ${session.accuracy}% ${language[currentLanguage].accuracy}`;
+                row.append(description, stats);
+                list.appendChild(row);
+            }
+        }
+
+        function renderProgress() {
+            const selectedLanguage = progressFilter.value;
+            const sessions = sessionHistory.filter((session) => selectedLanguage === "all" || session.language === selectedLanguage);
+            const bestSpeed = sessions.length > 0 ? Math.max(...sessions.map((session) => session.wpm)) : 0;
+            const averageSpeed = sessions.length > 0
+                ? Math.round(sessions.reduce((total, session) => total + session.wpm, 0) / sessions.length)
+                : 0;
+            const bestAccuracy = sessions.length > 0 ? Math.max(...sessions.map((session) => session.accuracy)) : 0;
+
+            document.getElementById("progress-sessions").textContent = String(sessions.length);
+            document.getElementById("progress-best").textContent = `${bestSpeed} ${language[currentLanguage].wpm}`;
+            document.getElementById("progress-average").textContent = `${averageSpeed} ${language[currentLanguage].wpm}`;
+            document.getElementById("progress-accuracy").textContent = `${bestAccuracy}%`;
+            document.getElementById("progress-clear-button").disabled = sessionHistory.length === 0;
+            document.getElementById("progress-status").textContent = "";
+            renderProgressChart(sessions);
+            renderRecentSessions(sessions);
+        }
+
         function updateLanguage() {
             const text = language[currentLanguage];
             document.documentElement.lang = currentLanguage === "fil" ? "fil" : "en";
@@ -909,6 +1220,23 @@
             document.getElementById("accuracy-label").textContent = text.accuracy;
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
             document.getElementById("results-title").textContent = text.resultsTitle;
+            progressToggle.setAttribute("aria-label", text.progress);
+            progressToggle.title = text.progress;
+            document.getElementById("progress-title").textContent = text.progressTitle;
+            document.getElementById("progress-description").textContent = text.progressDescription;
+            document.getElementById("progress-filter-label").textContent = text.progressFilter;
+            progressFilter.options[0].textContent = text.allLanguages;
+            progressFilter.options[1].textContent = language.en.name;
+            progressFilter.options[2].textContent = language.fil.name;
+            document.getElementById("progress-sessions-label").textContent = text.sessions;
+            document.getElementById("progress-best-label").textContent = text.personalBest;
+            document.getElementById("progress-average-label").textContent = text.averageSpeed;
+            document.getElementById("progress-accuracy-label").textContent = text.bestAccuracy;
+            document.getElementById("progress-chart-title").textContent = text.recentSpeed;
+            document.getElementById("progress-recent-title").textContent = text.recentSessions;
+            document.getElementById("progress-empty").textContent = text.progressEmpty;
+            document.getElementById("progress-clear-button").textContent = text.clearHistory;
+            document.getElementById("progress-back-button").textContent = text.progressBack;
             document.getElementById("result-wpm-label").textContent = text.wpm;
             document.getElementById("result-wpm-label").title = text.netWpmHelp;
             document.getElementById("result-raw-wpm-label").textContent = text.rawWpm;
@@ -935,6 +1263,7 @@
                 : text.instructionsWords(targetWordCount);
             updateModeControls();
             setTheme(document.body.classList.contains("light-mode"));
+            renderProgress();
         }
 
         function createWord(word) {
@@ -1231,6 +1560,7 @@
         function startTest() {
             if (isPlaying || isFinished) return;
             isPlaying = true;
+            progressToggle.disabled = true;
             startTime = Date.now();
             timerInterval = setInterval(updateStats, 100);
             updateStats();
@@ -1262,6 +1592,23 @@
             const peakWpm = speedSamples.length > 0
                 ? Math.max(...speedSamples.map((sample) => sample.wpm))
                 : null;
+            sessionHistory.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                timestamp: new Date().toISOString(),
+                elapsedSeconds: elapsed,
+                language: currentLanguage,
+                mode,
+                duration,
+                targetWordCount,
+                wpm: finalWpm,
+                accuracy: finalAccuracy,
+                errors,
+                wordsCompleted: completedWords,
+                rawWpm
+            });
+            sessionHistory = sessionHistory.slice(0, maxSessionHistory);
+            const sessionSaved = saveSessionHistory();
+            progressToggle.disabled = false;
             document.getElementById("wpm").textContent = finalWpm;
             document.getElementById("accuracy").textContent = finalAccuracy;
             document.getElementById("timer").textContent = mode === "time" ? "0" : formatTime(elapsed);
@@ -1279,33 +1626,11 @@
             renderSpeedChart(elapsed, finalWpm, peakWpm);
             document.getElementById("result-time").textContent = formatTime(elapsed);
             document.getElementById("result-time").dataset.seconds = elapsed;
-            document.getElementById("backend-status").textContent = "";
-            testPanel.classList.add("hidden");
-            resultsPanel.classList.remove("hidden");
-
-            submitScoreToBackend("Rence", finalWpm, finalAccuracy, totalCharsTyped);
-        }
-
-        async function submitScoreToBackend(username, wpm, accuracy, totalChars) {
-            try {
-                const response = await fetch(`${apiBaseUrl}/api/submit-score`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ username, wpm, accuracy, total_chars: totalChars })
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    const detail = Array.isArray(data.detail)
-                        ? data.detail.map((issue) => issue.msg).filter(Boolean).join(" ")
-                        : data.detail;
-                    throw new Error(detail || "The score could not be saved.");
-                }
-                document.getElementById("backend-status").textContent = language[currentLanguage].savedScore;
-            } catch (error) {
-                console.error("Backend connection failed:", error);
-                    const reason = error instanceof Error ? error.message : language[currentLanguage].unknownError;
-                    document.getElementById("backend-status").textContent = language[currentLanguage].saveError(reason);
-            }
+            document.getElementById("backend-status").textContent = sessionSaved
+                ? language[currentLanguage].localSaved
+                : language[currentLanguage].historySaveError;
+            setActivePanel("results-panel");
+            renderProgress();
         }
 
         function resetTest({ newWords = false } = {}) {
@@ -1322,6 +1647,7 @@
             startTime = null;
             isPlaying = false;
             isFinished = false;
+            progressToggle.disabled = false;
             scrollToPosition(0, false);
             const text = language[currentLanguage];
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
@@ -1332,8 +1658,7 @@
             document.getElementById("instructions").textContent = mode === "time"
                 ? text.instructionsTime
                 : text.instructionsWords(targetWordCount);
-            testPanel.classList.remove("hidden");
-            resultsPanel.classList.add("hidden");
+            setActivePanel("test-panel");
             if (newWords || wordDisplay.children.length === 0) {
                 loadWords();
             } else {
@@ -1462,9 +1787,54 @@
 
         document.getElementById("restart-button").addEventListener("click", resetFromControl);
         document.getElementById("results-restart-button").addEventListener("click", resetFromControl);
+        progressToggle.addEventListener("click", () => {
+            if (activePanelId === "progress-panel") {
+                setActivePanel(previousPanelId);
+            } else {
+                setActivePanel("progress-panel");
+                renderProgress();
+            }
+        });
+        document.getElementById("progress-back-button").addEventListener("click", () => {
+            setActivePanel(previousPanelId);
+            progressToggle.focus();
+        });
+        progressFilter.addEventListener("change", renderProgress);
+        document.getElementById("progress-clear-button").addEventListener("click", () => {
+            if (!window.confirm(language[currentLanguage].confirmClearHistory)) return;
+            try {
+                localStorage.removeItem(sessionHistoryKey);
+                sessionHistory = [];
+                renderProgress();
+                document.getElementById("progress-status").textContent = language[currentLanguage].historyCleared;
+            } catch (error) {
+                console.error("Could not clear local session history:", error);
+                document.getElementById("progress-status").textContent = language[currentLanguage].historyClearError;
+            }
+        });
+        window.addEventListener("storage", (event) => {
+            if (event.key !== sessionHistoryKey) return;
+            if (event.newValue === null) {
+                sessionHistory = [];
+            } else {
+                try {
+                    const parsedHistory = JSON.parse(event.newValue);
+                    if (!Array.isArray(parsedHistory)) {
+                        console.error("Updated session history has an invalid format.");
+                        return;
+                    }
+                    sessionHistory = parsedHistory.filter(isValidSession).slice(0, maxSessionHistory);
+                } catch (error) {
+                    console.error("Could not read updated local session history:", error);
+                    return;
+                }
+            }
+            renderProgress();
+        });
         themeToggle.addEventListener("click", () => {
             setTheme(!document.body.classList.contains("light-mode"));
             applyDisplaySettings();
+            renderProgress();
         });
         settingsToggle.addEventListener("click", () => {
             const isOpening = settingsMenu.classList.contains("hidden");

@@ -15,6 +15,10 @@ Each file contains a language code, a list version, and its words. The backend s
 The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 These are project-maintained starter lists, not a complete dictionary or a third-party word corpus. Review Filipino spelling and usage when adding entries.
 
+## Local session history
+
+Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
+
 ## Run locally
 
 From the repository root, start the FastAPI server:
