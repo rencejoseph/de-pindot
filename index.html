@@ -14,6 +14,24 @@
             position: relative;
         }
 
+        #typing-input {
+            position: absolute;
+            inset: 1px;
+            z-index: 2;
+            width: calc(100% - 2px);
+            height: calc(100% - 2px);
+            resize: none;
+            overflow: hidden;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: transparent;
+            caret-color: transparent;
+            -webkit-text-fill-color: transparent;
+            opacity: 1;
+            font-size: 16px;
+        }
+
         #typing-frame::before,
         #typing-frame::after {
             position: absolute;
@@ -454,6 +472,7 @@
                     <div id="typing-viewport" class="h-36 overflow-x-auto overflow-y-hidden rounded-xl border border-zinc-700/50 bg-zinc-800/50 px-6 focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:px-8" aria-label="Words to type" tabindex="0">
                         <div id="word-display" class="flex h-full w-max min-w-full flex-nowrap items-center gap-x-6 whitespace-nowrap text-2xl leading-relaxed tracking-wide sm:text-3xl"></div>
                     </div>
+                    <textarea id="typing-input" aria-label="Type the displayed words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></textarea>
                 </div>
             </section>
 
@@ -507,7 +526,10 @@
             "career", "center", "change", "chapter", "choice", "circle", "client", "cloud", "code", "common",
         ];
         const wordDisplay = document.getElementById("word-display");
+        const typingFrame = document.getElementById("typing-frame");
         const typingViewport = document.getElementById("typing-viewport");
+        const typingInput = document.getElementById("typing-input");
+        const typingInputSentinel = "\u200B";
         const modeToggle = document.getElementById("mode-toggle");
         const durationSetting = document.getElementById("duration-setting");
         const wordCountSetting = document.getElementById("word-count-setting");
@@ -1326,26 +1348,17 @@
             }
         }
 
-        window.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) {
-                settingsMenu.classList.add("hidden");
-                settingsToggle.setAttribute("aria-expanded", "false");
-                settingsToggle.focus();
-                return;
-            }
-            if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
-            if (event.ctrlKey || event.metaKey || event.altKey || isFinished) return;
-            if ([" ", "Backspace"].includes(event.key)) event.preventDefault();
-
+        function processTypingKey(key) {
+            if (isFinished) return;
             const currentWord = wordDisplay.children[currentWordIndex];
             if (!currentWord) return;
             const charSpans = currentWord.children;
 
-            if (!isPlaying && event.key.length === 1 && event.key !== " ") {
+            if (!isPlaying && key.length === 1 && key !== " ") {
                 startTest();
             }
 
-            if (event.key === " ") {
+            if (key === " ") {
                 if (currentCharIndex >= charSpans.length) {
                     if (mode === "words" && completedWords + 1 >= targetWordCount) {
                         completedWords++;
@@ -1357,7 +1370,7 @@
                 return;
             }
 
-            if (event.key === "Backspace") {
+            if (key === "Backspace") {
                 if (currentCharIndex > 0) {
                     currentCharIndex--;
                     if (charSpans[currentCharIndex]) {
@@ -1368,12 +1381,12 @@
                 return;
             }
 
-            if (event.key.length !== 1) return;
+            if (key.length !== 1) return;
 
             totalCharsTyped++;
             if (currentCharIndex < charSpans.length) {
                 const charSpan = charSpans[currentCharIndex];
-                if (event.key === charSpan.textContent) {
+                if (key === charSpan.textContent) {
                     charSpan.className = "char text-emerald-400";
                     correctChars++;
                 } else {
@@ -1391,6 +1404,53 @@
                 completedWords++;
                 finishTest();
             }
+        }
+
+        function resetTypingInput() {
+            typingInput.value = typingInputSentinel;
+            typingInput.setSelectionRange(typingInputSentinel.length, typingInputSentinel.length);
+        }
+
+        resetTypingInput();
+        typingFrame.addEventListener("pointerdown", () => {
+            typingInput.focus();
+            if (typingInput.value.length === 0) resetTypingInput();
+        });
+        typingInput.addEventListener("beforeinput", (event) => {
+            if (event.inputType === "deleteContentBackward") {
+                event.preventDefault();
+                processTypingKey("Backspace");
+                resetTypingInput();
+            } else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph") {
+                event.preventDefault();
+            }
+        });
+        typingInput.addEventListener("input", (event) => {
+            if (event.isComposing) return;
+            const inputType = event.inputType || "";
+            const typedText = typingInput.value.replace(typingInputSentinel, "");
+            resetTypingInput();
+
+            if (inputType.startsWith("delete")) {
+                return;
+            }
+
+            for (const character of typedText) {
+                processTypingKey(character);
+            }
+        });
+
+        window.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) {
+                settingsMenu.classList.add("hidden");
+                settingsToggle.setAttribute("aria-expanded", "false");
+                settingsToggle.focus();
+                return;
+            }
+            if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
+            if (event.ctrlKey || event.metaKey || event.altKey || isFinished) return;
+            if ([" ", "Backspace"].includes(event.key)) event.preventDefault();
+            processTypingKey(event.key);
         });
 
         function resetFromControl(event) {
