@@ -4,6 +4,5 @@
 backend/venv/
 node_modules/
 .vercel/
-public/styles.css
 __pycache__/
 *.py[cod]
