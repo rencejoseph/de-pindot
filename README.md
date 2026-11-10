@@ -31,13 +31,32 @@ The results page offers a private, rule-based typing tip based on accuracy and, 
 
 ## Run locally
 
-From the repository root, start the FastAPI server:
+Build the self-hosted Tailwind stylesheet after installing the Node.js LTS release:
+
+```powershell
+npm install
+npm run build
+```
+
+In one terminal at the repository root, start the FastAPI server:
 
 ```powershell
 backend\venv\Scripts\python -m uvicorn backend.main:app --reload
 ```
 
-Open `public\index.html` in a browser. When opened as a local file, the app requests the word lists from `http://127.0.0.1:8000`. The page can still be used with the built-in fallback if the backend is offline.
+In a second terminal, serve the frontend over HTTP:
+
+```powershell
+python -m http.server 5500 --directory public
+```
+
+Open `http://localhost:5500`. The backend allows cross-origin word-list requests only from `http://localhost:5500` and `http://127.0.0.1:5500` by default during local development. Opening the HTML directly as a `file:` URL is no longer the supported development workflow. The app still works with its built-in word list if the API is offline.
+
+## Security configuration
+
+The score-submission endpoint was removed; scores and custom practice content remain local to the browser. The API has no cross-origin access by default on Vercel because the frontend and API are same-origin. For a separately hosted frontend, set `DEPINDOT_CORS_ORIGINS` on the API deployment to a comma-separated list of exact origins (scheme, hostname, and port), for example `https://typing.example.com`, and add the API's exact HTTPS origin to the frontend's `connect-src` directive in `vercel.json`. Do not use wildcard origins.
+
+Vercel applies a restrictive Content Security Policy and standard security headers. Tailwind CSS is compiled during deployment, and the Lucide script is self-hosted, so the policy needs no inline-script or third-party script exceptions. It permits inline style attributes only for the app's runtime theme transition and popup positioning; no inline style blocks are used. The API also returns defensive headers. Keep external scripts and styles self-hosted or explicitly integrity-pinned if dependencies are added later.
 
 ## Deployment
 
@@ -48,10 +67,13 @@ The repository is arranged for a single Vercel project:
 - `main.py` exposes the FastAPI application as a Vercel Python entrypoint.
 - `requirements.txt` lists the Python runtime dependencies.
 - `public\index.html` is served as the static frontend.
+- `public\app.js` and `src\input.css` hold the external frontend script and Tailwind source stylesheet.
+- `npm run build` compiles Tailwind to the ignored `public\styles.css`.
+- `public\vendor\lucide.min.js` is the pinned, self-hosted Lucide script.
 - `public\favicon.svg` is the browser-tab icon.
 - `backend\wordlists` contains the JSON files used by the API.
 
-To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel should detect the FastAPI app from `main.py` and `requirements.txt`. The frontend and API share an origin, so the app's default API URL works without setting `DEPINDOT_API_BASE_URL`.
+To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel builds the stylesheet with `npm run build`, serves the frontend and FastAPI API on the same origin, and applies the headers in `vercel.json`. The app uses that same-origin API automatically; no `DEPINDOT_API_BASE_URL` or CORS configuration is needed for the default deployment.
 
 Pushes to the connected production branch create production deployments; other branches and pull requests get preview deployments. Test `/`, `/api/words/en`, and `/api/words/fil` on the deployment before sharing it. Check the Vercel usage limits and configure firewall or rate-limit rules before a public launch.
 

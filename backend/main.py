@@ -1,34 +1,61 @@
 import json
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
 
-app = FastAPI(title="Secure Typer API", version="1.0.0")
+app = FastAPI(
+    title="de-pindot API",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+)
 WORD_LIST_DIR = Path(__file__).resolve().parent / "wordlists"
 WORD_LIST_FILES = {"en": "en.json", "fil": "fil.json"}
+configured_origins = os.environ.get("DEPINDOT_CORS_ORIGINS")
+if configured_origins is None:
+    allowed_origins = [] if os.environ.get("VERCEL") == "1" else [
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ]
+else:
+    allowed_origins = [
+        origin.strip()
+        for origin in configured_origins.split(",")
+        if origin.strip()
+    ]
+if "*" in allowed_origins:
+    raise ValueError("DEPINDOT_CORS_ORIGINS must contain exact origins, not '*'.")
 
-# Enable CORS so your frontend (running locally or on GitHub Pages) can talk to this backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, restrict this to your frontend domain
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=[],
 )
 
-# Pydantic model for incoming score submissions with strict validation (Cybersecurity defense against malformed data)
-class ScoreSubmission(BaseModel):
-    username: str = Field(..., min_length=2, max_length=30)
-    wpm: int = Field(..., ge=0, le=300)  # Realistic human typing cap check (anti-cheat)
-    accuracy: int = Field(..., ge=0, le=100)
-    total_chars: int = Field(..., ge=0)
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return response
+
 
 @app.get("/")
 def read_root():
-    return {"message": "Secure Typer API is running securely."}
+    return {"message": "de-pindot API is running."}
+
 
 @app.get("/api/words/{language}")
 def get_word_list(language: str):
@@ -53,21 +80,3 @@ def get_word_list(language: str):
         content=word_list,
         headers={"Cache-Control": "no-cache"}
     )
-
-@app.post("/api/submit-score", status_code=status.HTTP_201_CREATED)
-def submit_score(score: ScoreSubmission):
-    # Anti-Cheat Server-Side Logic: Flag impossible stats
-    if score.wpm > 250:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unrealistic WPM detected. Score rejected by security filters."
-        )
-    
-    # In a real app, you would save this securely to a database (e.g., PostgreSQL with parameterized queries)
-    print(f"[SECURITY LOG] Valid score received from {score.username}: {score.wpm} WPM, {score.accuracy}% accuracy.")
-    
-    return {
-        "status": "success",
-        "message": "Score verified and recorded securely.",
-        "data": score.dict()
-    }
