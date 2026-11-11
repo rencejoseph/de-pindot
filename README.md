@@ -29,6 +29,10 @@ Use the expand button in the test controls to enter focus mode. It hides the sur
 
 The results page offers a private, rule-based typing tip based on accuracy and, when enough comparable history exists, recent sessions in the same language, test mode, and content type. It does not send typing data to an AI service.
 
+## Keyboard tester
+
+The keyboard button in the header opens a tester for checking a physical keyboard. Choose a full-size, TKL, 75%, 65%, or 60% layout, then press keys to see which ones the browser reports, how many are held at once, and how long each press lasts. A key is flagged for possible chatter when it is pressed again within the chosen threshold (40 ms by default) of being released. The tester is unavailable while a test is running. Press **Escape** once to move to the tester controls and twice quickly to close it. Only the layout and threshold choices are saved in this browser; keystrokes are never stored or sent anywhere. Some keys, such as Fn and certain OS shortcuts, cannot be detected by a web page.
+
 ## Run locally
 
 Build the self-hosted Tailwind stylesheet after installing the Node.js LTS release:

@@ -44,6 +44,22 @@
         const progressPanel = document.getElementById("progress-panel");
         const progressToggle = document.getElementById("progress-toggle");
         const progressFilter = document.getElementById("progress-language-filter");
+        const keyboardTesterPanel = document.getElementById("keyboard-tester-panel");
+        const keyboardTesterToggle = document.getElementById("keyboard-tester-toggle");
+        const keyboardTesterClose = document.getElementById("keyboard-tester-close");
+        const keyboardTesterBoard = document.getElementById("keyboard-board");
+        const keyboardLayoutSelect = document.getElementById("keyboard-layout-select");
+        const keyboardChatterThreshold = document.getElementById("keyboard-chatter-threshold");
+        const keyboardHeatmapToggle = document.getElementById("keyboard-heatmap-toggle");
+        const keyboardTesterContent = document.getElementById("keyboard-tester-content");
+        const keyboardTesterMobileNote = document.getElementById("keyboard-tester-mobile-note");
+        const keyboardTesterReset = document.getElementById("keyboard-tester-reset");
+        const keyboardCapture = document.getElementById("keyboard-capture");
+        const keyboardTesterLive = document.getElementById("keyboard-tester-live");
+        const keyboardChatterList = document.getElementById("keyboard-chatter-list");
+        const keyboardChatterThresholdValue = document.getElementById("keyboard-chatter-threshold-value");
+        const keyboardLayoutKey = "de-pindot-keyboard-layout";
+        const keyboardChatterThresholdKey = "de-pindot-keyboard-chatter-threshold";
         const durations = [15, 30, 60, 120];
         const wordCounts = [10, 25, 50, 100];
         const initialWordBuffer = 30;
@@ -187,6 +203,39 @@
                 wordListOnline: (count) => `Using the English word list (${count.toLocaleString()} words).`,
                 wordListCached: (count) => `Using the cached English word list (${count.toLocaleString()} words).`,
                 wordListFallback: (count) => `Using the offline English word list (${count} words); the server list could not be loaded.`,
+                keyboardTester: "Keyboard tester",
+                openKeyboardTester: "Open keyboard tester",
+                closeKeyboardTester: "Close keyboard tester",
+                keyboardTesterDescription: "Press physical keys to see what this browser reports. Keystrokes stay in this page.",
+                keyboardTesterMobile: "This device appears to be touch-only. Open the tester on a device with a physical keyboard.",
+                keyboardLayout: "Keyboard layout",
+                layoutFull: "Full-size (104 / ANSI)",
+                layoutTkl: "TKL (87)",
+                layout75: "75%",
+                layout65: "65%",
+                layout60: "60%",
+                chatterThreshold: "Chatter threshold",
+                heatmap: "Press-count heatmap",
+                resetKeyboardTester: "Reset",
+                currentlyHeld: "Currently held keys",
+                heldRollover: "Held / max simultaneous keys",
+                maximumHeld: "Maximum",
+                browserReported: "Browser-reported, not hardware-exact",
+                lastKeyPressed: "Last key pressed (code · key)",
+                holdDurations: "Hold duration (last · average)",
+                testedKeys: "Keys pressed",
+                noKeysPressed: "No keys pressed yet",
+                keyCount: (count) => `${count} distinct keys pressed`,
+                chatterTitle: "Possible key chatter",
+                chatterExplanation: "Chatter is an unintended extra press. A key is flagged when its next keydown follows its previous keyup within the selected threshold. Browser timing is approximate.",
+                chatterNone: "No possible chatter detected.",
+                chatterFlag: (code, count, gap) => `${code}: ${count} quick repeat${count === 1 ? "" : "s"}; shortest gap ${gap} ms`,
+                testerLimitations: "Some keys and shortcuts cannot be captured by a web page, including Win/Cmd, PrtSc, Fn, and Ctrl+W.",
+                escapeAgain: "Press Escape again quickly to close the tester.",
+                chatterAnnouncement: (code, gap) => `Possible chatter detected for ${code}, with a ${gap} millisecond gap.`,
+                keyboardTesterResetStatus: "Keyboard tester stats reset.",
+                holdDurationValue: (last, average) => `Last ${last} · avg ${average}`,
+                keyboardCaptureArea: "Keyboard test area. Press any key to test it. Press Escape to move to the controls, then press it again quickly to close the tester.",
             },
             fil: {
                 name: "Filipino",
@@ -322,6 +371,39 @@
                 wordListOnline: (count) => `Ginagamit ang listahang Filipino (${count.toLocaleString()} salita).`,
                 wordListCached: (count) => `Ginagamit ang naka-cache na listahang Filipino (${count.toLocaleString()} salita).`,
                 wordListFallback: (count) => `Ginagamit ang lokal na listahan (${count} salita); hindi makuha ang listahan sa server.`,
+                keyboardTester: "Tester ng keyboard",
+                openKeyboardTester: "Buksan ang tester ng keyboard",
+                closeKeyboardTester: "Isara ang tester ng keyboard",
+                keyboardTesterDescription: "Pindutin ang mga pisikal na key para makita ang natatanggap ng browser. Mananatili sa page na ito ang mga pindot.",
+                keyboardTesterMobile: "Mukhang touch-only ang device na ito. Buksan ang tester sa device na may pisikal na keyboard.",
+                keyboardLayout: "Layout ng keyboard",
+                layoutFull: "Buong laki (104 / ANSI)",
+                layoutTkl: "TKL (87)",
+                layout75: "75%",
+                layout65: "65%",
+                layout60: "60%",
+                chatterThreshold: "Hangganan ng chatter",
+                heatmap: "Heatmap ng bilang ng pindot",
+                resetKeyboardTester: "I-reset",
+                currentlyHeld: "Mga kasalukuyang nakapindot na key",
+                heldRollover: "Nakapindot / pinakamaraming sabay na key",
+                maximumHeld: "Pinakamarami",
+                browserReported: "Ayon sa browser, hindi eksaktong sukat ng hardware",
+                lastKeyPressed: "Huling pinindot na key (code · key)",
+                holdDurations: "Tagal ng pagpindot (huli · katamtaman)",
+                testedKeys: "Mga napindot na key",
+                noKeysPressed: "Wala pang napipindot na key",
+                keyCount: (count) => `${count} magkakaibang key ang napindot`,
+                chatterTitle: "Posibleng key chatter",
+                chatterExplanation: "Ang chatter ay hindi sinasadyang dagdag na pagpindot. Mamamarkahan ang key kapag sumunod ang panibagong keydown sa naunang keyup nito sa loob ng napiling pagitan. Tantiya lamang ang oras ng browser.",
+                chatterNone: "Walang nakitang posibleng chatter.",
+                chatterFlag: (code, count, gap) => `${code}: ${count} mabilis na ulit; pinakamaikling pagitan: ${gap} ms`,
+                testerLimitations: "May mga key at shortcut na hindi makukuha ng web page, gaya ng Win/Cmd, PrtSc, Fn, at Ctrl+W.",
+                escapeAgain: "Pindutin agad muli ang Escape para isara ang tester.",
+                chatterAnnouncement: (code, gap) => `May posibleng chatter sa ${code}, na may pagitan na ${gap} millisecond.`,
+                keyboardTesterResetStatus: "Na-reset ang istatistika ng keyboard tester.",
+                holdDurationValue: (last, average) => `Huli ${last} · katamtaman ${average}`,
+                keyboardCaptureArea: "Lugar ng pagsubok ng keyboard. Pindutin ang anumang key para subukan ito. Pindutin ang Escape para pumunta sa mga kontrol, at pindutin itong muli agad para isara ang tester.",
             }
         };
         const filipinoWordBank = [
@@ -382,6 +464,84 @@
         let targetScrollLeft = 0;
         let lastScrollFrameTime = 0;
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let pendingWordReset = false;
+
+        const keyboardLetterKeys = (letters) => [...letters].map((letter) => [`Key${letter}`, letter]);
+        const keyboardFunctionKeys = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => [`F${from + index}`, `F${from + index}`]);
+        const keyboardFnKey = { code: null, label: "Fn", detectable: false };
+        const keyboardRows = {
+            function: [["Escape", "Esc"], { gap: 1 }, ...keyboardFunctionKeys(1, 4), { gap: 0.5 }, ...keyboardFunctionKeys(5, 8), { gap: 0.5 }, ...keyboardFunctionKeys(9, 12)],
+            compactFunction: [["Escape", "Esc"], ...keyboardFunctionKeys(1, 12), ["PrintScreen", "PrtSc"], ["Insert", "Ins"], ["Delete", "Del"]],
+            number: [
+                ["Backquote", "`"],
+                ...Array.from({ length: 10 }, (_, index) => [`Digit${(index + 1) % 10}`, String((index + 1) % 10)]),
+                ["Minus", "-"], ["Equal", "="], ["Backspace", "Backspace", 2],
+            ],
+            top: [["Tab", "Tab", 1.5], ...keyboardLetterKeys("QWERTYUIOP"), ["BracketLeft", "["], ["BracketRight", "]"], ["Backslash", "\\", 1.5]],
+            home: [["CapsLock", "Caps", 1.75], ...keyboardLetterKeys("ASDFGHJKL"), ["Semicolon", ";"], ["Quote", "'"], ["Enter", "Enter", 2.25]],
+            shift: [["ShiftLeft", "Shift", 2.25], ...keyboardLetterKeys("ZXCVBNM"), ["Comma", ","], ["Period", "."], ["Slash", "/"], ["ShiftRight", "Shift", 2.75]],
+            compactShift: [["ShiftLeft", "Shift", 2.25], ...keyboardLetterKeys("ZXCVBNM"), ["Comma", ","], ["Period", "."], ["Slash", "/"], ["ShiftRight", "Shift", 1.75], ["ArrowUp", "↑"], ["End", "End"]],
+            bottom: [["ControlLeft", "Ctrl", 1.25], ["MetaLeft", "Win", 1.25], ["AltLeft", "Alt", 1.25], ["Space", "Space", 6.25], ["AltRight", "Alt", 1.25], ["MetaRight", "Win", 1.25], ["ContextMenu", "Menu", 1.25], ["ControlRight", "Ctrl", 1.25]],
+            sixtyBottom: [["ControlLeft", "Ctrl", 1.25], ["MetaLeft", "Win", 1.25], ["AltLeft", "Alt", 1.25], ["Space", "Space", 6.25], ["AltRight", "Alt", 1.25], ["MetaRight", "Win", 1.25], { ...keyboardFnKey, width: 1.25 }, ["ControlRight", "Ctrl", 1.25]],
+            compactBottom: [["ControlLeft", "Ctrl", 1.25], ["MetaLeft", "Win", 1.25], ["AltLeft", "Alt", 1.25], ["Space", "Space", 6.25], ["AltRight", "Alt"], keyboardFnKey, ["ControlRight", "Ctrl"], ["ArrowLeft", "←"], ["ArrowDown", "↓"], ["ArrowRight", "→"]],
+        };
+        const keyboardMainSection = [keyboardRows.function, keyboardRows.number, keyboardRows.top, keyboardRows.home, keyboardRows.shift, keyboardRows.bottom];
+        const keyboardNavigationSection = [
+            [["PrintScreen", "PrtSc"], ["ScrollLock", "ScrLk"], ["Pause", "Pause"]],
+            [["Insert", "Ins"], ["Home", "Home"], ["PageUp", "PgUp"]],
+            [["Delete", "Del"], ["End", "End"], ["PageDown", "PgDn"]],
+            [],
+            [{ gap: 1 }, ["ArrowUp", "↑"]],
+            [["ArrowLeft", "←"], ["ArrowDown", "↓"], ["ArrowRight", "→"]],
+        ];
+        const keyboardNumpadSection = [
+            [],
+            [["NumLock", "Num"], ["NumpadDivide", "/"], ["NumpadMultiply", "*"], ["NumpadSubtract", "-"]],
+            [["Numpad7", "7"], ["Numpad8", "8"], ["Numpad9", "9"], { code: "NumpadAdd", label: "+", height: 2 }],
+            [["Numpad4", "4"], ["Numpad5", "5"], ["Numpad6", "6"]],
+            [["Numpad1", "1"], ["Numpad2", "2"], ["Numpad3", "3"], { code: "NumpadEnter", label: "Enter", height: 2 }],
+            [["Numpad0", "0", 2], ["NumpadDecimal", "."]],
+        ];
+        const keyboardLayouts = {
+            full: [keyboardMainSection, keyboardNavigationSection, keyboardNumpadSection],
+            tkl: [keyboardMainSection, keyboardNavigationSection],
+            75: [[
+                keyboardRows.compactFunction,
+                [...keyboardRows.number, ["Home", "Home"]],
+                [...keyboardRows.top, ["PageUp", "PgUp"]],
+                [...keyboardRows.home, ["PageDown", "PgDn"]],
+                keyboardRows.compactShift,
+                keyboardRows.compactBottom,
+            ]],
+            65: [[
+                [...keyboardRows.number, ["Delete", "Del"]],
+                [...keyboardRows.top, ["PageUp", "PgUp"]],
+                [...keyboardRows.home, ["PageDown", "PgDn"]],
+                keyboardRows.compactShift,
+                keyboardRows.compactBottom,
+            ]],
+            60: [[keyboardRows.number, keyboardRows.top, keyboardRows.home, keyboardRows.shift, keyboardRows.sixtyBottom]],
+        };
+        const keyboardTester = {
+            layout: "tkl",
+            chatterThreshold: 40,
+            heldKeys: new Map(),
+            maxHeld: 0,
+            pressCounts: new Map(),
+            lastKeyup: new Map(),
+            lastHold: 0,
+            holdTotal: 0,
+            holdCount: 0,
+            chatter: new Map(),
+            lastAnnouncement: new Map(),
+            lastCode: "",
+            lastKey: "",
+            keyElements: new Map(),
+            statsFrame: null,
+            chatterListDirty: true,
+            lastEscapeTime: -Infinity,
+            physicalKeyboardSeen: false,
+        };
 
         function cycleValue(values, currentValue) {
             return values[(values.indexOf(currentValue) + 1) % values.length];
@@ -1072,7 +1232,8 @@
         }
 
         function setActivePanel(panelId) {
-            if (panelId !== "progress-panel") {
+            const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
+            if (panelId !== "progress-panel" && panelId !== "keyboard-tester-panel") {
                 previousPanelId = panelId;
             }
             activePanelId = panelId;
@@ -1080,6 +1241,23 @@
             testPanel.classList.toggle("hidden", panelId !== "test-panel");
             resultsPanel.classList.toggle("hidden", panelId !== "results-panel");
             progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
+            keyboardTesterPanel.classList.toggle("hidden", panelId !== "keyboard-tester-panel");
+            if (wasKeyboardTester && panelId !== "keyboard-tester-panel") {
+                deactivateKeyboardTester();
+            } else if (!wasKeyboardTester && panelId === "keyboard-tester-panel") {
+                activateKeyboardTester();
+            }
+            if (panelId === "test-panel" && pendingWordReset && !isPlaying && !isFinished) {
+                resetTest();
+            }
+        }
+
+        function resetAfterWordListLoad() {
+            if (activePanelId === "progress-panel" || activePanelId === "keyboard-tester-panel") {
+                pendingWordReset = true;
+                return;
+            }
+            resetTest();
         }
 
         function createSvgElement(tag, attributes = {}) {
@@ -1216,6 +1394,364 @@
             renderRecentSessions(sessions);
         }
 
+        function normalizeKeyboardThreshold(value) {
+            const number = Number(value);
+            if (!Number.isFinite(number)) return 40;
+            return Math.min(100, Math.max(5, Math.round(number / 5) * 5));
+        }
+
+        function loadKeyboardTesterSettings() {
+            try {
+                const storedLayout = localStorage.getItem(keyboardLayoutKey);
+                const storedThreshold = localStorage.getItem(keyboardChatterThresholdKey);
+                if (storedLayout !== null && Object.hasOwn(keyboardLayouts, storedLayout)) {
+                    keyboardTester.layout = storedLayout;
+                }
+                if (storedThreshold !== null) {
+                    keyboardTester.chatterThreshold = normalizeKeyboardThreshold(storedThreshold);
+                }
+            } catch (error) {
+                console.error("Could not load keyboard tester settings:", error);
+            }
+            keyboardLayoutSelect.value = keyboardTester.layout;
+            keyboardChatterThreshold.value = String(keyboardTester.chatterThreshold);
+        }
+
+        function saveKeyboardTesterSetting(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (error) {
+                console.error("Could not save keyboard tester settings:", error);
+            }
+        }
+
+        function keyboardEventTime(event) {
+            return event.timeStamp > 0 ? event.timeStamp : performance.now();
+        }
+
+        function formatKeyboardMs(value) {
+            return value < 10 ? value.toFixed(1) : String(Math.round(value));
+        }
+
+        function keyboardHeatLevel(count) {
+            if (count <= 2) return 1;
+            if (count <= 5) return 2;
+            if (count <= 10) return 3;
+            return 4;
+        }
+
+        function createKeyboardKey(item) {
+            if (!Array.isArray(item) && item.gap) {
+                const gap = document.createElement("span");
+                gap.className = "keyboard-gap";
+                if (item.gap !== 1) gap.dataset.width = String(item.gap);
+                return gap;
+            }
+            const spec = Array.isArray(item) ? { code: item[0], label: item[1], width: item[2] } : item;
+            const key = document.createElement("div");
+            key.className = "keyboard-key";
+            if (spec.width && spec.width !== 1) key.dataset.width = String(spec.width);
+            if (spec.height) key.dataset.height = String(spec.height);
+            const label = document.createElement("span");
+            label.className = "keyboard-key-label";
+            label.textContent = spec.label;
+            const count = document.createElement("span");
+            count.className = "keyboard-key-count";
+            key.append(label, count);
+            if (spec.code) {
+                key.dataset.code = spec.code;
+                keyboardTester.keyElements.set(spec.code, key);
+                updateKeyboardKey(spec.code);
+            } else {
+                key.dataset.detectable = "false";
+            }
+            return key;
+        }
+
+        function renderKeyboardBoard() {
+            keyboardTester.keyElements.clear();
+            keyboardTesterBoard.replaceChildren();
+            keyboardTesterBoard.dataset.layout = keyboardTester.layout;
+            for (const section of keyboardLayouts[keyboardTester.layout]) {
+                const sectionElement = document.createElement("div");
+                sectionElement.className = "keyboard-section";
+                for (const row of section) {
+                    const rowElement = document.createElement("div");
+                    rowElement.className = row.length === 0 ? "keyboard-row keyboard-row-empty" : "keyboard-row";
+                    for (const item of row) {
+                        rowElement.appendChild(createKeyboardKey(item));
+                    }
+                    sectionElement.appendChild(rowElement);
+                }
+                keyboardTesterBoard.appendChild(sectionElement);
+            }
+        }
+
+        function updateKeyboardKey(code) {
+            const key = keyboardTester.keyElements.get(code);
+            if (!key) return;
+            const count = keyboardTester.pressCounts.get(code) || 0;
+            const showHeat = keyboardHeatmapToggle.checked && count > 0;
+            key.classList.toggle("is-held", keyboardTester.heldKeys.has(code));
+            key.classList.toggle("is-pressed", count > 0);
+            key.classList.toggle("is-chatter", keyboardTester.chatter.has(code));
+            if (showHeat) {
+                key.dataset.heatLevel = String(keyboardHeatLevel(count));
+            } else {
+                delete key.dataset.heatLevel;
+            }
+            key.lastElementChild.textContent = showHeat ? String(count) : "";
+        }
+
+        function renderKeyboardChatterList() {
+            const text = language[currentLanguage];
+            keyboardTester.chatterListDirty = false;
+            keyboardChatterList.replaceChildren();
+            if (keyboardTester.chatter.size === 0) {
+                const empty = document.createElement("li");
+                empty.className = "text-zinc-400";
+                empty.textContent = text.chatterNone;
+                keyboardChatterList.appendChild(empty);
+                return;
+            }
+            for (const [code, record] of keyboardTester.chatter) {
+                const item = document.createElement("li");
+                item.className = "rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1";
+                item.textContent = text.chatterFlag(code, record.count, formatKeyboardMs(record.shortestGap));
+                keyboardChatterList.appendChild(item);
+            }
+        }
+
+        function renderKeyboardTesterStats() {
+            const text = language[currentLanguage];
+            const held = [...keyboardTester.heldKeys.keys()];
+            const pressed = [...keyboardTester.pressCounts.keys()];
+            const threshold = `${keyboardTester.chatterThreshold} ms`;
+            const rollover = document.getElementById("keyboard-rollover-value");
+            document.getElementById("keyboard-held-value").textContent = held.length > 0 ? held.join(", ") : "—";
+            rollover.textContent = `${held.length} / ${keyboardTester.maxHeld}`;
+            rollover.title = `${text.maximumHeld}: ${keyboardTester.maxHeld}`;
+            document.getElementById("keyboard-last-key-value").textContent = keyboardTester.lastCode
+                ? `${keyboardTester.lastCode} · ${keyboardTester.lastKey === " " ? "Space" : keyboardTester.lastKey || "—"}`
+                : "—";
+            document.getElementById("keyboard-hold-duration-value").textContent = keyboardTester.holdCount > 0
+                ? text.holdDurationValue(
+                    `${formatKeyboardMs(keyboardTester.lastHold)} ms`,
+                    `${formatKeyboardMs(keyboardTester.holdTotal / keyboardTester.holdCount)} ms`
+                )
+                : "—";
+            document.getElementById("keyboard-pressed-summary").textContent = pressed.length > 0
+                ? `${text.keyCount(pressed.length)}: ${pressed.join(", ")}`
+                : text.noKeysPressed;
+            keyboardChatterThresholdValue.textContent = threshold;
+            keyboardChatterThreshold.setAttribute("aria-valuetext", threshold);
+            if (keyboardTester.chatterListDirty) renderKeyboardChatterList();
+        }
+
+        function scheduleKeyboardTesterStats() {
+            if (keyboardTester.statsFrame !== null) return;
+            keyboardTester.statsFrame = requestAnimationFrame(() => {
+                keyboardTester.statsFrame = null;
+                renderKeyboardTesterStats();
+            });
+        }
+
+        function announceKeyboardTester(message) {
+            keyboardTesterLive.textContent = "";
+            requestAnimationFrame(() => {
+                keyboardTesterLive.textContent = message;
+            });
+        }
+
+        function updateKeyboardTesterToggle() {
+            const text = language[currentLanguage];
+            const isOpen = activePanelId === "keyboard-tester-panel";
+            const label = isOpen ? text.closeKeyboardTester : text.openKeyboardTester;
+            keyboardTesterToggle.setAttribute("aria-label", label);
+            keyboardTesterToggle.title = label;
+            keyboardTesterToggle.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        function updateKeyboardTesterDeviceNote() {
+            const touchOnly = !keyboardTester.physicalKeyboardSeen
+                && navigator.maxTouchPoints > 0
+                && !window.matchMedia("(any-pointer: fine)").matches;
+            keyboardTesterMobileNote.classList.toggle("hidden", !touchOnly);
+            keyboardTesterContent.classList.toggle("hidden", touchOnly);
+            return touchOnly;
+        }
+
+        function isKeyboardTesterCapturing() {
+            const active = document.activeElement;
+            return active === null || active === document.body || active === keyboardCapture;
+        }
+
+        function clearKeyboardHeldKeys(forgetKeyups) {
+            const heldCodes = [...keyboardTester.heldKeys.keys()];
+            keyboardTester.heldKeys.clear();
+            if (forgetKeyups) keyboardTester.lastKeyup.clear();
+            for (const code of heldCodes) {
+                updateKeyboardKey(code);
+            }
+            scheduleKeyboardTesterStats();
+        }
+
+        function flagKeyboardChatter(code, gap, time) {
+            const record = keyboardTester.chatter.get(code) || { count: 0, shortestGap: Infinity };
+            record.count++;
+            record.shortestGap = Math.min(record.shortestGap, gap);
+            keyboardTester.chatter.set(code, record);
+            keyboardTester.chatterListDirty = true;
+            const lastAnnouncement = keyboardTester.lastAnnouncement.get(code) ?? -Infinity;
+            if (time - lastAnnouncement >= 1000) {
+                keyboardTester.lastAnnouncement.set(code, time);
+                announceKeyboardTester(language[currentLanguage].chatterAnnouncement(code, formatKeyboardMs(gap)));
+            }
+        }
+
+        function recordKeyboardKeydown(event, time) {
+            const code = event.code;
+            keyboardTester.lastCode = code || "—";
+            keyboardTester.lastKey = event.key;
+            if (code && code !== "Unidentified" && !keyboardTester.heldKeys.has(code)) {
+                const previousKeyup = keyboardTester.lastKeyup.get(code);
+                if (previousKeyup !== undefined) {
+                    const gap = time - previousKeyup;
+                    if (gap >= 0 && gap < keyboardTester.chatterThreshold) {
+                        flagKeyboardChatter(code, gap, time);
+                    }
+                }
+                keyboardTester.heldKeys.set(code, time);
+                keyboardTester.maxHeld = Math.max(keyboardTester.maxHeld, keyboardTester.heldKeys.size);
+                keyboardTester.pressCounts.set(code, (keyboardTester.pressCounts.get(code) || 0) + 1);
+                updateKeyboardKey(code);
+            }
+            scheduleKeyboardTesterStats();
+        }
+
+        function handleKeyboardTesterKeydown(event) {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) return;
+            if (!keyboardTester.physicalKeyboardSeen && event.code && event.code !== "Unidentified" && event.key !== "Unidentified") {
+                keyboardTester.physicalKeyboardSeen = true;
+                if (keyboardTesterContent.classList.contains("hidden")) {
+                    updateKeyboardTesterDeviceNote();
+                    keyboardCapture.focus();
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+            }
+            const capturing = isKeyboardTesterCapturing();
+            if (!capturing && !keyboardTesterPanel.contains(document.activeElement)) return;
+            const time = keyboardEventTime(event);
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.repeat) return;
+                const sinceLastEscape = time - keyboardTester.lastEscapeTime;
+                if (sinceLastEscape < 1000 && sinceLastEscape >= keyboardTester.chatterThreshold) {
+                    closeKeyboardTester();
+                    return;
+                }
+                keyboardTester.lastEscapeTime = time;
+                if (capturing) recordKeyboardKeydown(event, time);
+                keyboardTesterClose.focus();
+                announceKeyboardTester(language[currentLanguage].escapeAgain);
+                return;
+            }
+
+            if (!capturing) return;
+            const allowBrowserDefault = ((event.ctrlKey || event.metaKey) && !["Control", "Meta"].includes(event.key))
+                || ["F5", "F11", "F12"].includes(event.code);
+            if (!allowBrowserDefault) event.preventDefault();
+            event.stopPropagation();
+            if (event.repeat) return;
+            recordKeyboardKeydown(event, time);
+        }
+
+        function handleKeyboardTesterKeyup(event) {
+            if (isKeyboardTesterCapturing() && (event.key === "Alt" || event.code === "F10")) {
+                event.preventDefault();
+            }
+            const code = event.code;
+            if (keyboardTester.heldKeys.has(code)) {
+                const time = keyboardEventTime(event);
+                const hold = Math.max(0, time - keyboardTester.heldKeys.get(code));
+                keyboardTester.heldKeys.delete(code);
+                keyboardTester.lastKeyup.set(code, time);
+                keyboardTester.lastHold = hold;
+                keyboardTester.holdTotal += hold;
+                keyboardTester.holdCount++;
+                updateKeyboardKey(code);
+                scheduleKeyboardTesterStats();
+            }
+            if (event.key === "Meta") {
+                clearKeyboardHeldKeys(false);
+            }
+        }
+
+        function handleKeyboardTesterBlur() {
+            clearKeyboardHeldKeys(true);
+        }
+
+        function handleKeyboardTesterVisibility() {
+            if (document.hidden) clearKeyboardHeldKeys(true);
+        }
+
+        function resetKeyboardTesterStats() {
+            keyboardTester.heldKeys.clear();
+            keyboardTester.maxHeld = 0;
+            keyboardTester.pressCounts.clear();
+            keyboardTester.lastKeyup.clear();
+            keyboardTester.lastHold = 0;
+            keyboardTester.holdTotal = 0;
+            keyboardTester.holdCount = 0;
+            keyboardTester.chatter.clear();
+            keyboardTester.lastAnnouncement.clear();
+            keyboardTester.lastCode = "";
+            keyboardTester.lastKey = "";
+            keyboardTester.chatterListDirty = true;
+            for (const code of keyboardTester.keyElements.keys()) {
+                updateKeyboardKey(code);
+            }
+            renderKeyboardTesterStats();
+            announceKeyboardTester(language[currentLanguage].keyboardTesterResetStatus);
+        }
+
+        function activateKeyboardTester() {
+            renderKeyboardBoard();
+            const touchOnly = updateKeyboardTesterDeviceNote();
+            renderKeyboardTesterStats();
+            window.addEventListener("keydown", handleKeyboardTesterKeydown, true);
+            window.addEventListener("keyup", handleKeyboardTesterKeyup, true);
+            window.addEventListener("blur", handleKeyboardTesterBlur);
+            document.addEventListener("visibilitychange", handleKeyboardTesterVisibility);
+            typingInput.blur();
+            updateKeyboardTesterToggle();
+            (touchOnly ? keyboardTesterClose : keyboardCapture).focus();
+        }
+
+        function deactivateKeyboardTester() {
+            window.removeEventListener("keydown", handleKeyboardTesterKeydown, true);
+            window.removeEventListener("keyup", handleKeyboardTesterKeyup, true);
+            window.removeEventListener("blur", handleKeyboardTesterBlur);
+            document.removeEventListener("visibilitychange", handleKeyboardTesterVisibility);
+            clearKeyboardHeldKeys(true);
+            if (keyboardTester.statsFrame !== null) {
+                cancelAnimationFrame(keyboardTester.statsFrame);
+                keyboardTester.statsFrame = null;
+            }
+            keyboardTester.lastEscapeTime = -Infinity;
+            updateKeyboardTesterToggle();
+        }
+
+        function closeKeyboardTester() {
+            setActivePanel(previousPanelId);
+            keyboardTesterToggle.focus();
+        }
+
         function updateLanguage() {
             const text = language[currentLanguage];
             document.documentElement.lang = currentLanguage === "fil" ? "fil" : "en";
@@ -1301,6 +1837,31 @@
             document.getElementById("results-restart-button").setAttribute("aria-label", text.tryAgain);
             document.getElementById("typing-viewport").setAttribute("aria-label", text.wordsToType);
             document.getElementById("wordlist-status").textContent = text.footer;
+            updateKeyboardTesterToggle();
+            document.getElementById("keyboard-tester-title").textContent = text.keyboardTester;
+            document.getElementById("keyboard-tester-description").textContent = text.keyboardTesterDescription;
+            keyboardTesterClose.textContent = text.closeKeyboardTester;
+            keyboardTesterMobileNote.textContent = text.keyboardTesterMobile;
+            document.getElementById("keyboard-layout-label").textContent = text.keyboardLayout;
+            const keyboardLayoutLabels = { full: text.layoutFull, tkl: text.layoutTkl, 75: text.layout75, 65: text.layout65, 60: text.layout60 };
+            for (const option of keyboardLayoutSelect.options) {
+                option.textContent = keyboardLayoutLabels[option.value];
+            }
+            document.getElementById("keyboard-chatter-threshold-label").textContent = text.chatterThreshold;
+            document.getElementById("keyboard-heatmap-label").textContent = text.heatmap;
+            keyboardTesterReset.textContent = text.resetKeyboardTester;
+            document.getElementById("keyboard-held-label").textContent = text.currentlyHeld;
+            document.getElementById("keyboard-rollover-label").textContent = text.heldRollover;
+            document.getElementById("keyboard-rollover-note").textContent = text.browserReported;
+            document.getElementById("keyboard-last-key-label").textContent = text.lastKeyPressed;
+            document.getElementById("keyboard-hold-duration-label").textContent = text.holdDurations;
+            document.getElementById("keyboard-pressed-summary-label").textContent = text.testedKeys;
+            keyboardCapture.setAttribute("aria-label", text.keyboardCaptureArea);
+            document.getElementById("keyboard-chatter-title").textContent = text.chatterTitle;
+            document.getElementById("keyboard-chatter-explanation").textContent = text.chatterExplanation;
+            document.getElementById("keyboard-tester-limitations").textContent = text.testerLimitations;
+            keyboardTester.chatterListDirty = true;
+            renderKeyboardTesterStats();
             updateModeControls();
             updateContentControls();
             setTheme(document.body.classList.contains("light-mode"));
@@ -1633,6 +2194,7 @@
             isPlaying = true;
             setConfigControlsDisabled(true);
             progressToggle.disabled = true;
+            keyboardTesterToggle.disabled = true;
             startTime = Date.now();
             timerInterval = setInterval(updateStats, 100);
             updateStats();
@@ -1691,6 +2253,7 @@
             const sessionSaved = saveSessionHistory();
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
+            keyboardTesterToggle.disabled = false;
             document.getElementById("wpm").textContent = finalWpm;
             document.getElementById("accuracy").textContent = finalAccuracy;
             document.getElementById("timer").textContent = mode === "time" ? formatTimerStat(0) : formatTime(elapsed);
@@ -1732,8 +2295,10 @@
             startTime = null;
             isPlaying = false;
             isFinished = false;
+            pendingWordReset = false;
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
+            keyboardTesterToggle.disabled = false;
             scrollToPosition(0, false);
             const text = language[currentLanguage];
             document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
@@ -1868,6 +2433,7 @@
                 setFocusMode(false);
                 return;
             }
+            if (activePanelId !== "test-panel") return;
             if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
             if (event.ctrlKey || event.metaKey || event.altKey || isFinished) return;
             if ([" ", "Backspace"].includes(event.key)) event.preventDefault();
@@ -1926,6 +2492,32 @@
             progressToggle.focus();
         });
         progressFilter.addEventListener("change", renderProgress);
+        keyboardTesterToggle.addEventListener("click", () => {
+            if (activePanelId === "keyboard-tester-panel") {
+                closeKeyboardTester();
+            } else {
+                setActivePanel("keyboard-tester-panel");
+            }
+        });
+        keyboardTesterClose.addEventListener("click", closeKeyboardTester);
+        keyboardTesterReset.addEventListener("click", resetKeyboardTesterStats);
+        keyboardLayoutSelect.addEventListener("change", () => {
+            keyboardTester.layout = Object.hasOwn(keyboardLayouts, keyboardLayoutSelect.value) ? keyboardLayoutSelect.value : "tkl";
+            saveKeyboardTesterSetting(keyboardLayoutKey, keyboardTester.layout);
+            renderKeyboardBoard();
+        });
+        keyboardChatterThreshold.addEventListener("input", () => {
+            keyboardTester.chatterThreshold = normalizeKeyboardThreshold(keyboardChatterThreshold.value);
+            scheduleKeyboardTesterStats();
+        });
+        keyboardChatterThreshold.addEventListener("change", () => {
+            saveKeyboardTesterSetting(keyboardChatterThresholdKey, String(keyboardTester.chatterThreshold));
+        });
+        keyboardHeatmapToggle.addEventListener("change", () => {
+            for (const code of keyboardTester.keyElements.keys()) {
+                updateKeyboardKey(code);
+            }
+        });
         document.getElementById("progress-clear-button").addEventListener("click", () => {
             if (!window.confirm(language[currentLanguage].confirmClearHistory)) return;
             try {
@@ -2001,7 +2593,7 @@
             const requestedLanguage = currentLanguage;
             const loaded = await loadWordBank(requestedLanguage);
             if (loaded && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
-                resetTest();
+                resetAfterWordListLoad();
             }
             languageButton.blur();
         });
@@ -2023,11 +2615,12 @@
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];
         prepareKeySoundAudio();
+        loadKeyboardTesterSettings();
         updateLanguage();
         resetTest();
         const initialLanguage = currentLanguage;
         loadWordBank(initialLanguage).then((loaded) => {
             if (loaded && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
-                resetTest();
+                resetAfterWordListLoad();
             }
         });
