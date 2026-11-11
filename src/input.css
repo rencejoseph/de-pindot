@@ -1114,21 +1114,23 @@
         }
 
         #keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
-            background: #14532d;
+            background: color-mix(in srgb, var(--app-accent) 20%, #27272a);
+            color: #fafafa;
         }
 
         #keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
-            background: #166534;
+            background: color-mix(in srgb, var(--app-accent) 35%, #27272a);
+            color: #fafafa;
         }
 
         #keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
-            background: #15803d;
-            color: #fff;
+            background: color-mix(in srgb, var(--app-accent) 75%, #27272a);
+            color: #18181b;
         }
 
         #keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
-            background: #16a34a;
-            color: #052e16;
+            background: color-mix(in srgb, var(--app-accent) 95%, #27272a);
+            color: #18181b;
         }
 
         #keyboard-tester-panel .keyboard-key[data-heat-level] .keyboard-key-count {
@@ -1169,8 +1171,17 @@
             background-color: #fff;
         }
 
-        .light-mode #keyboard-tester-panel h2 {
+        #keyboard-tester-panel h2 {
             color: var(--app-accent);
+        }
+
+        #keyboard-tester-panel input[type="range"],
+        #keyboard-tester-panel input[type="checkbox"] {
+            accent-color: var(--app-accent);
+        }
+
+        #keyboard-tester-panel button.border-zinc-600:hover {
+            border-color: var(--app-accent);
         }
 
         .light-mode #keyboard-tester-panel .bg-zinc-900\/30 {
@@ -1215,20 +1226,23 @@
         }
 
         .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
-            background: #bbf7d0;
+            background: color-mix(in srgb, var(--app-accent) 12%, #f4f4f5);
+            color: #18181b;
         }
 
         .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
-            background: #86efac;
+            background: color-mix(in srgb, var(--app-accent) 25%, #f4f4f5);
+            color: #18181b;
         }
 
         .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
-            background: #4ade80;
+            background: color-mix(in srgb, var(--app-accent) 40%, #f4f4f5);
+            color: #18181b;
         }
 
         .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
-            background: #22c55e;
-            color: #052e16;
+            background: var(--app-accent);
+            color: #fff;
         }
 
         .light-mode #keyboard-tester-panel .keyboard-key.is-held {
