@@ -60,8 +60,8 @@
         const keyboardChatterThresholdValue = document.getElementById("keyboard-chatter-threshold-value");
         const keyboardLayoutKey = "de-pindot-keyboard-layout";
         const keyboardChatterThresholdKey = "de-pindot-keyboard-chatter-threshold";
+        const tourSeenKey = "de-pindot-tour-seen";
         const durations = [15, 30, 60, 120];
-        const wordCounts = [10, 25, 50, 100];
         const initialWordBuffer = 30;
         const sessionHistoryKey = "de-pindot-session-history";
         const maxSessionHistory = 50;
@@ -133,7 +133,6 @@
                 colorBlue: "Blue",
                 colorViolet: "Violet",
                 wpm: "WPM",
-                wpmFull: "Words per minute",
                 rawWpm: "Raw WPM",
                 rawWpmHelp: "All character keypresses per minute, including mistakes and corrected characters.",
                 netWpmHelp: "Correct character keypresses per minute; each character is one-fifth of a standard word.",
@@ -152,11 +151,6 @@
                 chartNoData: "Type for at least 2 seconds to see interval speed.",
                 secondsShort: "s",
                 accuracy: "Accuracy",
-                timeLeft: "Time",
-                elapsed: "Elapsed",
-                second: "second",
-                seconds: "seconds",
-                words: "words",
                 wordsToType: "Words to type",
                 timedMode: "Timed mode",
                 wordMode: "Word-count mode",
@@ -236,6 +230,33 @@
                 keyboardTesterResetStatus: "Keyboard tester stats reset.",
                 holdDurationValue: (last, average) => `Last ${last} · avg ${average}`,
                 keyboardCaptureArea: "Keyboard test area. Press any key to test it. Press Escape to move to the controls, then press it again quickly to close the tester.",
+                showTour: "Show guide",
+                tourNext: "Next",
+                tourBack: "Back",
+                tourSkip: "Skip",
+                tourDone: "Done",
+                tourStep: (current, total) => `${current} of ${total}`,
+                tourLanguageChoiceTitle: "Choose your language",
+                tourWelcomeTitle: "Welcome to de-pindot",
+                tourWelcomeText: "A typing practice app in English and Filipino. This quick guide shows what each control does. It takes less than a minute.",
+                tourTypingTitle: "Just start typing",
+                tourTypingText: "Type the words shown here and press Space after each one. The test starts with your first key press.",
+                tourModeTitle: "Test mode and length",
+                tourModeText: "The icon switches between a timed test and a word-count test. The number beside it is the length in seconds or words: 15, 30, 60, or 120. Click it to change. While you type, it counts down the seconds or words left.",
+                tourContentTitle: "Practice content",
+                tourContentText: "Practice with random words, or save your own word lists and passages.",
+                tourFocusTitle: "Focus mode",
+                tourFocusText: "Hides everything except the words. Press Escape to leave.",
+                tourLanguageTitle: "Language",
+                tourLanguageText: "Switches the app and the practice words between English and Filipino.",
+                tourRestartTitle: "Restart",
+                tourRestartText: "Starts over with a new set of words. Once you start typing, the other controls fade away and only this button and the countdown stay.",
+                tourTesterTitle: "Keyboard tester",
+                tourTesterText: "Checks that every key on your keyboard registers, and flags keys that double-press.",
+                tourProgressTitle: "Progress",
+                tourProgressText: "Your speed, accuracy, and errors appear after each test. This shows your recent sessions and how your speed is changing. They are saved on this device only.",
+                tourSettingsTitle: "Sound, settings, and theme",
+                tourSettingsText: "Turn the key sound on or off, change the font, text size, and accent color, or switch between dark and light mode. You can replay this guide from Settings.",
             },
             fil: {
                 name: "Filipino",
@@ -301,7 +322,6 @@
                 colorBlue: "Asul",
                 colorViolet: "Lila",
                 wpm: "SKM",
-                wpmFull: "Salita kada minuto",
                 rawWpm: "Kabuuang SKM",
                 rawWpmHelp: "Lahat ng na-type na karakter kada minuto, kasama ang mga mali at inayos na karakter.",
                 netWpmHelp: "Tamang karakter kada minuto; katumbas ng ikalimang bahagi ng isang karaniwang salita ang bawat karakter.",
@@ -320,11 +340,6 @@
                 chartNoData: "Mag-type nang hindi bababa sa 2 segundo para makita ang bilis kada pagitan.",
                 secondsShort: "s",
                 accuracy: "Kawastuhan",
-                timeLeft: "Oras",
-                elapsed: "Lumipas",
-                second: "segundo",
-                seconds: "segundo",
-                words: "salita",
                 wordsToType: "Mga salitang ita-type",
                 timedMode: "May takdang oras",
                 wordMode: "Bilang ng salita",
@@ -404,6 +419,33 @@
                 keyboardTesterResetStatus: "Na-reset ang istatistika ng keyboard tester.",
                 holdDurationValue: (last, average) => `Huli ${last} · katamtaman ${average}`,
                 keyboardCaptureArea: "Lugar ng pagsubok ng keyboard. Pindutin ang anumang key para subukan ito. Pindutin ang Escape para pumunta sa mga kontrol, at pindutin itong muli agad para isara ang tester.",
+                showTour: "Ipakita ang gabay",
+                tourNext: "Susunod",
+                tourBack: "Bumalik",
+                tourSkip: "Laktawan",
+                tourDone: "Tapos",
+                tourStep: (current, total) => `${current} sa ${total}`,
+                tourLanguageChoiceTitle: "Pumili ng wika",
+                tourWelcomeTitle: "Maligayang pagdating sa de-pindot",
+                tourWelcomeText: "Isang app para sa pagsasanay sa pagta-type sa English at Filipino. Ipapakita ng maikling gabay na ito ang gamit ng bawat kontrol. Wala pang isang minuto ito.",
+                tourTypingTitle: "Magsimula nang mag-type",
+                tourTypingText: "I-type ang mga salitang nakikita rito at pindutin ang Space pagkatapos ng bawat isa. Magsisimula ang pagsusulit sa una mong pindot.",
+                tourModeTitle: "Uri at haba ng pagsusulit",
+                tourModeText: "Pinapalitan ng icon ang uri ng pagsusulit: may takdang oras o may bilang ng salita. Ang numero sa tabi nito ang haba sa segundo o salita: 15, 30, 60, o 120. I-click ito para palitan. Habang nagta-type ka, bibilang ito pababa ng natitirang segundo o salita.",
+                tourContentTitle: "Pagpraktisan",
+                tourContentText: "Magsanay gamit ang random na mga salita, o mag-save ng sarili mong mga listahan ng salita at talata.",
+                tourFocusTitle: "Focus mode",
+                tourFocusText: "Itinatago ang lahat maliban sa mga salita. Pindutin ang Escape para lumabas.",
+                tourLanguageTitle: "Wika",
+                tourLanguageText: "Pinapalitan ang wika ng app at ng mga salitang pagpapraktisan: English o Filipino.",
+                tourRestartTitle: "Ulitin",
+                tourRestartText: "Magsisimula muli nang may bagong mga salita. Kapag nagsimula ka nang mag-type, maglalaho ang ibang kontrol at ito lang at ang countdown ang maiiwan.",
+                tourTesterTitle: "Tester ng keyboard",
+                tourTesterText: "Tinitingnan kung gumagana ang bawat key ng keyboard mo, at minamarkahan ang mga key na dobleng pumipindot.",
+                tourProgressTitle: "Progreso",
+                tourProgressText: "Lalabas ang iyong bilis, kawastuhan, at mga mali pagkatapos ng bawat pagsusulit. Ipinapakita rito ang mga huli mong session at ang pagbabago ng iyong bilis. Sa device na ito lang naka-save ang mga ito.",
+                tourSettingsTitle: "Tunog, mga setting, at tema",
+                tourSettingsText: "I-on o i-off ang tunog ng pagta-type, palitan ang font, laki ng teksto, at kulay ng accent, o lumipat sa dark o light mode. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
             }
         };
         const filipinoWordBank = [
@@ -462,12 +504,13 @@
         let isFinished = false;
         let mode = "time";
         let duration = 30;
-        let targetWordCount = 25;
+        let targetWordCount = 30;
         let scrollAnimationFrame = null;
         let targetScrollLeft = 0;
         let lastScrollFrameTime = 0;
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let pendingWordReset = false;
+        const liveControlShift = { counter: 0, restart: 0 };
 
         const keyboardLetterKeys = (letters) => [...letters].map((letter) => [`Key${letter}`, letter]);
         const keyboardFunctionKeys = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => [`F${from + index}`, `F${from + index}`]);
@@ -546,6 +589,30 @@
             physicalKeyboardSeen: false,
         };
 
+        const tourSteps = [
+            { id: "Welcome", targets: () => [] },
+            { id: "Typing", targets: () => [typingViewport] },
+            { id: "Mode", targets: () => [modeToggle, durationSetting, wordCountSetting] },
+            { id: "Content", targets: () => [practiceContentToggle] },
+            { id: "Focus", targets: () => [focusToggle] },
+            { id: "Language", targets: () => [languageToggle] },
+            { id: "Restart", targets: () => [document.getElementById("restart-button")] },
+            { id: "Tester", targets: () => [keyboardTesterToggle] },
+            { id: "Progress", targets: () => [progressToggle] },
+            { id: "Settings", targets: () => [keySoundToggle, settingsToggle, themeToggle] },
+        ];
+        const tour = {
+            active: false,
+            step: 0,
+            root: null,
+            returnFocus: null,
+            frame: null,
+            closeTimer: null,
+        };
+        tour.handleCardTransitionEnd = (event) => {
+            if (event.target === tour.card && event.propertyName === "height") tour.card.style.height = "";
+        };
+
         function cycleValue(values, currentValue) {
             return values[(values.indexOf(currentValue) + 1) % values.length];
         }
@@ -560,10 +627,8 @@
             modeToggle.setAttribute("aria-pressed", String(isWordMode));
             modeToggle.querySelector(".time-mode-icon").classList.toggle("hidden", isWordMode);
             modeToggle.querySelector(".word-mode-icon").classList.toggle("hidden", !isWordMode);
-            document.getElementById("duration-value").textContent = `${duration} ${duration === 1 ? text.second : text.seconds}`;
-            document.getElementById("duration-compact").textContent = `${duration}s`;
-            document.getElementById("word-count-value").textContent = `${targetWordCount} ${text.words}`;
-            document.getElementById("word-count-compact").textContent = String(targetWordCount);
+            document.getElementById("duration-value").textContent = String(duration);
+            document.getElementById("word-count-value").textContent = String(targetWordCount);
             durationSetting.setAttribute("aria-label", text.changeDuration(duration));
             durationSetting.title = text.changeDuration(duration);
             wordCountSetting.setAttribute("aria-label", text.changeWordCount(targetWordCount));
@@ -1768,8 +1833,261 @@
             keyboardTesterToggle.focus();
         }
 
+        function hasSeenTour() {
+            try {
+                return localStorage.getItem(tourSeenKey) === "1";
+            } catch (error) {
+                return true;
+            }
+        }
+
+        function createTourButton(className, onClick) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = className;
+            button.addEventListener("click", onClick);
+            return button;
+        }
+
+        function buildTour() {
+            if (tour.root) return;
+            const root = document.createElement("div");
+            root.id = "tour";
+            root.hidden = true;
+            const blocker = document.createElement("div");
+            blocker.className = "tour-blocker";
+            blocker.addEventListener("click", () => tour.next.focus());
+            tour.spotlight = document.createElement("div");
+            tour.spotlight.className = "tour-spotlight";
+            tour.card = document.createElement("div");
+            tour.card.className = "tour-card";
+            tour.card.setAttribute("role", "dialog");
+            tour.card.setAttribute("aria-modal", "true");
+            tour.card.setAttribute("aria-labelledby", "tour-title");
+            tour.card.setAttribute("aria-describedby", "tour-text");
+            tour.card.addEventListener("transitionend", tour.handleCardTransitionEnd);
+            tour.body = document.createElement("div");
+            tour.body.className = "tour-body";
+            tour.body.setAttribute("aria-live", "polite");
+            tour.count = document.createElement("p");
+            tour.count.className = "tour-count";
+            tour.title = document.createElement("h2");
+            tour.title.id = "tour-title";
+            tour.text = document.createElement("p");
+            tour.text.id = "tour-text";
+            tour.body.append(tour.count, tour.title, tour.text);
+            const actions = document.createElement("div");
+            actions.className = "tour-actions";
+            tour.skip = createTourButton("tour-skip", endTour);
+            tour.back = createTourButton("tour-back", () => showTourStep(tour.step - 1));
+            tour.next = createTourButton("tour-next", () => {
+                if (tour.step === tourSteps.length - 1) {
+                    endTour();
+                } else {
+                    showTourStep(tour.step + 1);
+                }
+            });
+            tour.languageChoices = document.createElement("div");
+            tour.languageChoices.className = "tour-languages";
+            for (const code of ["en", "fil"]) {
+                const button = createTourButton("tour-language", () => chooseTourLanguage(code));
+                button.dataset.language = code;
+                button.textContent = language[code].name;
+                tour.languageChoices.append(button);
+            }
+            actions.append(tour.skip, tour.languageChoices, tour.back, tour.next);
+            tour.actions = actions;
+            tour.card.append(tour.body, actions);
+            root.append(blocker, tour.spotlight, tour.card);
+            document.body.append(root);
+            tour.root = root;
+        }
+
+        function chooseTourLanguage(code) {
+            if (code !== currentLanguage) switchLanguage(code);
+            showTourStep(0);
+        }
+
+        function getTourTargets() {
+            return tour.step < 0 ? [] : tourSteps[tour.step].targets();
+        }
+
+        function positionTour(cardHeight = tour.card.offsetHeight) {
+            const viewportWidth = document.documentElement.clientWidth;
+            const viewportHeight = window.innerHeight;
+            const rects = getTourTargets()
+                .filter((element) => element.getClientRects().length > 0)
+                .map((element) => element.getBoundingClientRect());
+            const cardWidth = tour.card.offsetWidth;
+            let cardLeft = (viewportWidth - cardWidth) / 2;
+            let cardTop = (viewportHeight - cardHeight) / 2;
+            let left = viewportWidth / 2;
+            let top = viewportHeight / 2;
+            let width = 0;
+            let height = 0;
+
+            if (rects.length > 0) {
+                const padding = 6;
+                left = Math.max(4, Math.min(...rects.map((rect) => rect.left)) - padding);
+                top = Math.max(4, Math.min(...rects.map((rect) => rect.top)) - padding);
+                width = Math.min(viewportWidth - 4, Math.max(...rects.map((rect) => rect.right)) + padding) - left;
+                height = Math.min(viewportHeight - 4, Math.max(...rects.map((rect) => rect.bottom)) + padding) - top;
+                const gap = 12;
+                const spaceBelow = viewportHeight - (top + height);
+                cardTop = spaceBelow >= cardHeight + gap + 8 || spaceBelow >= top
+                    ? top + height + gap
+                    : top - gap - cardHeight;
+                cardLeft = left + width / 2 - cardWidth / 2;
+            }
+
+            cardLeft = Math.max(16, Math.min(cardLeft, viewportWidth - cardWidth - 16));
+            cardTop = Math.max(8, Math.min(cardTop, viewportHeight - cardHeight - 8));
+            tour.spotlight.classList.toggle("is-empty", rects.length === 0);
+            tour.spotlight.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+            tour.spotlight.style.width = `${Math.round(width)}px`;
+            tour.spotlight.style.height = `${Math.round(height)}px`;
+            tour.card.style.transform = `translate(${Math.round(cardLeft)}px, ${Math.round(cardTop)}px)`;
+        }
+
+        function scheduleTourPosition() {
+            if (tour.frame !== null) return;
+            tour.frame = requestAnimationFrame(() => {
+                tour.frame = null;
+                if (tour.active) positionTour();
+            });
+        }
+
+        function showTourStep(index) {
+            const text = language[currentLanguage];
+            const isLanguageChoice = index < 0;
+            const isLast = index === tourSteps.length - 1;
+            const layoutChanged = (tour.step < 0) !== isLanguageChoice;
+            const animateHeight = tour.root.classList.contains("is-open") && !prefersReducedMotion.matches;
+            const previousHeight = tour.card.offsetHeight;
+            tour.step = index;
+            tour.count.hidden = isLanguageChoice;
+            if (isLanguageChoice) {
+                tour.title.textContent = language.en.tourLanguageChoiceTitle;
+                tour.text.textContent = language.fil.tourLanguageChoiceTitle;
+                tour.skip.textContent = `${language.en.tourSkip} · ${language.fil.tourSkip}`;
+            } else {
+                const step = tourSteps[index];
+                tour.count.textContent = text.tourStep(index + 1, tourSteps.length);
+                tour.title.textContent = text[`tour${step.id}Title`];
+                tour.text.textContent = text[`tour${step.id}Text`];
+                tour.skip.textContent = text.tourSkip;
+            }
+            tour.back.textContent = text.tourBack;
+            tour.next.textContent = isLast ? text.tourDone : text.tourNext;
+            tour.languageChoices.hidden = !isLanguageChoice;
+            tour.card.classList.toggle("is-language-choice", isLanguageChoice);
+            tour.skip.hidden = isLast;
+            tour.back.hidden = index <= 0;
+            tour.next.hidden = isLanguageChoice;
+            const focusTarget = isLanguageChoice
+                ? tour.languageChoices.querySelector(`[data-language="${currentLanguage}"]`)
+                : tour.next;
+            if (layoutChanged || !tour.card.contains(document.activeElement) || document.activeElement.hidden) focusTarget.focus();
+            tour.card.classList.remove("is-swapped", "is-swapped-actions");
+            void tour.card.offsetWidth;
+            tour.card.classList.add("is-swapped");
+            if (layoutChanged) tour.card.classList.add("is-swapped-actions");
+            const target = getTourTargets().find((element) => element.getClientRects().length > 0);
+            if (target) target.scrollIntoView({ block: "nearest" });
+
+            tour.card.style.height = "";
+            const nextHeight = tour.card.offsetHeight;
+            if (animateHeight && nextHeight !== previousHeight) {
+                tour.card.style.height = `${previousHeight}px`;
+                void tour.card.offsetHeight;
+                tour.card.style.height = `${nextHeight}px`;
+            }
+            positionTour(nextHeight);
+        }
+
+        function handleTourKeydown(event) {
+            event.stopPropagation();
+            if (event.key === "Escape") {
+                event.preventDefault();
+                endTour();
+                return;
+            }
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (tour.step < 0 && ["ArrowRight", "ArrowLeft"].includes(event.key)) {
+                event.preventDefault();
+                const choices = [...tour.languageChoices.children];
+                const current = choices.indexOf(document.activeElement);
+                choices[(current + 1) % choices.length].focus();
+            } else if (event.key === "ArrowRight" && tour.step >= 0 && tour.step < tourSteps.length - 1) {
+                event.preventDefault();
+                showTourStep(tour.step + 1);
+            } else if (event.key === "ArrowLeft" && tour.step > 0) {
+                event.preventDefault();
+                showTourStep(tour.step - 1);
+            } else if (event.key === "Tab") {
+                event.preventDefault();
+                const buttons = [tour.skip, ...tour.languageChoices.children, tour.back, tour.next]
+                    .filter((button) => !button.hidden && !button.parentElement.hidden);
+                const current = buttons.indexOf(document.activeElement);
+                const offset = event.shiftKey ? -1 : 1;
+                buttons[(current + offset + buttons.length) % buttons.length].focus();
+            } else if (event.key === " " && !tour.card.contains(event.target)) {
+                event.preventDefault();
+            }
+        }
+
+        function startTour(returnFocus = null, chooseLanguage = false) {
+            if (tour.active) return;
+            buildTour();
+            settingsMenu.classList.add("hidden");
+            settingsToggle.setAttribute("aria-expanded", "false");
+            practiceContentMenu.classList.add("hidden");
+            practiceContentToggle.setAttribute("aria-expanded", "false");
+            if (activePanelId !== "test-panel" || isPlaying || isFinished) resetTest();
+            clearTimeout(tour.closeTimer);
+            tour.active = true;
+            tour.returnFocus = returnFocus;
+            tour.root.hidden = false;
+            tour.root.classList.remove("is-open");
+            window.addEventListener("keydown", handleTourKeydown, true);
+            window.addEventListener("resize", scheduleTourPosition);
+            window.addEventListener("scroll", scheduleTourPosition, true);
+            typingInput.blur();
+            tour.step = 0;
+            showTourStep(chooseLanguage ? -1 : 0);
+            void tour.root.offsetWidth;
+            tour.root.classList.add("is-open");
+        }
+
+        function endTour() {
+            if (!tour.active) return;
+            tour.active = false;
+            try {
+                localStorage.setItem(tourSeenKey, "1");
+            } catch (error) {
+                console.error("Could not save the guide state:", error);
+            }
+            window.removeEventListener("keydown", handleTourKeydown, true);
+            window.removeEventListener("resize", scheduleTourPosition);
+            window.removeEventListener("scroll", scheduleTourPosition, true);
+            if (tour.frame !== null) {
+                cancelAnimationFrame(tour.frame);
+                tour.frame = null;
+            }
+            tour.root.classList.remove("is-open");
+            tour.closeTimer = setTimeout(() => {
+                tour.root.hidden = true;
+            }, 250);
+            if (tour.returnFocus) {
+                tour.returnFocus.focus();
+            } else if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+        }
+
         function updateLanguage() {
             const text = language[currentLanguage];
+            document.getElementById("tour-replay").textContent = text.showTour;
             document.documentElement.lang = currentLanguage === "fil" ? "fil" : "en";
             document.getElementById("settings-title").textContent = text.settings;
             settingsToggle.setAttribute("aria-label", text.settings);
@@ -1808,11 +2126,6 @@
             document.getElementById("language-fil-short").setAttribute("aria-current", String(currentLanguage === "fil"));
             languageToggle.setAttribute("aria-label", `${text.switchLanguage} ${text.nextLanguage}`);
             languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
-            const wpmLabel = document.getElementById("wpm-label");
-            wpmLabel.textContent = text.wpm;
-            wpmLabel.title = text.wpmFull;
-            document.getElementById("accuracy-label").textContent = text.accuracy;
-            document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
             document.getElementById("results-title").textContent = text.resultsTitle;
             progressToggle.setAttribute("aria-label", text.progress);
             progressToggle.title = text.progress;
@@ -2176,26 +2489,42 @@
             const elapsed = elapsedSeconds();
             const displayElapsed = mode === "time" ? Math.min(elapsed, duration) : elapsed;
             recordSpeedSample(displayElapsed);
-            document.getElementById("wpm").textContent = currentWpm(displayElapsed);
-            document.getElementById("accuracy").textContent = currentAccuracy();
-
-            if (mode === "time") {
-                document.getElementById("timer-label").textContent = language[currentLanguage].timeLeft;
-                document.getElementById("timer").textContent = formatTimerStat(Math.max(0, duration - Math.floor(elapsed)));
-                if (isPlaying && elapsed >= duration) {
-                    finishTest();
-                }
-            } else {
-                document.getElementById("timer-label").textContent = language[currentLanguage].elapsed;
-                document.getElementById("timer").textContent = formatTime(elapsed);
+            updateLiveCounter(elapsed);
+            if (mode === "time" && isPlaying && elapsed >= duration) {
+                finishTest();
             }
         }
 
-        function formatTimerStat(seconds) {
-            const wholeSeconds = Math.floor(seconds);
-            const minutes = Math.floor(wholeSeconds / 60);
-            const minuteDisplay = minutes === 0 ? "00" : String(minutes);
-            return `${minuteDisplay}:${String(wholeSeconds % 60).padStart(2, "0")}`;
+        function updateLiveCounter(elapsed = elapsedSeconds()) {
+            const counter = document.getElementById(mode === "time" ? "duration-value" : "word-count-value");
+            const total = contentMode === "passage" ? getPracticeWords().length : targetWordCount;
+            const value = String(mode === "time"
+                ? Math.max(0, duration - Math.floor(elapsed))
+                : Math.max(0, total - completedWords));
+            const previous = counter.textContent;
+            if (previous === value) return;
+            const offset = previous.length - value.length;
+            counter.replaceChildren(...[...value].map((digit, index) => {
+                const digitElement = document.createElement("span");
+                digitElement.className = "counter-digit";
+                digitElement.textContent = digit;
+                if (previous[index + offset] !== digit) digitElement.classList.add("is-ticking");
+                return digitElement;
+            }));
+        }
+
+        function positionLiveControls() {
+            const setting = mode === "time" ? durationSetting : wordCountSetting;
+            const counter = setting.firstElementChild;
+            const restartButton = document.getElementById("restart-button");
+            const viewportBounds = typingViewport.getBoundingClientRect();
+            const counterLeft = setting.getBoundingClientRect().left + counter.offsetLeft - setting.offsetLeft;
+            const restartRight = restartButton.getBoundingClientRect().right
+                - (document.body.classList.contains("is-typing") ? liveControlShift.restart : 0);
+            liveControlShift.counter = viewportBounds.left - counterLeft;
+            liveControlShift.restart = viewportBounds.right - restartRight;
+            document.body.style.setProperty("--live-counter-shift", `${Math.round(liveControlShift.counter)}px`);
+            document.body.style.setProperty("--live-restart-shift", `${Math.round(liveControlShift.restart)}px`);
         }
 
         function formatTime(seconds) {
@@ -2211,6 +2540,14 @@
             setConfigControlsDisabled(true);
             progressToggle.disabled = true;
             keyboardTesterToggle.disabled = true;
+            const revealWordCount = mode === "words" && wordCountSetting.classList.contains("hidden");
+            if (revealWordCount) {
+                wordCountSetting.classList.remove("hidden");
+                wordCountSetting.classList.add("flex");
+            }
+            positionLiveControls();
+            if (revealWordCount) wordCountSetting.classList.add("is-revealed");
+            document.body.classList.add("is-typing");
             startTime = Date.now();
             timerInterval = setInterval(updateStats, 100);
             updateStats();
@@ -2270,9 +2607,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
-            document.getElementById("wpm").textContent = finalWpm;
-            document.getElementById("accuracy").textContent = finalAccuracy;
-            document.getElementById("timer").textContent = mode === "time" ? formatTimerStat(0) : formatTime(elapsed);
+            document.body.classList.remove("is-typing");
             document.getElementById("result-wpm").textContent = finalWpm;
             document.getElementById("result-accuracy").textContent = finalAccuracy;
             document.getElementById("result-errors").textContent = errors;
@@ -2316,11 +2651,8 @@
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
             scrollToPosition(0, false);
-            const text = language[currentLanguage];
-            document.getElementById("timer-label").textContent = mode === "time" ? text.timeLeft : text.elapsed;
-            document.getElementById("timer").textContent = mode === "time" ? formatTimerStat(duration) : "00:00";
-            document.getElementById("wpm").textContent = "0";
-            document.getElementById("accuracy").textContent = "100";
+            document.body.classList.remove("is-typing");
+            wordCountSetting.classList.remove("is-revealed");
             updateModeControls();
             updatePracticeInstructions();
             setActivePanel("test-panel");
@@ -2576,6 +2908,7 @@
         });
         window.addEventListener("resize", () => {
             if (!settingsMenu.classList.contains("hidden")) positionSettingsMenu();
+            if (document.body.classList.contains("is-typing")) positionLiveControls();
         });
         document.addEventListener("pointerdown", (event) => {
             if (!practiceContentPicker.contains(event.target)) {
@@ -2599,9 +2932,8 @@
             displaySettings.accent = accentSetting.value;
             applyDisplaySettings(true);
         });
-        languageToggle.addEventListener("click", async (event) => {
-            const languageButton = event.currentTarget;
-            currentLanguage = currentLanguage === "fil" ? "en" : "fil";
+        async function switchLanguage(nextLanguage) {
+            currentLanguage = nextLanguage;
             localStorage.setItem("de-pindot-language", currentLanguage);
             activeWordBank = wordBanks[currentLanguage];
             updateLanguage();
@@ -2611,8 +2943,14 @@
             if (loaded && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
                 resetAfterWordListLoad();
             }
+        }
+
+        languageToggle.addEventListener("click", async (event) => {
+            const languageButton = event.currentTarget;
+            await switchLanguage(currentLanguage === "fil" ? "en" : "fil");
             languageButton.blur();
         });
+        document.getElementById("tour-replay").addEventListener("click", () => startTour(settingsToggle));
         modeToggle.addEventListener("click", (event) => {
             mode = mode === "time" ? "words" : "time";
             resetFromControl(event);
@@ -2622,7 +2960,7 @@
             resetFromControl(event);
         });
         wordCountSetting.addEventListener("click", (event) => {
-            targetWordCount = cycleValue(wordCounts, targetWordCount);
+            targetWordCount = cycleValue(durations, targetWordCount);
             resetFromControl(event);
         });
         currentLanguage = localStorage.getItem("de-pindot-language") === "en" ? "en" : "fil";
@@ -2634,6 +2972,7 @@
         loadKeyboardTesterSettings();
         updateLanguage();
         resetTest();
+        if (!hasSeenTour()) startTour(null, true);
         const initialLanguage = currentLanguage;
         loadWordBank(initialLanguage).then((loaded) => {
             if (loaded && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
