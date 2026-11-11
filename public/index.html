@@ -13,6 +13,9 @@
             <h1 class="text-2xl font-bold tracking-wider text-emerald-400">de-pindot</h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
                 <div id="header-actions" class="flex items-center gap-1">
+                    <button id="keyboard-tester-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Open keyboard tester" title="Keyboard tester" aria-controls="keyboard-tester-panel" aria-expanded="false">
+                        <i class="h-5 w-5" data-lucide="keyboard" aria-hidden="true"></i>
+                    </button>
                     <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="View progress" title="View progress">
                         <i class="h-5 w-5" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
                     </button>
@@ -222,6 +225,81 @@
                     <div id="progress-session-list" class="space-y-2"></div>
                 </div>
                 <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"></button>
+            </section>
+
+            <section id="keyboard-tester-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="keyboard-tester-title">
+                <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 id="keyboard-tester-title" class="text-2xl font-bold text-emerald-400"></h2>
+                        <p id="keyboard-tester-description" class="mt-2 text-sm text-zinc-400"></p>
+                    </div>
+                    <button id="keyboard-tester-close" type="button" class="rounded-md border border-zinc-600 px-3 py-2 text-sm text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus></button>
+                </div>
+                <p id="keyboard-tester-mobile-note" class="hidden rounded-lg border border-zinc-700 bg-zinc-900/30 p-4 text-sm text-zinc-300" role="status"></p>
+                <div id="keyboard-tester-content">
+                    <div class="mb-6 flex flex-wrap items-end gap-4">
+                        <label class="block text-sm text-zinc-400">
+                            <span id="keyboard-layout-label" class="mb-1 block"></span>
+                            <select id="keyboard-layout-select" class="rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                                <option value="full"></option>
+                                <option value="tkl"></option>
+                                <option value="75"></option>
+                                <option value="65"></option>
+                                <option value="60"></option>
+                            </select>
+                        </label>
+                        <label class="block min-w-48 text-sm text-zinc-400">
+                            <span id="keyboard-chatter-threshold-label" class="mb-1 block"></span>
+                            <span class="flex items-center gap-3">
+                                <input id="keyboard-chatter-threshold" type="range" min="5" max="100" step="5" class="w-40 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                                <output id="keyboard-chatter-threshold-value" for="keyboard-chatter-threshold"></output>
+                            </span>
+                        </label>
+                        <label class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-zinc-300">
+                            <input id="keyboard-heatmap-toggle" type="checkbox" class="h-4 w-4 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                            <span id="keyboard-heatmap-label"></span>
+                        </label>
+                        <button id="keyboard-tester-reset" type="button" class="rounded-md border border-zinc-600 px-3 py-2 text-sm text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus></button>
+                    </div>
+
+                    <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3">
+                            <p id="keyboard-held-label" class="text-xs text-zinc-400"></p>
+                            <p id="keyboard-held-value" class="mt-1 break-words text-sm font-semibold">—</p>
+                        </div>
+                        <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3">
+                            <p id="keyboard-rollover-label" class="text-xs text-zinc-400"></p>
+                            <p id="keyboard-rollover-value" class="mt-1 text-2xl font-bold">0</p>
+                            <p id="keyboard-rollover-note" class="text-xs text-zinc-500"></p>
+                        </div>
+                        <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3">
+                            <p id="keyboard-last-key-label" class="text-xs text-zinc-400"></p>
+                            <p id="keyboard-last-key-value" class="mt-1 break-all text-sm font-semibold">—</p>
+                        </div>
+                        <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3">
+                            <p id="keyboard-hold-duration-label" class="text-xs text-zinc-400"></p>
+                            <p id="keyboard-hold-duration-value" class="mt-1 text-sm font-semibold">—</p>
+                        </div>
+                        <div class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 sm:col-span-2">
+                            <p id="keyboard-pressed-summary-label" class="text-xs text-zinc-400"></p>
+                            <p id="keyboard-pressed-summary" class="mt-1 break-words text-sm font-semibold">—</p>
+                        </div>
+                    </div>
+
+                    <div id="keyboard-capture" class="mb-6 overflow-x-auto rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:p-4" tabindex="0" role="application">
+                        <div id="keyboard-board" class="keyboard-board" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <h3 id="keyboard-chatter-title" class="mb-2 text-base font-semibold"></h3>
+                            <p id="keyboard-chatter-explanation" class="mb-3 text-sm text-zinc-400"></p>
+                            <ul id="keyboard-chatter-list" class="space-y-2 text-sm"></ul>
+                        </div>
+                        <p id="keyboard-tester-limitations" class="text-sm text-zinc-400"></p>
+                    </div>
+                    <p id="keyboard-tester-live" class="sr-only" aria-live="polite"></p>
+                </div>
             </section>
         </main>
 
