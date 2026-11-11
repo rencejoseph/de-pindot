@@ -447,6 +447,9 @@
         let lastSpeedSampleTime = 0;
         let lastSpeedSampleChars = 0;
         const displaySettings = { font: "mono", textSize: "medium", accent: "teal" };
+        const accentOptions = ["teal", "sunflower", "blue", "violet"];
+        const defaultThemeAccents = { dark: "teal", light: "sunflower" };
+        const themeAccents = { ...defaultThemeAccents };
         let keySoundEnabled = localStorage.getItem("de-pindot-key-sound") === "true";
         const keySoundPlayers = [];
         let nextKeySoundPlayer = 0;
@@ -702,6 +705,9 @@
 
         function setTheme(isLight) {
             document.body.classList.toggle("light-mode", isLight);
+            displaySettings.accent = themeAccents[isLight ? "light" : "dark"];
+            document.body.dataset.accent = displaySettings.accent;
+            accentSetting.value = displaySettings.accent;
             const text = language[currentLanguage];
             themeToggle.setAttribute("aria-label", isLight ? text.switchToDark : text.switchToLight);
             themeToggle.title = isLight ? text.switchToDark : text.switchToLight;
@@ -757,7 +763,9 @@
             if (save) {
                 localStorage.setItem("de-pindot-font", displaySettings.font);
                 localStorage.setItem("de-pindot-text-size", displaySettings.textSize);
-                localStorage.setItem("de-pindot-accent", displaySettings.accent);
+                const theme = document.body.classList.contains("light-mode") ? "light" : "dark";
+                themeAccents[theme] = displaySettings.accent;
+                localStorage.setItem(`de-pindot-accent-${theme}`, displaySettings.accent);
             }
 
             if (isFinished) {
@@ -774,10 +782,18 @@
         function loadDisplaySettings() {
             const font = localStorage.getItem("de-pindot-font");
             const textSize = localStorage.getItem("de-pindot-text-size");
-            const accent = localStorage.getItem("de-pindot-accent");
+            const legacyAccent = localStorage.getItem("de-pindot-accent");
             displaySettings.font = ["mono", "sans", "serif"].includes(font) ? font : "mono";
             displaySettings.textSize = ["small", "medium", "large"].includes(textSize) ? textSize : "medium";
-            displaySettings.accent = ["teal", "sunflower", "blue", "violet"].includes(accent) ? accent : "teal";
+            for (const theme of ["dark", "light"]) {
+                const accent = localStorage.getItem(`de-pindot-accent-${theme}`);
+                themeAccents[theme] = accentOptions.includes(accent)
+                    ? accent
+                    : accentOptions.includes(legacyAccent) && legacyAccent !== "teal"
+                        ? legacyAccent
+                        : defaultThemeAccents[theme];
+            }
+            displaySettings.accent = themeAccents[document.body.classList.contains("light-mode") ? "light" : "dark"];
             applyDisplaySettings();
         }
 
