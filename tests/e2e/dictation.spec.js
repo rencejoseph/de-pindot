@@ -32,7 +32,7 @@ async function answer(page, typed) {
 }
 
 test.describe("dictation", () => {
-  test("live mode: create a set, practise it, and review missed words", async ({ page }) => {
+  test("live mode: create a set, practice it, and review missed words", async ({ page }) => {
     const errors = trackPageErrors(page);
     await openApp(page, { language: "en" });
     await openDictation(page);
@@ -41,7 +41,7 @@ test.describe("dictation", () => {
     await createSet(page, "Week 5 spelling", ["bulaklak", "paaralan", "kaibigan"], { language: "fil" });
     await expect(panel(page)).toContainText("Filipino · 3 words · read aloud in person");
 
-    await page.getByRole("button", { name: "Practise Week 5 spelling" }).click();
+    await page.getByRole("button", { name: "Practice Week 5 spelling" }).click();
     await expect(panel(page)).toContainText("Have someone read each word aloud");
 
     // The reader's list is available but collapsed so the learner can't see it.
@@ -73,9 +73,9 @@ test.describe("dictation", () => {
     await expect(page.locator("#dictation-missed-list li")).toHaveCount(1);
     await expect(page.locator("#dictation-missed-list")).toContainText("paaralan");
 
-    // Practising missed words covers only those, and doesn't change the set's score.
-    await page.getByRole("button", { name: "Practise missed words" }).click();
-    await expect(panel(page)).toContainText("1 word to practise again");
+    // Practicing missed words covers only those, and doesn't change the set's score.
+    await page.getByRole("button", { name: "Practice missed words" }).click();
+    await expect(panel(page)).toContainText("1 word to practice again");
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.locator("#dictation-progress")).toHaveText("Word 1 of 1");
     await answer(page, "paaralan");
@@ -162,7 +162,7 @@ test.describe("dictation", () => {
       };
     });
 
-    await page.getByRole("button", { name: "Practise Recorded" }).click();
+    await page.getByRole("button", { name: "Practice Recorded" }).click();
     await expect(panel(page)).toContainText("The app will say each word");
     await expect(panel(page).locator("details")).toHaveCount(0);
     await page.getByRole("button", { name: "Start" }).click();
@@ -203,14 +203,14 @@ test.describe("dictation", () => {
 });
 
 test.describe("dictation on a phone @mobile", () => {
-  test("a learner can practise with the on-screen keyboard", async ({ page }) => {
+  test("a learner can practice with the on-screen keyboard", async ({ page }) => {
     await openApp(page, { language: "en" });
     await page.locator("#dictation-toggle").tap();
     await page.getByRole("button", { name: "New set" }).tap();
     await page.locator("#dictation-title-input").fill("Phone");
     await wordInputs(page).first().fill("ñino");
     await page.getByRole("button", { name: "Save" }).tap();
-    await page.getByRole("button", { name: "Practise Phone" }).tap();
+    await page.getByRole("button", { name: "Practice Phone" }).tap();
     await page.getByRole("button", { name: "Start" }).tap();
 
     const input = page.locator("#dictation-answer");

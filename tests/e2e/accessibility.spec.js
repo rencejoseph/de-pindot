@@ -1,0 +1,43 @@
+// Automated WCAG 2 A/AA checks (axe-core) on every screen, in both themes.
+const { test, expect } = require("@playwright/test");
+const path = require("node:path");
+const { openApp, displayedWords } = require("./helpers");
+
+const axePath = path.join(path.dirname(require.resolve("axe-core")), "axe.min.js");
+
+async function violations(page) {
+  await page.addScriptTag({ path: axePath });
+  return page.evaluate(async () => {
+    const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] });
+    return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  });
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`no WCAG A/AA violations in ${theme} mode`, async ({ page }) => {
+    await openApp(page, { language: "en", storage: { "de-pindot-theme": theme } });
+    const screens = {
+      test: async () => {},
+      results: async () => {
+        await page.locator("#mode-toggle").click();
+        for (let i = 0; i < 3; i++) await page.locator("#word-count-setting").click();
+        await page.keyboard.type((await displayedWords(page)).join(" "));
+        await expect(page.locator("#results-panel")).toBeVisible();
+      },
+      progress: async () => page.locator("#progress-toggle").click(),
+      keyboardTester: async () => {
+        await page.locator("#progress-back-button").click();
+        await page.locator("#keyboard-tester-toggle").click();
+      },
+      dictation: async () => {
+        await page.locator("#keyboard-tester-close").click();
+        await page.locator("#dictation-toggle").click();
+        await page.getByRole("button", { name: "New set" }).click();
+      },
+    };
+    for (const [name, open] of Object.entries(screens)) {
+      await open();
+      expect(await violations(page), `${theme} ${name}`).toEqual([]);
+    }
+  });
+}

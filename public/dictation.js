@@ -506,10 +506,16 @@ function createDictation(app) {
         const practice = state.practice;
         const word = practice?.words[practice.index];
         const url = word && practiceAudioUrls.get(word.id);
+        setStatus();
         if (!url) return;
         player.src = url;
         player.currentTime = 0;
-        player.play().catch((error) => console.warn("Could not play the recording:", error));
+        player.play().catch((error) => {
+            // Some browsers (notably iPhone Safari) only play audio straight
+            // after a tap; the Play again button always works.
+            console.warn("Could not play the recording:", error);
+            setStatus(app.text().dictationTapToPlay);
+        });
     }
 
     function submitAnswer() {
@@ -598,7 +604,7 @@ function createDictation(app) {
         else if (state.screen === "results" && state.results) content = renderResults();
         else content = renderList();
         view.replaceChildren(content);
-        panel.classList.toggle("is-practising", state.screen === "practice" && state.practice?.phase !== "start");
+        panel.classList.toggle("is-practicing", state.screen === "practice" && state.practice?.phase !== "start");
 
         if (focusKey) {
             const next = view.querySelector(`[data-focus='${focusKey}']`);
@@ -667,10 +673,10 @@ function createDictation(app) {
                     el("button", {
                         type: "button",
                         className: "dictation-primary",
-                        "data-focus": `practise-${set.id}`,
-                        "aria-label": text.dictationPractiseSet(set.title),
+                        "data-focus": `practice-${set.id}`,
+                        "aria-label": text.dictationPracticeSet(set.title),
                         onClick: () => openPractice(set),
-                    }, [icon("Play", "h-4 w-4"), el("span", { text: text.dictationPractise })]),
+                    }, [icon("Play", "h-4 w-4"), el("span", { text: text.dictationPractice })]),
                 ]),
             ]);
         });
@@ -990,13 +996,13 @@ function createDictation(app) {
                     className: "dictation-primary",
                     "data-focus": "results-primary",
                     onClick: () => openPractice(set, missed.map((answer) => answer.word), false),
-                }, [icon("RotateCcw", "h-4 w-4"), el("span", { text: text.dictationPractiseMissed })]),
+                }, [icon("RotateCcw", "h-4 w-4"), el("span", { text: text.dictationPracticeMissed })]),
                 el("button", {
                     type: "button",
                     className: missed.length > 0 ? "dictation-secondary" : "dictation-primary",
                     "data-focus": missed.length > 0 ? "again" : "results-primary",
                     onClick: () => openPractice(set),
-                    text: text.dictationPractiseAgain,
+                    text: text.dictationPracticeAgain,
                 }),
                 el("button", { type: "button", className: "dictation-secondary", "data-focus": "back", onClick: () => showList(), text: text.dictationBackToSets }),
             ]),

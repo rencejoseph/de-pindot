@@ -27,6 +27,16 @@ def test_word_list_has_no_duplicates_or_blanks(language):
     assert all(" " not in word for word in words), "words must not contain spaces"
 
 
+@pytest.mark.parametrize("language", ["en", "fil"])
+def test_every_word_is_letters_or_hyphenated_letters(language):
+    # The app drops entries that aren't letters (any alphabet, including ñ)
+    # joined by single hyphens, so catch them here instead.
+    words = client.get(f"/api/words/{language}").json()["words"]
+
+    bad = [word for word in words if not all(part.isalpha() for part in word.split("-"))]
+    assert bad == []
+
+
 def test_unknown_language_returns_404():
     response = client.get("/api/words/xx")
 

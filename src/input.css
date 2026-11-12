@@ -1530,7 +1530,7 @@
 }
 
 /* During practice, give the word and the answer box the space. */
-#dictation-panel.is-practising #dictation-description {
+#dictation-panel.is-practicing #dictation-description {
     display: none;
 }
 
@@ -1763,4 +1763,39 @@
     .dictation-icon-button.is-recording {
         animation: none;
     }
+}
+
+/* ---------- Panel close (X) buttons ---------- */
+
+.panel-close {
+    margin: -0.5rem -0.5rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    color: #a1a1aa;
+}
+
+.panel-close:hover {
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+.panel-close:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+.light-mode .panel-close {
+    color: #52525b;
+}
+
+/* Section headings follow the accent color, which keeps enough contrast in
+   both themes (the fixed light green failed on white). */
+#coaching-title,
+#progress-title {
+    color: var(--app-accent);
 }
