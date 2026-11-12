@@ -843,7 +843,7 @@
                 right: 1rem;
                 left: auto;
                 width: min(18rem, calc(100vw - 2rem));
-                max-height: calc(100dvh - var(--settings-menu-top, 5rem) - 1rem);
+                max-height: calc(var(--app-height, 100dvh) - var(--settings-menu-top, 5rem) - 1rem);
                 margin-top: 0;
                 overflow-y: auto;
             }
@@ -2275,6 +2275,9 @@ body {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+    /* Set from window.innerHeight by app.js: iOS 26 installed apps get
+       100dvh wrong (taller than the screen). */
+    min-height: var(--app-height, 100dvh);
 }
 
 /* ---------- Installed app (PWA) ----------

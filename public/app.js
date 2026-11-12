@@ -1,5 +1,17 @@
         lucide.createIcons();
 
+        // The page is exactly one window tall (body min-height in input.css).
+        // In an installed iPhone app with the "default" status bar, iOS 26
+        // sizes 100vh and 100dvh as if the page also covered the status bar,
+        // so the page was taller than the screen and scrolled. The window's
+        // real inner height is right everywhere, so CSS uses it when set.
+        function updateAppHeight() {
+            document.documentElement.style.setProperty("--app-height", `${window.innerHeight}px`);
+        }
+        updateAppHeight();
+        window.addEventListener("resize", updateAppHeight);
+        window.addEventListener("pageshow", updateAppHeight);
+
         // Every localStorage access goes through this wrapper. Browsers that
         // block site data throw on any access, and a full quota throws on
         // writes; the app should keep working (without saving) in both cases.
