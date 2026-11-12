@@ -121,7 +121,7 @@ test.describe("robustness", () => {
   });
 
   test("FUNC-002: a word list with ñ and stray entries is still used", async ({ page }) => {
-    await page.route("**/api/words/en", (route) => route.fulfill({
+    await page.route("**/wordlists/en.json", (route) => route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({ language: "en", version: 99, words: ["cat", "niño", "dog", "two words", "<b>"] }),
     }));
@@ -311,7 +311,7 @@ test.describe("header: Study, Progress, Settings", () => {
 test.describe("word lists don't flash", () => {
   // Slow down the word-list download so a second redraw would be visible.
   async function slowWordLists(page) {
-    await page.route("**/api/words/**", async (route) => {
+    await page.route("**/wordlists/**", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 600));
       await route.continue();
     });

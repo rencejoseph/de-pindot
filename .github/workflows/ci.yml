@@ -24,16 +24,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements*.txt
-
       - name: Install dependencies
-        run: |
-          npm ci
-          pip install -r requirements-dev.txt
+        run: npm ci
 
       - name: Build stylesheet
         run: npm run build
@@ -44,16 +36,11 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
-      - name: API tests
-        run: python -m pytest tests/api -q
-
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests
         run: npx playwright test
-        env:
-          PYTHON: python
 
       - name: Upload Playwright report
         if: failure()

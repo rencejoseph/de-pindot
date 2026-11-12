@@ -2,18 +2,14 @@
 
 ## Word lists
 
-English and Filipino vocabulary is stored in versioned JSON files:
+English and Filipino vocabulary lives in versioned JSON files, served as ordinary static files next to the page:
 
-- `backend/wordlists/en.json`
-- `backend/wordlists/fil.json`
+- `public/wordlists/en.json`
+- `public/wordlists/fil.json`
 
-Each file contains a language code, a list version, and its words. The backend serves them from:
+Each file contains a language code, a list version, and its words. The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if they can't be loaded. The saved copy is used for the first words shown; each list is downloaded once per visit (the other language is preloaded in the background), and the words are redrawn only if the downloaded list differs from the saved one, so switching language or reloading never flashes a second set of words. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 
-- `GET /api/words/en`
-- `GET /api/words/fil`
-
-The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. The saved copy is used for the first words shown; each list is downloaded once per visit (the other language is preloaded in the background), and the words are redrawn only if the downloaded list differs from the saved one, so switching language or reloading never flashes a second set of words. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
-These are project-maintained lists of common everyday words (about 1,550 English and 1,130 Filipino words), not a complete dictionary or a third-party word corpus. Entries must be lowercase letters from any alphabet, optionally joined by hyphens (`araw-araw`); the app drops anything else, and an API test fails on it. Review Filipino spelling and usage when adding entries.
+These are project-maintained lists of common everyday words (about 1,550 English and 1,130 Filipino words), not a complete dictionary or a third-party word corpus. Entries must be lowercase letters from any alphabet, optionally joined by hyphens (`araw-araw`); the app drops anything else, and a unit test fails on it. Review Filipino spelling and usage when adding entries.
 
 ## Navigation and test settings
 
@@ -88,81 +84,63 @@ Topics and scores (the last 20 per topic) are saved in this browser's `localStor
 
 **Settings → Keyboard tester** opens a tester for checking a physical keyboard. Choose a full-size, TKL, 75%, 65%, or 60% layout, then press keys to see which ones the browser reports, how many are held at once, and how long each press lasts. A key is flagged for possible chatter when it is pressed again within the chosen threshold (40 ms by default) of being released. The tester is unavailable while a test is running. Press **Escape** once to move to the tester controls and twice quickly to close it. Only the layout and threshold choices are saved in this browser; keystrokes are never stored or sent anywhere. Some keys, such as Fn and certain OS shortcuts, cannot be detected by a web page.
 
+## Install as an app
+
+de-pindot can be installed like an app, with its own icon, full screen without browser bars, and working **offline** once it has been opened.
+
+- **Android (Chrome) and desktop (Chrome, Edge):** Settings → **Install app**, or the browser's own install button. The row appears only when the browser offers installation.
+- **iPhone and iPad (Safari):** Settings → **Install app** shows the steps: tap Share, then **Add to Home Screen**. On iPhone and iPad the home-screen app keeps its own saved data, separate from Safari, so history, dictation sets and Recall topics saved in Safari don't carry over.
+
+The pieces:
+
+- `public/manifest.webmanifest` describes the app: name, icons, colors, full-screen display. The splash screen and status bar are dark, matching the default theme; the browser's theme color follows the app's light and dark mode.
+- `public/sw.js` is the service worker. It is **network first**: requests go to the network as usual and a copy of each response is kept, used only when the network fails or takes more than four seconds. Online users always get the latest version, with no update step. Bump `CACHE_NAME` only to discard every saved copy; add new app files to `APP_SHELL` so they're available offline straight after the first visit.
+- Icons are drawn by `scripts/build-icons.js` (a "d" and a "p" sharing one stem, like yin and yang, on a teal keycap) and committed in `public/icons/`: 192 and 512 px, a maskable version Android can crop to any shape, the 180 px iPhone/iPad icon, and the SVG favicon. Run `node scripts/build-icons.js` after changing the design.
+- Page padding includes the safe areas, so content clears the iPhone notch and home indicator in the installed app. Installed apps also ask the browser to keep their storage persistent.
+
 ## Run locally
 
-Build the self-hosted Tailwind stylesheet after installing the Node.js LTS release:
+Install the Node.js LTS release, then:
 
-```powershell
+```bash
 npm install
 npm run build
+npm run serve
 ```
 
-In one terminal at the repository root, start the FastAPI server:
-
-```powershell
-backend\venv\Scripts\python -m uvicorn backend.main:app --reload
-```
-
-In a second terminal, serve the frontend over HTTP:
-
-```powershell
-python -m http.server 5500 --directory public
-```
-
-Open `http://localhost:5500`. The backend allows cross-origin word-list requests only from `http://localhost:5500` and `http://127.0.0.1:5500` by default during local development. Opening the HTML directly as a `file:` URL is no longer the supported development workflow. The app still works with its built-in word list if the API is offline.
+Open `http://localhost:5500`. `npm run serve` (`scripts/serve.js`) serves `public/` with the same security headers as the production site, including the Content Security Policy, so local behaviour matches production. The app is entirely static: there is no server-side code.
 
 ## Testing
 
 The project has two test suites:
 
-- `tests/api` uses pytest to check the word-list API: responses, duplicate or malformed words, security headers and CORS.
-- `tests/unit` uses Node's built-in test runner on `public/typing-core.js`: WPM, raw WPM, accuracy, text normalization and word-list validation.
-- `tests/e2e` uses Playwright to drive the app in Chromium. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, mistakes and backspace, restart, a custom study passage, phone-keyboard input, matching English and Filipino interface strings, dictation (creating, editing and deleting sets, live and recorded practice using Chromium's fake microphone, missed-word practice, phone layout), regression tests for every issue from the November 2026 QA review, and an axe-core WCAG A/AA scan of every screen in both themes.
+- `tests/unit` uses Node's built-in test runner on `public/typing-core.js` (WPM, raw WPM, accuracy, text normalization, word-list validation, Recall matching) and on the word lists themselves (shape, duplicates, malformed words).
+- `tests/e2e` uses Playwright to drive the app in Chromium, served by `scripts/serve.js` under the production Content Security Policy. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, input handling on desktop and phones, dictation and Recall, the installable app (manifest, icons, offline use, the Install row), regression tests for past issues, key sound timing, layout checks, and an axe-core WCAG A/AA scan of every screen in both themes.
 
-Activate the virtual environment, then install the test tools once:
+Install the browser once, then build and run everything:
 
-```powershell
-backend\venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
+```bash
 npx playwright install chromium
-```
-
-Then, with the environment still active, build the stylesheet and run both suites:
-
-```powershell
 npm run build
 npm test
 ```
 
-Playwright starts the frontend and API servers itself. If you already have them running on ports 5500 and 8000, it reuses them instead. It runs the servers with `python` on Windows and `python3` elsewhere; set the `PYTHON` environment variable to use a different interpreter.
+Playwright starts `scripts/serve.js` on port 5500 itself, or reuses one already running there. The offline service worker is blocked in tests except in `tests/e2e/pwa.spec.js`, so other tests always see the network.
 
 GitHub Actions runs the same checks on every push to `master` and every pull request (`.github/workflows/ci.yml`). If the end-to-end tests fail there, the run's **playwright-report** artifact contains screenshots and error details.
 
 ## Security configuration
 
-The score-submission endpoint was removed; scores and custom practice content remain local to the browser. The API has no cross-origin access by default on Vercel because the frontend and API are same-origin. For a separately hosted frontend, set `DEPINDOT_CORS_ORIGINS` on the API deployment to a comma-separated list of exact origins (scheme, hostname, and port), for example `https://typing.example.com`, and add the API's exact HTTPS origin to the frontend's `connect-src` directive in `vercel.json`. Do not use wildcard origins.
-
-Vercel applies a restrictive Content Security Policy and standard security headers. Tailwind CSS is compiled during deployment, and the Lucide script is self-hosted, so the policy needs no inline-script or third-party script exceptions. It permits inline style attributes only for the app's runtime theme transition and popup positioning; no inline style blocks are used. The API also returns defensive headers. Keep external scripts and styles self-hosted or explicitly integrity-pinned if dependencies are added later.
+There is no server-side code: scores, custom content, dictation sets and Recall topics stay in the browser. Vercel applies a restrictive Content Security Policy and standard security headers (`vercel.json`). Tailwind CSS is compiled during the build and the Lucide script is self-hosted, so the policy needs no inline-script or third-party script exceptions. It permits inline style attributes only for the app's runtime theme transition and popup positioning; no inline style blocks are used. Media may come from `blob:` URLs (dictation recordings), and the `Permissions-Policy` allows only the microphone. Keep external scripts and styles self-hosted if dependencies are added later.
 
 ## Deployment
 
 ### Vercel
 
-The repository is arranged for a single Vercel project:
+The site is static files in `public/`, deployed as a single Vercel project:
 
-- `main.py` exposes the FastAPI application as a Vercel Python entrypoint.
-- `requirements.txt` pins the Python runtime dependencies to exact versions.
-- `public\index.html` is served as the static frontend.
-- `public\app.js` and `src\input.css` hold the external frontend script and Tailwind source stylesheet.
-- `public\typing-core.js` holds the pure scoring and text rules shared by the app and the unit tests.
-- `public\dictation.js` and `public\recall.js` hold the two study tools; they load before `app.js`, which creates them.
-- `npm run build` compiles Tailwind to `public\styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src\input.css`, `public\index.html`, `public\app.js` or `public\dictation.js` change. CI fails if it is out of date.
-- `public\vendor\lucide.min.js` is the pinned, self-hosted Lucide script.
-- `public\favicon.svg` is the browser-tab icon.
-- `backend\wordlists` contains the JSON files used by the API.
+- `public/index.html` is the page; `public/app.js`, `public/typing-core.js`, `public/dictation.js` and `public/recall.js` are its scripts, and `src/input.css` is the Tailwind source.
+- `npm run build` compiles Tailwind to `public/styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src/input.css`, `public/index.html`, `public/app.js`, `public/dictation.js` or `public/recall.js` change. CI fails if it is out of date.
+- `public/wordlists/` holds the word lists, `public/vendor/lucide.min.js` the pinned, self-hosted icon script, and `public/icons/`, `public/manifest.webmanifest` and `public/sw.js` the installable app.
 
-To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel builds the stylesheet with `npm run build`, serves the frontend and FastAPI API on the same origin, and applies the headers in `vercel.json`. The app uses that same-origin API automatically; no `DEPINDOT_API_BASE_URL` or CORS configuration is needed for the default deployment.
-
-Pushes to the connected production branch create production deployments; other branches and pull requests get preview deployments. Test `/`, `/api/words/en`, and `/api/words/fil` on the deployment before sharing it. Check the Vercel usage limits and configure firewall or rate-limit rules before a public launch.
-
-For local development, the `backend\venv\Scripts\python -m uvicorn backend.main:app --reload` command above remains the recommended server.
+To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel builds the stylesheet with `npm run build`, serves `public/`, and applies the headers in `vercel.json`. Pushes to the production branch create production deployments; other branches and pull requests get preview deployments.

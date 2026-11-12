@@ -3,12 +3,14 @@ const { test, expect } = require("@playwright/test");
 const path = require("node:path");
 const { openApp, displayedWords, openStudyTool, openKeyboardTester } = require("./helpers");
 
-const axePath = path.join(path.dirname(require.resolve("axe-core")), "axe.min.js");
+// The test server sends the production CSP, which blocks inline scripts, so
+// axe is evaluated through Playwright rather than added as a <script> tag.
+const axeSource = require("node:fs").readFileSync(path.join(path.dirname(require.resolve("axe-core")), "axe.min.js"), "utf8");
 
 async function violations(page) {
   // Entrance animations fade content in; measure contrast once they finish.
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
-  await page.addScriptTag({ path: axePath });
+  if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axeSource);
   return page.evaluate(async () => {
     const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] });
     return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);

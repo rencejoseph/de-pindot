@@ -3,8 +3,8 @@ const { openApp, waitForOnlineWordList, displayedWords, trackPageErrors } = requ
 
 // Word counts come from the lists themselves, so editing a list doesn't break tests.
 const wordCounts = {
-  en: require("../../backend/wordlists/en.json").words.length,
-  fil: require("../../backend/wordlists/fil.json").words.length,
+  en: require("../../public/wordlists/en.json").words.length,
+  fil: require("../../public/wordlists/fil.json").words.length,
 };
 
 test.describe("first visit", () => {
@@ -49,7 +49,7 @@ test.describe("word lists", () => {
   }
 
   test("falls back to the built-in list when the API is down", async ({ page }) => {
-    await page.route("**/api/words/**", (route) => route.abort());
+    await page.route("**/wordlists/**", (route) => route.abort());
     await openApp(page, { language: "en" });
     await expect(page.locator("#word-display .word")).not.toHaveCount(0);
     await expect(page.locator("#wordlist-status")).not.toBeEmpty();

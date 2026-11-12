@@ -343,6 +343,8 @@
                 studyRecallText: "Type everything you remember about a topic, then see which key terms you got.",
                 studyPassagesHint: "Tip: to type out your own notes word for word, save them as a passage in the practice content menu on the typing screen.",
                 keySoundLabel: "Key sound",
+                installApp: "Install app",
+                installIosHelp: "In Safari, tap the Share button, then Add to Home Screen. On iPhone and iPad, the home-screen app keeps its own saved data, separate from Safari.",
                 switchToLight: "Switch to light mode",
                 switchToDark: "Switch to dark mode",
                 keyboardTesterLabel: "Keyboard tester",
@@ -672,6 +674,8 @@
                 studyRecallText: "I-type ang lahat ng naaalala mo tungkol sa isang paksa, saka tingnan kung aling mahahalagang salita ang nakuha mo.",
                 studyPassagesHint: "Payo: para i-type nang buo ang sarili mong mga tala, i-save ang mga ito bilang talata sa menu ng pagpapraktisan sa screen ng pagta-type.",
                 keySoundLabel: "Tunog ng pagta-type",
+                installApp: "I-install ang app",
+                installIosHelp: "Sa Safari, pindutin ang Share button, saka ang Add to Home Screen. Sa iPhone at iPad, may sariling naka-save na data ang app sa home screen, hiwalay sa Safari.",
                 switchToLight: "Lumipat sa maliwanag na tema",
                 switchToDark: "Lumipat sa madilim na tema",
                 keyboardTesterLabel: "Tester ng keyboard",
@@ -796,13 +800,6 @@
         let selectedCustomContentId = storage.get("de-pindot-selected-content") || "";
         let editingCustomContentId = null;
         let focusMode = false;
-        const isLocalFrontend = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-            && window.location.port === "5500";
-        const apiBaseUrl = (window.DEPINDOT_API_BASE_URL
-            || (window.location.protocol === "file:" || isLocalFrontend
-                ? "http://127.0.0.1:8000"
-                : window.location.origin))
-            .replace(/\/+$/, "");
 
         let currentWordIndex = 0;
         let currentCharIndex = 0;
@@ -1099,6 +1096,7 @@
 
         function setTheme(isLight) {
             document.body.classList.toggle("light-mode", isLight);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#f4f4f5" : "#18181b");
             displaySettings.accent = themeAccents[isLight ? "light" : "dark"];
             document.body.dataset.accent = displaySettings.accent;
             accentSetting.value = displaySettings.accent;
@@ -1397,7 +1395,9 @@
             const previousWords = wordBanks[languageCode];
 
             try {
-                const response = await fetch(`${apiBaseUrl}/api/words/${languageCode}`, { cache: "no-cache" });
+                // Static files next to the page; "no-cache" revalidates with
+                // the server (a cheap 304 when the list hasn't changed).
+                const response = await fetch(`/wordlists/${languageCode}.json`, { cache: "no-cache" });
                 if (!response.ok) {
                     throw new Error(`Word list request failed with HTTP ${response.status}.`);
                 }
@@ -2544,6 +2544,8 @@
             homeLink.setAttribute("aria-label", text.homeLabel);
             homeLink.title = text.homeLabel;
             document.getElementById("keyboard-tester-label").textContent = text.keyboardTesterLabel;
+            document.getElementById("install-app-label").textContent = text.installApp;
+            document.getElementById("install-help").textContent = text.installIosHelp;
             document.getElementById("study-title").textContent = text.study;
             document.getElementById("study-description").textContent = text.studyDescription;
             document.getElementById("study-close").setAttribute("aria-label", text.closeStudy);
@@ -3085,7 +3087,7 @@
             renderSpeedChart(elapsed, finalWpm, peakWpm);
             document.getElementById("result-time").textContent = formatTime(elapsed);
             document.getElementById("result-time").dataset.seconds = elapsed;
-            document.getElementById("backend-status").textContent = sessionSaved
+            document.getElementById("session-saved-status").textContent = sessionSaved
                 ? language[currentLanguage].localSaved
                 : language[currentLanguage].historySaveError;
             if (focusMode) setFocusMode(false);
@@ -3582,3 +3584,67 @@
             const otherLanguage = initialLanguage === "fil" ? "en" : "fil";
             loadWordBank(otherLanguage);
         });
+
+        // ---------- Installable app ----------
+        // The service worker (sw.js) keeps a copy of the app for offline use.
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("/sw.js").catch((error) => {
+                    console.warn("Offline support is unavailable:", error);
+                });
+            });
+        }
+
+        const installRow = document.getElementById("install-app");
+        const installHelp = document.getElementById("install-help");
+        let deferredInstallPrompt = null;
+
+        function isInstalledApp() {
+            return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        }
+
+        // Safari on iPhone or iPad (iPadOS reports itself as a Mac with touch),
+        // which has no install prompt: the Install row shows instructions.
+        function isIosSafari() {
+            const agent = navigator.userAgent;
+            const ios = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+            return ios && /Safari/.test(agent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(agent);
+        }
+
+        function updateInstallRow() {
+            const available = !isInstalledApp() && (deferredInstallPrompt !== null || isIosSafari());
+            installRow.classList.toggle("hidden", !available);
+            if (!available) {
+                installHelp.classList.add("hidden");
+                installRow.setAttribute("aria-expanded", "false");
+            }
+        }
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            updateInstallRow();
+        });
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            updateInstallRow();
+        });
+        installRow.addEventListener("click", async () => {
+            if (deferredInstallPrompt) {
+                const promptEvent = deferredInstallPrompt;
+                closeSettingsMenu();
+                promptEvent.prompt();
+                await promptEvent.userChoice.catch(() => null);
+                deferredInstallPrompt = null;
+                updateInstallRow();
+                return;
+            }
+            const opening = installHelp.classList.contains("hidden");
+            installHelp.classList.toggle("hidden", !opening);
+            installRow.setAttribute("aria-expanded", String(opening));
+        });
+        updateInstallRow();
+
+        // Ask the browser not to clear saved history, topics and recordings
+        // to free up space. Installed apps are usually granted this.
+        if (isInstalledApp()) navigator.storage?.persist?.().catch(() => {});
