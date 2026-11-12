@@ -1090,6 +1090,7 @@
                     if (focusMode) centerCurrentWord();
                 });
             } else {
+                if (document.body.classList.contains("is-typing")) positionLiveControls();
                 focusToggle.focus();
             }
         }
@@ -1200,14 +1201,23 @@
             }
         }
 
+        // Key sounds use Web Audio, which plays within a few milliseconds of a
+        // key press. Browsers keep it suspended until the user interacts with
+        // the page, so unlockKeySound runs on every tap, click or key press;
+        // the slower media-element player is used only where Web Audio
+        // doesn't exist, because a late click feels worse than none.
+        let keySoundOffset = 0;
+
         function prepareKeySoundAudio(activate = false) {
-            prepareKeySoundPlayers();
             const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-            if (window.location.protocol === "file:" || !AudioContextConstructor) return;
+            if (window.location.protocol === "file:" || !AudioContextConstructor) {
+                prepareKeySoundPlayers();
+                return;
+            }
 
             try {
                 if (!keySoundContext || keySoundContext.state === "closed") {
-                    keySoundContext = new AudioContextConstructor();
+                    keySoundContext = new AudioContextConstructor({ latencyHint: "interactive" });
                 }
                 if (activate && keySoundContext.state !== "running") {
                     keySoundContext.resume().catch((error) => {
@@ -1225,17 +1235,37 @@
                     .then((audioData) => keySoundContext.decodeAudioData(audioData))
                     .then((buffer) => {
                         keySoundBuffer = buffer;
+                        keySoundOffset = leadingSilence(buffer);
                     })
                     .catch((error) => {
                         console.warn("Could not prepare keyboard audio; using the media-player fallback:", error);
+                        keySoundBufferPromise = null;
+                        keySoundContext = null;
+                        prepareKeySoundPlayers();
                     });
             } catch (error) {
                 console.warn("Could not prepare Web Audio; using the media-player fallback:", error);
+                keySoundContext = null;
+                prepareKeySoundPlayers();
             }
         }
 
-        function playWebAudioKeySound() {
-            if (!keySoundContext || keySoundContext.state !== "running" || !keySoundBuffer) return false;
+        // Seconds of near-silence at the start of the recording, so playback
+        // can start at the click itself (less 1 ms to keep its attack).
+        function leadingSilence(buffer) {
+            const samples = buffer.getChannelData(0);
+            let peak = 0;
+            for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+            const threshold = peak * 0.05;
+            const first = samples.findIndex((sample) => Math.abs(sample) > threshold);
+            return first > 0 ? Math.max(0, first / buffer.sampleRate - 0.001) : 0;
+        }
+
+        function unlockKeySound() {
+            if (keySoundEnabled) prepareKeySoundAudio(true);
+        }
+
+        function startKeySoundSource() {
             try {
                 const source = keySoundContext.createBufferSource();
                 const gain = keySoundContext.createGain();
@@ -1243,11 +1273,24 @@
                 gain.gain.value = 0.35;
                 source.connect(gain);
                 gain.connect(keySoundContext.destination);
-                source.start();
-                return true;
+                source.start(0, keySoundOffset);
             } catch (error) {
                 console.warn("Could not play the keyboard sound with Web Audio:", error);
-                return false;
+            }
+        }
+
+        function playMediaKeySound() {
+            try {
+                prepareKeySoundPlayers();
+                const player = keySoundPlayers[nextKeySoundPlayer];
+                nextKeySoundPlayer = (nextKeySoundPlayer + 1) % keySoundPlayers.length;
+                player.currentTime = 0;
+                const playback = player.play();
+                if (playback) {
+                    playback.catch((error) => disableKeySoundForSession(error));
+                }
+            } catch (error) {
+                disableKeySoundForSession(error);
             }
         }
 
@@ -1263,21 +1306,25 @@
 
         function playKeySound() {
             if (!keySoundEnabled) return;
-            if (keySoundContext?.state === "suspended") keySoundContext.resume().catch(() => {});
-            if (playWebAudioKeySound()) return;
-
-            try {
-                prepareKeySoundPlayers();
-                const player = keySoundPlayers[nextKeySoundPlayer];
-                nextKeySoundPlayer = (nextKeySoundPlayer + 1) % keySoundPlayers.length;
-                player.currentTime = 0;
-                const playback = player.play();
-                if (playback) {
-                    playback.catch((error) => disableKeySoundForSession(error));
-                }
-            } catch (error) {
-                disableKeySoundForSession(error);
+            if (!keySoundContext && !keySoundPlayers.length) prepareKeySoundAudio(true);
+            if (!keySoundContext) {
+                playMediaKeySound();
+                return;
             }
+            if (!keySoundBuffer) return; // still loading: skip rather than play late
+            if (keySoundContext.state === "running") {
+                startKeySoundSource();
+                return;
+            }
+            // Suspended (no interaction yet) or interrupted (iPhone after the
+            // app was in the background): wake it within this key press and
+            // play once it runs, unless that took too long to still match.
+            const pressedAt = performance.now();
+            keySoundContext.resume()
+                .then(() => {
+                    if (performance.now() - pressedAt < 60) startKeySoundSource();
+                })
+                .catch((error) => console.warn("Could not resume keyboard audio:", error));
         }
 
         function positionSettingsMenu() {
@@ -2596,6 +2643,8 @@
         // keepWords: reuse the words already shown (adding or trimming to the
         // new length) instead of drawing new ones. Used when only the test's
         // length or mode changes, so the text doesn't jump on every click.
+        let wordsShownBefore = false;
+
         function loadWords({ keepWords = false } = {}) {
             const previousWords = keepWords && contentMode !== "passage"
                 ? [...wordDisplay.children].map((word) => word.textContent)
@@ -2617,6 +2666,14 @@
                 wordDisplay.appendChild(createWord(word));
             }
             updateCursor({ smooth: false });
+            if (!keepWords && wordsShownBefore && !prefersReducedMotion.matches) {
+                wordDisplay.getAnimations().forEach((animation) => animation.cancel());
+                wordDisplay.animate(
+                    [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+                    { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+                );
+            }
+            wordsShownBefore = true;
         }
 
         function scrollToPosition(position, smooth = true) {
@@ -2906,7 +2963,11 @@
             }));
         }
 
+        // Slides the countdown and Restart button to the edges of the typing
+        // area while a test runs. Focus mode hides the controls, so nothing is
+        // measured then; setFocusMode measures again when focus mode ends.
         function positionLiveControls() {
+            if (focusMode) return;
             const setting = mode === "time" ? durationSetting : wordCountSetting;
             const counter = setting.firstElementChild;
             const restartButton = document.getElementById("restart-button");
@@ -3207,12 +3268,31 @@
             const typedText = typingInput.value.replace(typingInputSentinel, "");
             resetTypingInput();
             if (inputType.startsWith("delete") || ignoredInputTypes.has(inputType)) return;
-            typeText(typedText);
+            // One sound per input event: a single key press can insert
+            // several characters (for example, an autocompleted word).
+            if (typedText) playKeySound();
+            typeText(typedText, false);
+        });
+        // Keyboards that build up a word (composition) report each key press
+        // as an input event with isComposing; click on those, as they happen,
+        // and type the finished text silently when the word is committed.
+        // Committing a word repeats the last update with the same text, so
+        // click only when the word being built changes (a key was pressed).
+        let compositionText = "";
+        typingInput.addEventListener("compositionstart", () => {
+            compositionText = "";
+        });
+        typingInput.addEventListener("input", (event) => {
+            if (!event.isComposing || activePanelId !== "test-panel" || isFinished) return;
+            const text = event.data ?? "";
+            if (text !== compositionText) playKeySound();
+            compositionText = text;
         });
         typingInput.addEventListener("compositionend", () => {
+            compositionText = "";
             const typedText = typingInput.value.replace(typingInputSentinel, "");
             resetTypingInput();
-            typeText(typedText);
+            typeText(typedText, false);
         });
 
         window.addEventListener("keydown", (event) => {
@@ -3472,6 +3552,9 @@
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];
         if (keySoundEnabled) prepareKeySoundAudio();
+        for (const type of ["pointerdown", "touchend", "keydown"]) {
+            document.addEventListener(type, unlockKeySound, { capture: true, passive: true });
+        }
         loadKeyboardTesterSettings();
         updateLanguage();
         resetTest();

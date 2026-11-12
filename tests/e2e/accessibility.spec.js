@@ -6,6 +6,8 @@ const { openApp, displayedWords, openStudyTool, openKeyboardTester } = require("
 const axePath = path.join(path.dirname(require.resolve("axe-core")), "axe.min.js");
 
 async function violations(page) {
+  // Entrance animations fade content in; measure contrast once they finish.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
   await page.addScriptTag({ path: axePath });
   return page.evaluate(async () => {
     const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] });

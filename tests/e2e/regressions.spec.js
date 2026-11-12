@@ -342,3 +342,49 @@ test.describe("word lists don't flash", () => {
     await expect(page.locator("#wordlist-status")).toContainText("1,130");
   });
 });
+
+test.describe("focus mode", () => {
+  test("leaving focus mode during a test leaves no scrollbars", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await page.locator("#focus-toggle").click();
+    await expect(page.locator("body")).toHaveClass(/focus-mode/);
+    const words = await displayedWords(page);
+    await page.keyboard.type(`${words.slice(0, 3).join(" ")} `);
+    await expect(page.locator("body")).toHaveClass(/is-typing/);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("body")).not.toHaveClass(/focus-mode/);
+    await page.waitForTimeout(600); // let the controls finish sliding
+    const overflow = await page.evaluate(() => ({
+      x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    }));
+    expect(overflow.x).toBeLessThanOrEqual(0);
+    expect(overflow.y).toBeLessThanOrEqual(0);
+    const restart = await page.locator("#restart-button").boundingBox();
+    const viewport = await page.locator("#typing-viewport").boundingBox();
+    expect(restart.x + restart.width).toBeLessThanOrEqual(viewport.x + viewport.width + 1);
+  });
+});
+
+test.describe("motion", () => {
+  test("panels and new words animate in, unless reduced motion is on", async ({ browser }) => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await openApp(page, { language: "en" });
+      await page.locator("#study-toggle").click();
+      const panelAnimations = await page.locator("#study-panel").evaluate((panel) => panel.getAnimations().length);
+      await page.locator("#study-close").click();
+      await page.locator("#restart-button").click();
+      const wordAnimations = await page.locator("#word-display").evaluate((display) => display.getAnimations().length);
+      if (reducedMotion === "reduce") {
+        expect(panelAnimations + wordAnimations).toBe(0);
+      } else {
+        expect(panelAnimations).toBeGreaterThan(0);
+        expect(wordAnimations).toBeGreaterThan(0);
+      }
+      await context.close();
+    }
+  });
+});

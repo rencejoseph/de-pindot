@@ -94,6 +94,7 @@ function createRecall(app) {
         results: null,
     };
     let suggestTimer = null;
+    let lastRenderedScreen = null;
     let clockTimer = null;
 
     // ---------- Helpers ----------
@@ -208,6 +209,11 @@ function createRecall(app) {
         else if (state.screen === "practice" && state.practice) content = renderPractice();
         else if (state.screen === "results" && state.results) content = renderResults();
         else content = renderList();
+        // Animate only when the screen changes (or practice moves from
+        // reading to writing), not on every re-render.
+        const screenKey = state.screen === "practice" ? `practice-${state.practice?.phase}` : state.screen;
+        if (screenKey !== lastRenderedScreen) content.classList.add("screen-enter");
+        lastRenderedScreen = screenKey;
         view.replaceChildren(content);
         panel.classList.toggle("is-practicing", state.screen === "practice" && state.practice?.phase === "writing");
         if (state.screen === "practice" && state.practice?.phase === "writing") startClock();

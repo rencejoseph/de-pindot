@@ -2143,3 +2143,92 @@
 .light-mode #theme-toggle .moon-icon {
     display: block;
 }
+
+/* ---------- Entrance animations ----------
+   Panels, menus and screens fade in with a slight rise instead of snapping.
+   An animation runs whenever an element goes from display:none to shown,
+   so these need no JavaScript. Only opacity and transform are animated,
+   which the browser can do without re-laying out the page. */
+
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes enter-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes menu-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#results-panel,
+#progress-panel,
+#study-panel,
+#dictation-panel,
+#recall-panel,
+#keyboard-tester-panel,
+.screen-enter {
+    animation: enter-rise 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Coming back from a panel or from focus mode. */
+#test-panel,
+body:not(.focus-mode) header,
+body:not(.focus-mode) footer {
+    animation: enter-fade 200ms ease-out;
+}
+
+body.focus-mode #typing-frame {
+    animation: enter-rise 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#settings-menu,
+#practice-content-menu {
+    animation: menu-pop 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#settings-menu {
+    transform-origin: top right;
+}
+
+#practice-content-menu {
+    transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #results-panel,
+    #progress-panel,
+    #study-panel,
+    #dictation-panel,
+    #recall-panel,
+    #keyboard-tester-panel,
+    .screen-enter,
+    #test-panel,
+    body:not(.focus-mode) header,
+    body:not(.focus-mode) footer,
+    body.focus-mode #typing-frame,
+    #settings-menu,
+    #practice-content-menu {
+        animation: none;
+    }
+}

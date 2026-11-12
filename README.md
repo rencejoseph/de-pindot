@@ -23,6 +23,8 @@ Click or tap the **de-pindot** name in the header to go back to a fresh typing t
 
 On touch screens, buttons don't keep a hover highlight after being tapped, and focus rings appear only when navigating with a keyboard.
 
+Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
+
 ## How scores are calculated
 
 The formulas live in `public/typing-core.js` and have unit tests.
@@ -40,7 +42,7 @@ Sessions are saved with a `metricsVersion`. Sessions from before November 2026, 
 
 Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
 
-The **Key sound** switch in Settings plays a short, trimmed keyboard recording while typing. It is off by default; your choice is saved in this browser.
+The **Key sound** switch in Settings plays a short, trimmed keyboard recording while typing. It uses Web Audio, which starts within a few milliseconds of a key press; the audio engine is woken on your first tap, click or key press (and again after the app comes back from the background), and a sound that can't start promptly is skipped rather than played late. On phone keyboards that build up a word before committing it, each key press clicks as it happens, not all at once when the word is committed. It is off by default; your choice is saved in this browser.
 
 ## Custom practice and focus mode
 
