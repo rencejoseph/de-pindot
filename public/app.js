@@ -78,7 +78,12 @@
         const keyboardTesterPanel = document.getElementById("keyboard-tester-panel");
         const homeLink = document.getElementById("home-link");
         const dictationPanel = document.getElementById("dictation-panel");
-        const dictationToggle = document.getElementById("dictation-toggle");
+        const studyToggle = document.getElementById("study-toggle");
+        const studyPanel = document.getElementById("study-panel");
+        // Panels shown in place of the typing test. Closing one returns to the
+        // last non-overlay panel (the test or its results).
+        const overlayPanelIds = ["progress-panel", "keyboard-tester-panel", "study-panel", "dictation-panel"];
+        const studyPanelIds = ["study-panel", "dictation-panel"];
         const dictationClose = document.getElementById("dictation-close");
         const keyboardTesterToggle = document.getElementById("keyboard-tester-toggle");
         const keyboardTesterClose = document.getElementById("keyboard-tester-close");
@@ -112,14 +117,10 @@
                 name: "English",
                 nextLanguage: "Filipino",
                 switchLanguage: "Switch language to",
-                switchToLight: "Switch to light mode",
-                switchToDark: "Switch to dark mode",
                 settings: "Settings",
                 fontFamily: "Font family",
                 typingSize: "Typing text size",
                 accentColor: "Accent color",
-                soundOn: "Mute key sound",
-                soundOff: "Enable key sound",
                 keySoundUnavailable: "Could not play the keyboard sound.",
                 practiceContent: "Practice content",
                 randomContent: "Random words",
@@ -237,7 +238,6 @@
                 wordListCached: (count) => `Using the cached English word list (${count.toLocaleString()} words).`,
                 wordListFallback: (count) => `Using the offline English word list (${count} words); the server list could not be loaded.`,
                 keyboardTester: "Keyboard tester",
-                openKeyboardTester: "Open keyboard tester",
                 closeKeyboardTester: "Close keyboard tester",
                 keyboardTesterDescription: "Press physical keys to see what this browser reports. Keystrokes stay in this page.",
                 keyboardTesterMobile: "This device appears to be touch-only. Open the tester on a device with a physical keyboard.",
@@ -276,25 +276,32 @@
                 tourDone: "Done",
                 tourStep: (current, total) => `${current} of ${total}`,
                 tourLanguageChoiceTitle: "Choose your language",
+                study: "Study",
+                openStudy: "Open study tools",
+                closeStudy: "Close study tools",
+                studyDescription: "Learn by typing. Everything you make here stays on this device.",
+                studyDictationText: "Listen to a word, then spell it. Good for weekly spelling lists.",
+                studyRecallText: "Type everything you remember about a topic, then see which key terms you got.",
+                studyPassagesHint: "Tip: to type out your own notes word for word, save them as a passage in the practice content menu on the typing screen.",
+                keySoundLabel: "Key sound",
+                darkModeLabel: "Dark mode",
+                keyboardTesterLabel: "Keyboard tester",
+                tourStudyTitle: "Study tools",
+                tourStudyText: "Learn by typing: Dictation for spelling words you hear, and Recall for typing out what you remember about a topic.",
                 tourWelcomeTitle: "Welcome to de-pindot",
-                tourWelcomeText: "Practice typing in English and Filipino, and study by typing: drill spelling with dictation, or type out your own notes. This short guide shows where everything is.",
+                tourWelcomeText: "Practice typing in English and Filipino, and study by typing: drill spelling with dictation, or recall what you know about a topic. This short guide shows where everything is.",
                 tourTypingTitle: "Just start typing",
                 tourTypingText: "Type the words here and press Space after each one. The timer starts with your first key.",
                 tourControlsTitle: "Set up your test",
                 tourControlsText: "Choose a timed or word-count test and its length, practice with your own word lists or notes, or hide everything else with focus mode.",
                 tourLanguageRestartTitle: "Language and restart",
                 tourLanguageRestartText: "Switch between English and Filipino. Restart gives you new words; while you type, it's the only control left.",
-                tourDictationTitle: "Study with dictation",
-                tourDictationText: "For spelling practice: the app, or someone beside you, says each word and you type it. Make sets from a weekly spelling list and record your own voice.",
-                tourTesterTitle: "Keyboard tester",
-                tourTesterText: "Check that every key on your keyboard works, and spot keys that double-press.",
                 tourMoreTitle: "Progress and settings",
-                tourMoreText: "See how your speed changes over time, turn the key sound on or off, and change the look. You can replay this guide from Settings.",
+                tourMoreText: "See how your speed changes over time. Settings has the key sound, dark mode, text options, the keyboard tester, and this guide.",
                 homeLabel: "de-pindot: back to a new typing test",
                 resultsAnnouncement: (wpm, accuracy) => `Test finished: ${wpm} WPM, ${accuracy}% accuracy.`,
                 dictationTapToPlay: "Tap Play again to hear the word.",
                 dictation: "Dictation",
-                openDictation: "Open dictation practice",
                 closeDictation: "Close dictation practice",
                 dictationDescription: "Practice spelling by typing words you hear. Sets and recordings are saved on this device only.",
                 dictationSetsHeading: "Your sets",
@@ -380,14 +387,10 @@
                 name: "Filipino",
                 nextLanguage: "English",
                 switchLanguage: "Palitan ang wika sa",
-                switchToLight: "Lumipat sa maliwanag na tema",
-                switchToDark: "Lumipat sa madilim na tema",
                 settings: "Mga setting",
                 fontFamily: "Uri ng font",
                 typingSize: "Laki ng teksto sa pagta-type",
                 accentColor: "Kulay ng accent",
-                soundOn: "I-mute ang tunog ng pagta-type",
-                soundOff: "I-on ang tunog ng pagta-type",
                 keySoundUnavailable: "Hindi mapatugtog ang tunog ng keyboard.",
                 practiceContent: "Pagpraktisan",
                 randomContent: "Random na mga salita",
@@ -505,7 +508,6 @@
                 wordListCached: (count) => `Ginagamit ang naka-cache na listahang Filipino (${count.toLocaleString()} salita).`,
                 wordListFallback: (count) => `Ginagamit ang lokal na listahan (${count} salita); hindi makuha ang listahan sa server.`,
                 keyboardTester: "Tester ng keyboard",
-                openKeyboardTester: "Buksan ang tester ng keyboard",
                 closeKeyboardTester: "Isara ang tester ng keyboard",
                 keyboardTesterDescription: "Pindutin ang mga pisikal na key para makita ang natatanggap ng browser. Mananatili sa page na ito ang mga pindot.",
                 keyboardTesterMobile: "Mukhang touch-only ang device na ito. Buksan ang tester sa device na may pisikal na keyboard.",
@@ -544,25 +546,32 @@
                 tourDone: "Tapos",
                 tourStep: (current, total) => `${current} sa ${total}`,
                 tourLanguageChoiceTitle: "Pumili ng wika",
+                study: "Mag-aral",
+                openStudy: "Buksan ang mga gamit sa pag-aaral",
+                closeStudy: "Isara ang mga gamit sa pag-aaral",
+                studyDescription: "Matuto habang nagta-type. Sa device na ito lang naka-save ang lahat ng gagawin mo rito.",
+                studyDictationText: "Pakinggan ang salita, saka ito baybayin. Bagay sa lingguhang listahan ng mga salita.",
+                studyRecallText: "I-type ang lahat ng naaalala mo tungkol sa isang paksa, saka tingnan kung aling mahahalagang salita ang nakuha mo.",
+                studyPassagesHint: "Payo: para i-type nang buo ang sarili mong mga tala, i-save ang mga ito bilang talata sa menu ng pagpapraktisan sa screen ng pagta-type.",
+                keySoundLabel: "Tunog ng pagta-type",
+                darkModeLabel: "Madilim na tema",
+                keyboardTesterLabel: "Tester ng keyboard",
+                tourStudyTitle: "Mga gamit sa pag-aaral",
+                tourStudyText: "Matuto habang nagta-type: Pagdidikta para sa pagbaybay ng mga salitang naririnig mo, at Pag-alala para i-type ang naaalala mo tungkol sa isang paksa.",
                 tourWelcomeTitle: "Maligayang pagdating sa de-pindot",
-                tourWelcomeText: "Magsanay mag-type sa Filipino at English, at mag-aral habang nagta-type: sanayin ang pagbaybay sa pagdidikta, o i-type ang sarili mong mga tala. Ipapakita ng maikling gabay na ito kung nasaan ang lahat.",
+                tourWelcomeText: "Magsanay mag-type sa Filipino at English, at mag-aral habang nagta-type: sanayin ang pagbaybay sa pagdidikta, o alalahanin ang alam mo tungkol sa isang paksa. Ipapakita ng maikling gabay na ito kung nasaan ang lahat.",
                 tourTypingTitle: "Magsimula nang mag-type",
                 tourTypingText: "I-type ang mga salita rito at pindutin ang Space pagkatapos ng bawat isa. Magsisimula ang oras sa una mong pindot.",
                 tourControlsTitle: "Ihanda ang pagsusulit",
                 tourControlsText: "Pumili ng pagsusulit na may takdang oras o bilang ng salita at kung gaano ito kahaba, magsanay gamit ang sarili mong listahan o mga tala, o itago ang iba pa gamit ang focus mode.",
                 tourLanguageRestartTitle: "Wika at pag-ulit",
                 tourLanguageRestartText: "Lumipat sa pagitan ng Filipino at English. Bagong mga salita ang ibibigay ng Ulitin; habang nagta-type ka, ito na lang ang natitirang kontrol.",
-                tourDictationTitle: "Mag-aral sa pagdidikta",
-                tourDictationText: "Para sa pagsasanay sa pagbaybay: sasabihin ng app, o ng kasama mo, ang bawat salita at ita-type mo ito. Gumawa ng set mula sa lingguhang listahan ng mga salita at i-record ang sarili mong boses.",
-                tourTesterTitle: "Tester ng keyboard",
-                tourTesterText: "Tingnan kung gumagana ang bawat key ng keyboard mo, at hanapin ang mga key na dobleng pumipindot.",
                 tourMoreTitle: "Progreso at mga setting",
-                tourMoreText: "Tingnan kung paano nagbabago ang bilis mo, i-on o i-off ang tunog ng pagta-type, at baguhin ang itsura. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
+                tourMoreText: "Tingnan kung paano nagbabago ang bilis mo. Nasa Mga setting ang tunog ng pagta-type, madilim na tema, mga opsyon sa teksto, ang tester ng keyboard, at ang gabay na ito.",
                 homeLabel: "de-pindot: bumalik sa bagong pagsusulit sa pagta-type",
                 resultsAnnouncement: (wpm, accuracy) => `Tapos na ang pagsusulit: ${wpm} SKM, ${accuracy}% kawastuhan.`,
                 dictationTapToPlay: "Pindutin ang Pakinggan muli para marinig ang salita.",
                 dictation: "Pagdidikta",
-                openDictation: "Buksan ang pagsasanay sa pagdidikta",
                 closeDictation: "Isara ang pagsasanay sa pagdidikta",
                 dictationDescription: "Magsanay sa pagbaybay sa pamamagitan ng pag-type ng mga salitang naririnig mo. Sa device na ito lang naka-save ang mga set at recording.",
                 dictationSetsHeading: "Ang mga set mo",
@@ -798,9 +807,8 @@
             { id: "Typing", targets: () => [typingViewport] },
             { id: "Controls", targets: () => [modeToggle, durationSetting, wordCountSetting, practiceContentToggle, focusToggle] },
             { id: "LanguageRestart", targets: () => [languageToggle, document.getElementById("restart-button")] },
-            { id: "Dictation", targets: () => [dictationToggle] },
-            { id: "Tester", targets: () => [keyboardTesterToggle], when: () => !isTouchOnlyDevice() },
-            { id: "More", targets: () => [progressToggle, keySoundToggle, settingsToggle, themeToggle] },
+            { id: "Study", targets: () => [studyToggle] },
+            { id: "More", targets: () => [progressToggle, settingsToggle] },
         ];
         let tourSteps = allTourSteps;
         const tour = {
@@ -949,9 +957,8 @@
             const iconIsOn = keySoundEnabled;
             keySoundToggle.querySelector(".sound-on-icon").classList.toggle("hidden", !iconIsOn);
             keySoundToggle.querySelector(".sound-off-icon").classList.toggle("hidden", iconIsOn);
-            keySoundToggle.setAttribute("aria-pressed", String(keySoundEnabled));
-            keySoundToggle.setAttribute("aria-label", keySoundEnabled ? text.soundOn : text.soundOff);
-            keySoundToggle.title = keySoundEnabled ? text.soundOn : text.soundOff;
+            keySoundToggle.setAttribute("aria-checked", String(keySoundEnabled));
+            document.getElementById("key-sound-label").textContent = text.keySoundLabel;
         }
 
         function setFocusMode(enabled) {
@@ -976,8 +983,8 @@
             document.body.dataset.accent = displaySettings.accent;
             accentSetting.value = displaySettings.accent;
             const text = language[currentLanguage];
-            themeToggle.setAttribute("aria-label", isLight ? text.switchToDark : text.switchToLight);
-            themeToggle.title = isLight ? text.switchToDark : text.switchToLight;
+            themeToggle.setAttribute("aria-checked", String(!isLight));
+            document.getElementById("theme-label").textContent = text.darkModeLabel;
             storage.set("de-pindot-theme", isLight ? "light" : "dark");
         }
 
@@ -1506,7 +1513,7 @@
         function setActivePanel(panelId) {
             const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
             const wasDictation = activePanelId === "dictation-panel";
-            if (!["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(panelId)) {
+            if (!overlayPanelIds.includes(panelId)) {
                 previousPanelId = panelId;
             }
             activePanelId = panelId;
@@ -1516,13 +1523,14 @@
             progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
             keyboardTesterPanel.classList.toggle("hidden", panelId !== "keyboard-tester-panel");
             dictationPanel.classList.toggle("hidden", panelId !== "dictation-panel");
+            studyPanel.classList.toggle("hidden", panelId !== "study-panel");
             if (wasDictation && panelId !== "dictation-panel") {
                 dictation.hide();
             } else if (!wasDictation && panelId === "dictation-panel") {
                 typingInput.blur();
                 dictation.show();
             }
-            updateDictationToggle();
+            updateStudyToggle();
             if (wasKeyboardTester && panelId !== "keyboard-tester-panel") {
                 deactivateKeyboardTester();
             } else if (!wasKeyboardTester && panelId === "keyboard-tester-panel") {
@@ -1534,7 +1542,7 @@
         }
 
         function resetAfterWordListLoad() {
-            if (["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(activePanelId)) {
+            if (overlayPanelIds.includes(activePanelId)) {
                 pendingWordReset = true;
                 return;
             }
@@ -1841,26 +1849,28 @@
         }
 
         function updateKeyboardTesterToggle() {
-            const text = language[currentLanguage];
-            const isOpen = activePanelId === "keyboard-tester-panel";
-            const label = isOpen ? text.closeKeyboardTester : text.openKeyboardTester;
-            keyboardTesterToggle.setAttribute("aria-label", label);
-            keyboardTesterToggle.title = label;
-            keyboardTesterToggle.setAttribute("aria-expanded", String(isOpen));
+            keyboardTesterToggle.setAttribute("aria-expanded", String(activePanelId === "keyboard-tester-panel"));
         }
 
-        function updateDictationToggle() {
+        // The Study button covers the Study hub and every study tool in it.
+        function updateStudyToggle() {
             const text = language[currentLanguage];
-            const isOpen = activePanelId === "dictation-panel";
-            const label = isOpen ? text.closeDictation : text.openDictation;
-            dictationToggle.setAttribute("aria-label", label);
-            dictationToggle.title = text.dictation;
-            dictationToggle.setAttribute("aria-expanded", String(isOpen));
+            const isOpen = studyPanelIds.includes(activePanelId);
+            const label = isOpen ? text.closeStudy : text.openStudy;
+            studyToggle.setAttribute("aria-label", label);
+            studyToggle.title = text.study;
+            studyToggle.setAttribute("aria-expanded", String(isOpen));
+            studyToggle.classList.toggle("is-active", isOpen);
         }
 
-        function closeDictation() {
+        function closeStudyPanel() {
             setActivePanel(previousPanelId);
-            dictationToggle.focus();
+            studyToggle.focus();
+        }
+
+        function closeSettingsMenu() {
+            settingsMenu.classList.add("hidden");
+            settingsToggle.setAttribute("aria-expanded", "false");
         }
 
         // A phone or tablet with no mouse, trackpad or keyboard attached.
@@ -2043,7 +2053,7 @@
 
         function closeKeyboardTester() {
             setActivePanel(previousPanelId);
-            keyboardTesterToggle.focus();
+            settingsToggle.focus();
         }
 
         function hasSeenTour() {
@@ -2339,11 +2349,20 @@
             document.getElementById("results-title").textContent = text.resultsTitle;
             progressToggle.setAttribute("aria-label", text.progress);
             progressToggle.title = text.progress;
-            updateDictationToggle();
+            updateStudyToggle();
             document.getElementById("dictation-title").textContent = text.dictation;
             document.getElementById("dictation-description").textContent = text.dictationDescription;
             homeLink.setAttribute("aria-label", text.homeLabel);
             homeLink.title = text.homeLabel;
+            document.getElementById("keyboard-tester-label").textContent = text.keyboardTesterLabel;
+            document.getElementById("theme-label").textContent = text.darkModeLabel;
+            document.getElementById("study-title").textContent = text.study;
+            document.getElementById("study-description").textContent = text.studyDescription;
+            document.getElementById("study-close").setAttribute("aria-label", text.closeStudy);
+            document.getElementById("study-close").title = text.closeStudy;
+            document.getElementById("study-dictation-title").textContent = text.dictation;
+            document.getElementById("study-dictation-text").textContent = text.studyDictationText;
+            document.getElementById("study-passages-hint").textContent = text.studyPassagesHint;
             dictationClose.setAttribute("aria-label", text.closeDictation);
             dictationClose.title = text.closeDictation;
             dictation.updateLanguage();
@@ -2768,7 +2787,7 @@
             setConfigControlsDisabled(true);
             progressToggle.disabled = true;
             keyboardTesterToggle.disabled = true;
-            dictationToggle.disabled = true;
+            studyToggle.disabled = true;
             const revealWordCount = mode === "words" && wordCountSetting.classList.contains("hidden");
             if (revealWordCount) {
                 wordCountSetting.classList.remove("hidden");
@@ -2837,7 +2856,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
-            dictationToggle.disabled = false;
+            studyToggle.disabled = false;
             document.body.classList.remove("is-typing");
             document.getElementById("results-announcement").textContent = language[currentLanguage].resultsAnnouncement(finalWpm, finalAccuracy);
             document.getElementById("result-wpm").textContent = finalWpm;
@@ -2883,7 +2902,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
-            dictationToggle.disabled = false;
+            studyToggle.disabled = false;
             scrollToPosition(0, false);
             document.body.classList.remove("is-typing");
             wordCountSetting.classList.remove("is-revealed");
@@ -3141,21 +3160,21 @@
         });
         progressFilter.addEventListener("change", renderProgress);
         keyboardTesterToggle.addEventListener("click", () => {
-            if (activePanelId === "keyboard-tester-panel") {
-                closeKeyboardTester();
-            } else {
-                setActivePanel("keyboard-tester-panel");
-            }
+            closeSettingsMenu();
+            setActivePanel("keyboard-tester-panel");
         });
         keyboardTesterClose.addEventListener("click", closeKeyboardTester);
-        dictationToggle.addEventListener("click", () => {
-            if (activePanelId === "dictation-panel") {
-                closeDictation();
+        studyToggle.addEventListener("click", () => {
+            if (studyPanelIds.includes(activePanelId)) {
+                closeStudyPanel();
             } else {
-                setActivePanel("dictation-panel");
+                setActivePanel("study-panel");
+                document.getElementById("study-open-dictation").focus();
             }
         });
-        dictationClose.addEventListener("click", closeDictation);
+        document.getElementById("study-close").addEventListener("click", closeStudyPanel);
+        document.getElementById("study-open-dictation").addEventListener("click", () => setActivePanel("dictation-panel"));
+        dictationClose.addEventListener("click", closeStudyPanel);
         keyboardTesterReset.addEventListener("click", resetKeyboardTesterStats);
         keyboardLayoutSelect.addEventListener("change", () => {
             keyboardTester.layout = Object.hasOwn(keyboardLayouts, keyboardLayoutSelect.value) ? keyboardLayoutSelect.value : "tkl";

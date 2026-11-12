@@ -1,7 +1,7 @@
 // Regression tests for the issues found in the November 2026 QA review.
 // Each test names the finding it guards (see the PR that added this file).
 const { test, expect } = require("@playwright/test");
-const { openApp, displayedWords, trackPageErrors } = require("./helpers");
+const { openApp, displayedWords, trackPageErrors, openStudyTool, openKeyboardTester } = require("./helpers");
 
 async function wordMode15(page) {
   await page.locator("#mode-toggle").click();
@@ -133,29 +133,29 @@ test.describe("robustness", () => {
 });
 
 test.describe("guide and panels", () => {
-  test("guide has 7 steps on desktop, including the keyboard tester", async ({ page }) => {
+  test("guide has 6 steps, including the study tools", async ({ page }) => {
     await page.goto("/");
     await page.locator(".tour-language[data-language='en']").click();
-    await expect(page.locator(".tour-count")).toHaveText("1 of 7");
+    await expect(page.locator(".tour-count")).toHaveText("1 of 6");
     const titles = [];
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 6; step++) {
       titles.push(await page.locator("#tour-title").textContent());
       await page.locator(".tour-next").click();
     }
-    expect(titles).toContain("Keyboard tester");
-    expect(titles).toContain("Study with dictation");
+    expect(titles).toContain("Study tools");
+    expect(titles).toContain("Progress and settings");
     await expect(page.locator("#tour")).toBeHidden();
   });
 
   test("dictation and keyboard tester close with an X button", async ({ page }) => {
     await openApp(page, { language: "en" });
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     const closeDictation = page.locator("#dictation-close");
     await expect(closeDictation).toHaveAccessibleName("Close dictation practice");
     await expect(closeDictation).toHaveText("");
     await closeDictation.click();
     await expect(page.locator("#dictation-panel")).toBeHidden();
-    await page.locator("#keyboard-tester-toggle").click();
+    await openKeyboardTester(page);
     const closeTester = page.locator("#keyboard-tester-close");
     await expect(closeTester).toHaveAccessibleName("Close keyboard tester");
     await closeTester.click();
@@ -207,7 +207,7 @@ test.describe("test controls and navigation", () => {
     await page.locator("#tour-replay").click();
     await expect(page.locator(".tour-language[data-language='fil']")).toBeVisible();
     await page.locator(".tour-language[data-language='fil']").click();
-    await expect(page.locator(".tour-count")).toHaveText("1 sa 7");
+    await expect(page.locator(".tour-count")).toHaveText("1 sa 6");
     await expect(page.locator("html")).toHaveAttribute("lang", "fil");
   });
 
@@ -216,7 +216,7 @@ test.describe("test controls and navigation", () => {
     const home = page.locator("#home-link");
     await expect(home).toHaveAccessibleName("de-pindot: back to a new typing test");
 
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     await home.click();
     await expect(page.locator("#dictation-panel")).toBeHidden();
     await expect(page.locator("#test-panel")).toBeVisible();
@@ -255,5 +255,53 @@ test.describe("touch screens @mobile", () => {
     await page.locator("#focus-toggle").tap();
     await page.locator("#focus-exit").tap();
     expect(await style("#focus-toggle")).toEqual(untouched);
+  });
+});
+
+test.describe("header: Study, Progress, Settings", () => {
+  test("the header has three buttons, and Study opens the study hub", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#header-actions > button:visible, #header-actions > div > button:visible")).toHaveCount(3);
+
+    const study = page.locator("#study-toggle");
+    await expect(study).toHaveAttribute("aria-expanded", "false");
+    await study.click();
+    await expect(page.locator("#study-panel")).toBeVisible();
+    await expect(study).toHaveAttribute("aria-expanded", "true");
+
+    await page.locator("#study-open-dictation").click();
+    await expect(page.locator("#dictation-panel")).toBeVisible();
+    // Study stays marked as open inside a study tool.
+    await expect(study).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#dictation-close").click();
+    await expect(page.locator("#test-panel")).toBeVisible();
+    await expect(study).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("Settings has switches for key sound and dark mode", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await page.locator("#settings-toggle").click();
+
+    const sound = page.getByRole("switch", { name: "Key sound" });
+    await expect(sound).toHaveAttribute("aria-checked", "false");
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-checked", "true");
+    expect(await page.evaluate(() => localStorage.getItem("de-pindot-key-sound"))).toBe("true");
+
+    const dark = page.getByRole("switch", { name: "Dark mode" });
+    await expect(dark).toHaveAttribute("aria-checked", "true");
+    await dark.click();
+    await expect(page.locator("body")).toHaveClass(/light-mode/);
+    await expect(dark).toHaveAttribute("aria-checked", "false");
+    expect(await page.evaluate(() => localStorage.getItem("de-pindot-theme"))).toBe("light");
+  });
+
+  test("the keyboard tester opens from Settings and returns focus there", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await openKeyboardTester(page);
+    await expect(page.locator("#settings-menu")).toBeHidden();
+    await page.locator("#keyboard-tester-close").click();
+    await expect(page.locator("#keyboard-tester-panel")).toBeHidden();
+    await expect(page.locator("#settings-toggle")).toBeFocused();
   });
 });

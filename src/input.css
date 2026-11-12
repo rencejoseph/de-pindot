@@ -285,8 +285,7 @@
 
         .light-mode #restart-button:focus,
         .light-mode #results-restart-button:focus,
-        .light-mode #typing-viewport:focus,
-        .light-mode #theme-toggle:focus {
+        .light-mode #typing-viewport:focus {
             --tw-ring-color: var(--app-accent-ring);
         }
 
@@ -366,7 +365,6 @@
             border-color: var(--app-accent);
         }
 
-        .light-mode #key-sound-toggle,
         .light-mode #focus-exit {
             color: var(--app-accent);
         }
@@ -479,22 +477,6 @@
             top: 1rem;
             right: 1rem;
             z-index: 30;
-        }
-
-        .light-mode #theme-toggle .moon-icon {
-            display: block;
-        }
-
-        #theme-toggle .moon-icon {
-            display: none;
-        }
-
-        #theme-toggle .sun-icon {
-            display: block;
-        }
-
-        .light-mode #theme-toggle .sun-icon {
-            display: none;
         }
 
         body {
@@ -616,37 +598,25 @@
             }
         }
 
-        #header-actions > #dictation-toggle,
-        #header-actions > #keyboard-tester-toggle,
+        #header-actions > #study-toggle,
         #header-actions > #progress-toggle,
-        #header-actions > #key-sound-toggle,
-        #header-actions > #settings-container > #settings-toggle,
-        #header-actions > #theme-toggle {
+        #header-actions > #settings-container > #settings-toggle {
             color: #d4d4d8 !important;
         }
 
-        body.light-mode #header-actions > #dictation-toggle,
-        body.light-mode #header-actions > #keyboard-tester-toggle,
+        body.light-mode #header-actions > #study-toggle,
         body.light-mode #header-actions > #progress-toggle,
-        body.light-mode #header-actions > #key-sound-toggle,
-        body.light-mode #header-actions > #settings-container > #settings-toggle,
-        body.light-mode #header-actions > #theme-toggle {
+        body.light-mode #header-actions > #settings-container > #settings-toggle {
             color: #52525b !important;
         }
 
         @media (hover: hover) {
-            #header-actions > #dictation-toggle:hover,
-            #header-actions > #keyboard-tester-toggle:hover,
+            #header-actions > #study-toggle:hover,
             #header-actions > #progress-toggle:hover,
-            #header-actions > #key-sound-toggle:hover,
             #header-actions > #settings-container > #settings-toggle:hover,
-            #header-actions > #theme-toggle:hover,
-            body.light-mode #header-actions > #dictation-toggle:hover,
-            body.light-mode #header-actions > #keyboard-tester-toggle:hover,
+            body.light-mode #header-actions > #study-toggle:hover,
             body.light-mode #header-actions > #progress-toggle:hover,
-            body.light-mode #header-actions > #key-sound-toggle:hover,
-            body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
-            body.light-mode #header-actions > #theme-toggle:hover {
+            body.light-mode #header-actions > #settings-container > #settings-toggle:hover {
                 background-color: var(--app-accent-soft) !important;
                 color: var(--app-accent-hover) !important;
             }
@@ -663,8 +633,8 @@
         #typing-viewport:focus,
         #results-restart-button:focus,
         #settings-menu select:focus,
-        #dictation-toggle:focus,
-        #keyboard-tester-toggle:focus,
+        #study-toggle:focus,
+        #settings-menu button:focus,
         #keyboard-tester-panel :focus {
             --tw-ring-color: var(--app-accent-ring) !important;
         }
@@ -1864,4 +1834,150 @@
 #practice-content-toggle[aria-expanded="true"] {
     background-color: var(--app-accent-soft) !important;
     color: var(--app-accent-hover) !important;
+}
+
+/* ---------- Settings menu rows (sound, dark mode, keyboard tester) ---------- */
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    color: #e4e4e7;
+}
+
+.settings-row:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+@media (hover: hover) {
+    .settings-row:hover:not(:disabled) {
+        background-color: #3f3f46;
+    }
+
+    .light-mode .settings-row:hover:not(:disabled) {
+        background-color: #f4f4f5;
+    }
+}
+
+.light-mode .settings-row {
+    color: #27272a;
+}
+
+/* An on/off switch drawn after the label; the button's aria-checked drives it. */
+.settings-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background-color: #52525b;
+    transition: background-color 0.15s ease;
+}
+
+.settings-switch::after {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: #fff;
+    transition: transform 0.15s ease;
+}
+
+[aria-checked="true"] > .settings-switch {
+    background-color: var(--app-accent);
+}
+
+[aria-checked="true"] > .settings-switch::after {
+    transform: translateX(1rem);
+}
+
+.light-mode .settings-switch {
+    background-color: #a1a1aa;
+}
+
+.light-mode [aria-checked="true"] > .settings-switch {
+    background-color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-switch,
+    .settings-switch::after {
+        transition: none;
+    }
+}
+
+/* ---------- Study hub ---------- */
+
+#study-panel h2 {
+    color: var(--app-accent);
+}
+
+.light-mode #study-panel {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.light-mode #study-panel .text-zinc-400 {
+    color: #52525b;
+}
+
+#header-actions > #study-toggle.is-active {
+    background-color: var(--app-accent-soft) !important;
+    color: var(--app-accent-hover) !important;
+}
+
+.study-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.75rem;
+    background-color: rgb(24 24 27 / 0.3);
+    padding: 1rem 1.125rem;
+    text-align: left;
+}
+
+@media (hover: hover) {
+    .study-card:hover {
+        border-color: var(--app-accent);
+    }
+}
+
+.study-card:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+.light-mode .study-card {
+    border-color: #d4d4d8;
+    background-color: #fafafa;
+}
+
+.study-card-icon {
+    color: var(--app-accent);
+}
+
+.study-card-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.study-card-text {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+}
+
+.light-mode .study-card-text {
+    color: #52525b;
 }

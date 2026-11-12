@@ -13,18 +13,11 @@
             <h1 class="text-2xl font-bold tracking-wider text-emerald-400"><a id="home-link" href="/" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">de-pindot</a></h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
                 <div id="header-actions" class="flex items-center gap-1">
-                    <button id="dictation-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-controls="dictation-panel" aria-expanded="false">
-                        <i class="h-5 w-5" data-lucide="book-open" aria-hidden="true"></i>
-                    </button>
-                    <button id="keyboard-tester-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Open keyboard tester" title="Keyboard tester" aria-controls="keyboard-tester-panel" aria-expanded="false">
-                        <i class="h-5 w-5" data-lucide="keyboard" aria-hidden="true"></i>
+                    <button id="study-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-controls="study-panel" aria-expanded="false">
+                        <i class="h-5 w-5" data-lucide="graduation-cap" aria-hidden="true"></i>
                     </button>
                     <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="View progress" title="View progress">
                         <i class="h-5 w-5" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
-                    </button>
-                    <button id="key-sound-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-pressed="false">
-                        <i class="sound-on-icon h-5 w-5" data-lucide="volume-2" aria-hidden="true"></i>
-                        <i class="sound-off-icon hidden h-5 w-5" data-lucide="volume-x" aria-hidden="true"></i>
                     </button>
                     <span id="key-sound-status" class="sr-only" aria-live="polite"></span>
                     <span id="results-announcement" class="sr-only" role="status"></span>
@@ -34,6 +27,19 @@
                         </button>
                         <div id="settings-menu" class="hidden absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-zinc-700 bg-zinc-800 p-4 shadow-xl">
                             <h2 id="settings-title" class="mb-4 text-base font-semibold text-zinc-100"></h2>
+                            <div class="mb-4 space-y-1">
+                                <button id="key-sound-toggle" type="button" role="switch" aria-checked="false" class="settings-row">
+                                    <i class="sound-on-icon hidden h-5 w-5" data-lucide="volume-2" aria-hidden="true"></i>
+                                    <i class="sound-off-icon h-5 w-5" data-lucide="volume-x" aria-hidden="true"></i>
+                                    <span id="key-sound-label" class="flex-1 text-left"></span>
+                                    <span class="settings-switch" aria-hidden="true"></span>
+                                </button>
+                                <button id="theme-toggle" type="button" role="switch" aria-checked="true" class="settings-row">
+                                    <i class="h-5 w-5" data-lucide="moon" aria-hidden="true"></i>
+                                    <span id="theme-label" class="flex-1 text-left"></span>
+                                    <span class="settings-switch" aria-hidden="true"></span>
+                                </button>
+                            </div>
                             <label for="font-setting" id="font-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
                             <select id="font-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                                 <option value="mono" data-label="fontMono"></option>
@@ -53,13 +59,14 @@
                                 <option value="blue" data-label="colorBlue"></option>
                                 <option value="violet" data-label="colorViolet"></option>
                             </select>
-                            <button id="tour-replay" type="button" class="mt-4 w-full rounded-md border border-zinc-600 px-2 py-2 text-sm text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"></button>
+                            <button id="keyboard-tester-toggle" type="button" class="settings-row mt-4" aria-controls="keyboard-tester-panel" aria-expanded="false">
+                                <i class="h-5 w-5" data-lucide="keyboard" aria-hidden="true"></i>
+                                <span id="keyboard-tester-label" class="flex-1 text-left"></span>
+                                <i class="h-4 w-4" data-lucide="chevron-right" aria-hidden="true"></i>
+                            </button>
+                            <button id="tour-replay" type="button" class="mt-2 w-full rounded-md border border-zinc-600 px-2 py-2 text-sm text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"></button>
                         </div>
                     </div>
-                    <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
-                        <i class="moon-icon h-5 w-5" data-lucide="moon" aria-hidden="true"></i>
-                        <i class="sun-icon h-5 w-5" data-lucide="sun" aria-hidden="true"></i>
-                    </button>
                 </div>
             </div>
         </header>
@@ -223,6 +230,24 @@
                     <div id="progress-session-list" class="space-y-2"></div>
                 </div>
                 <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"></button>
+            </section>
+
+            <section id="study-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="study-title">
+                <div class="mb-6 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 id="study-title" class="text-2xl font-bold text-emerald-400"></h2>
+                        <p id="study-description" class="mt-2 text-sm text-zinc-400"></p>
+                    </div>
+                    <button id="study-close" type="button" class="panel-close"><i class="h-5 w-5" data-lucide="x" aria-hidden="true"></i></button>
+                </div>
+                <div id="study-cards" class="grid gap-3 sm:grid-cols-2">
+                    <button id="study-open-dictation" type="button" class="study-card" aria-describedby="study-dictation-text">
+                        <i class="study-card-icon h-6 w-6" data-lucide="ear" aria-hidden="true"></i>
+                        <span id="study-dictation-title" class="study-card-title"></span>
+                        <span id="study-dictation-text" class="study-card-text"></span>
+                    </button>
+                </div>
+                <p id="study-passages-hint" class="mt-5 text-sm text-zinc-400"></p>
             </section>
 
             <section id="dictation-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="dictation-title">
