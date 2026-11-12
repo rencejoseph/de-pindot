@@ -2303,3 +2303,16 @@ body {
         background-color: #18181b;
     }
 }
+
+/* iOS 26 softly blurs page content near the top of an installed app, a
+   little past the status bar itself, so a header placed right at the safe
+   area looks out of focus. On iOS only (-webkit-touch-callout), push the
+   page down by most of another status-bar height. Scaling the inset keeps
+   iPads (small inset) and phones without one close to the normal padding. */
+@media (display-mode: standalone) {
+    @supports (-webkit-touch-callout: none) {
+        body {
+            padding-top: max(1rem, calc(env(safe-area-inset-top) * 1.8)) !important;
+        }
+    }
+}
