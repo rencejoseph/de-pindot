@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#18181b"/>
-  <path d="m6 15 18-10 18 10v19L24 45 6 34z" fill="#064e3b"/>
-  <path d="m6 15 18 10v20L6 34z" fill="#059669"/>
-  <path d="m24 25 18-10v19L24 45z" fill="#047857"/>
-  <path d="m6 15 18-10 18 10-18 10z" fill="#34d399" stroke="#a7f3d0" stroke-linejoin="round" stroke-width="1.5"/>
-  <path d="m11 15 13-7.2L37 15l-13 7.2z" fill="#6ee7b7"/>
-  <text x="24" y="16.7" fill="#064e3b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="8.5" font-weight="900" text-anchor="middle" transform="translate(24 15) skewY(24) translate(-24 -15)">dp</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#0e6b52"/>
+  <rect x="52" y="40" width="408" height="400" rx="88" fill="#34d399" stroke="#5ee4b2" stroke-width="2"/>
+  
+  <g fill="none" stroke="#0f0f12" stroke-width="31.28" stroke-linecap="round">
+    <circle cx="202.64" cy="269.348" r="53.36"/>
+    <line x1="256" y1="122.24" x2="256" y2="269.348"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="31.28" stroke-linecap="round">
+    <circle cx="309.36" cy="210.652" r="53.36"/>
+    <line x1="256" y1="210.652" x2="256" y2="357.76"/>
+  </g></svg>

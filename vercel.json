@@ -1,5 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "buildCommand": "npm ci --include=dev && npm run build",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/(.*)",
@@ -27,6 +30,15 @@
         {
           "key": "Permissions-Policy",
           "value": "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     }

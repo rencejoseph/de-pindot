@@ -302,7 +302,7 @@
 
         .light-mode #instructions,
         .light-mode footer,
-        .light-mode #backend-status,
+        .light-mode #session-saved-status,
         .light-mode #coaching-tip,
         .light-mode #results-panel .text-zinc-400,
         .light-mode #progress-panel .text-zinc-400,
@@ -412,7 +412,7 @@
         }
 
         body.focus-mode {
-            padding: 1rem;
+            padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
             background-color: #18181b;
             --focus-background: #18181b;
         }
@@ -1854,6 +1854,12 @@
     color: #e4e4e7;
 }
 
+/* Rows can be hidden with Tailwind's "hidden" class (the Install row is
+   shown only when installing is possible); this rule comes after it. */
+.settings-row.hidden {
+    display: none;
+}
+
 .settings-row:disabled {
     cursor: not-allowed;
     opacity: 0.5;
@@ -2256,4 +2262,31 @@ body.showing-results main {
 /* The word-list status line isn't needed while reading results. */
 body.showing-results footer {
     display: none;
+}
+
+/* ---------- Installed app (PWA) ----------
+   Page padding includes the safe areas, so content stays clear of the
+   iPhone notch and home indicator when the app runs full screen. */
+body {
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+@media (min-width: 640px) {
+    body {
+        padding: max(2rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(2rem, env(safe-area-inset-left));
+    }
+}
+
+/* The installed iPhone app draws white status-bar text over the page; in
+   light mode, keep a dark strip behind it so the time and battery stay
+   readable. */
+@media (display-mode: standalone) {
+    body.light-mode::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: env(safe-area-inset-top);
+        background-color: #18181b;
+    }
 }
