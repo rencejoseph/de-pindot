@@ -12,14 +12,20 @@ Each file contains a language code, a list version, and its words. The backend s
 - `GET /api/words/en`
 - `GET /api/words/fil`
 
-The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
+The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. The saved copy is used for the first words shown; each list is downloaded once per visit (the other language is preloaded in the background), and the words are redrawn only if the downloaded list differs from the saved one, so switching language or reloading never flashes a second set of words. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 These are project-maintained lists of common everyday words (about 1,550 English and 1,130 Filipino words), not a complete dictionary or a third-party word corpus. Entries must be lowercase letters from any alphabet, optionally joined by hyphens (`araw-araw`); the app drops anything else, and an API test fails on it. Review Filipino spelling and usage when adding entries.
 
 ## Navigation and test settings
 
+The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a reveal animation from the button. Settings holds the **Key sound** switch, the font, text size and accent color, the **Keyboard tester**, and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
+
 Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
 
 On touch screens, buttons don't keep a hover highlight after being tapped, and focus rings appear only when navigating with a keyboard.
+
+Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
+
+When a test ends, the results screen puts **Try again** at the top, next to the title, and press **Enter** to start a new test (Space doesn't, so a reflexive space after the last word won't skip your results). The whole results screen fits a laptop window (1280×720 and up) without scrolling; on phones, Try again, the main numbers and the typing tip fit on the first screen, the on-screen keyboard closes, and the chart and detailed numbers follow below.
 
 ## How scores are calculated
 
@@ -38,7 +44,7 @@ Sessions are saved with a `metricsVersion`. Sessions from before November 2026, 
 
 Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
 
-The speaker button in the header toggles a short, trimmed keyboard recording while typing. It is off by default; your choice is saved in this browser.
+The **Key sound** switch in Settings plays a short, trimmed keyboard recording while typing. It uses Web Audio, which starts within a few milliseconds of a key press; the audio engine is woken on your first tap, click or key press (and again after the app comes back from the background), and a sound that can't start promptly is skipped rather than played late. On phone keyboards that build up a word before committing it, each key press clicks as it happens, not all at once when the word is committed. It is off by default; your choice is saved in this browser.
 
 ## Custom practice and focus mode
 
@@ -54,7 +60,7 @@ On the first visit, the app asks whether to use English or Filipino, then a shor
 
 ## Dictation
 
-The book button in the header opens dictation practice, for spelling words you hear, like a classroom spelling test.
+**Study → Dictation** opens dictation practice, for spelling words you hear, like a classroom spelling test.
 
 1. **Make a set.** Name it, choose Filipino or English, and type each word with its correct spelling; that is the answer key. Press **Enter** in a word to move to the next one. Optionally tap the microphone beside a word to record yourself saying it (up to 10 seconds, so a sentence using the word also fits).
 2. **Practice.** For recorded words, the app plays the recording and **Play again** repeats it. For words without a recording, someone reads them aloud in person; the start screen has a collapsed **For the reader** list of the words in order. Shuffling is offered only when every word is recorded, so a live reader's order always matches the screen.
@@ -65,9 +71,22 @@ The book button in the header opens dictation practice, for spelling words you h
 
 Sets and recordings are stored in this browser's IndexedDB database (`de-pindot`, store `dictation-sets`). They are never uploaded, and clearing the site's data removes them. A set holds up to 100 words of up to 60 characters each. Recording needs microphone permission; on Vercel the `Permissions-Policy` header allows the microphone for this site only, and the CSP allows `blob:` media so recordings can play. Where recording isn't available, sets still work in read-aloud mode. Dictation can't be opened while a typing test is running.
 
+## Recall
+
+**Study → Recall** is "blurting" practice: type everything you remember about a topic, then compare it with your notes. Producing material from memory (retrieval practice) helps retention far more than copying it.
+
+1. **Make a topic.** Give it a name, choose Filipino or English, and paste or type your notes (up to 10,000 characters). Text can come from a PDF, or from a photo of handwritten notes via Google Lens or Live Text. As you type, the app suggests **key terms**: words that aren't everyday words (they aren't in the typing word lists or their forms) are suggested first and preselected. Tap any suggestion to include or leave it out, or add your own, including several-word terms like "water vapor". A topic has up to 40 key terms.
+2. **Practice.** The notes are shown, with key terms highlighted, until you tap **Hide notes and start**. Then type everything you remember, in your own words and in any order. A word count and timer show how long you've spent.
+3. **Check.** Each key term is marked as recalled or missed. Matching ignores capitals and accents and accepts other forms of a word: English plurals and endings (*planets*, *evaporated*), longer words sharing most of their beginning (*evaporates* for *evaporation*), and common Filipino forms (*kumain*, *kinain* and *kakain* for *kain*; prefixes like *mag-* and *nag-*). A several-word term needs all its words. If the app misses a term you did remember, tap **I got this** to count it.
+4. **Review.** Results show your notes with found terms underlined in the accent color and missed ones in red, next to what you wrote, plus your score history for the topic (for example *4/8 → 6/8 → 8/8*). **Try again** starts over from the notes.
+
+Four **sample topics** are included: *Mga Bahagi ng Halaman* and *Mga Anyong Lupa* in Filipino, *The Water Cycle* and *The Solar System* in English. Practice one directly (no score is saved) or tap **Add** to copy it into your topics and change it.
+
+Topics and scores (the last 20 per topic) are saved in this browser's `localStorage` under `de-pindot-recall-topics`, up to 50 topics. The matching rules live in `public/typing-core.js` (`findRecalledTerms`, `wordsMatch`, `suggestKeyTerms`) and have unit tests.
+
 ## Keyboard tester
 
-The keyboard button in the header opens a tester for checking a physical keyboard. Choose a full-size, TKL, 75%, 65%, or 60% layout, then press keys to see which ones the browser reports, how many are held at once, and how long each press lasts. A key is flagged for possible chatter when it is pressed again within the chosen threshold (40 ms by default) of being released. The tester is unavailable while a test is running. Press **Escape** once to move to the tester controls and twice quickly to close it. Only the layout and threshold choices are saved in this browser; keystrokes are never stored or sent anywhere. Some keys, such as Fn and certain OS shortcuts, cannot be detected by a web page.
+**Settings → Keyboard tester** opens a tester for checking a physical keyboard. Choose a full-size, TKL, 75%, 65%, or 60% layout, then press keys to see which ones the browser reports, how many are held at once, and how long each press lasts. A key is flagged for possible chatter when it is pressed again within the chosen threshold (40 ms by default) of being released. The tester is unavailable while a test is running. Press **Escape** once to move to the tester controls and twice quickly to close it. Only the layout and threshold choices are saved in this browser; keystrokes are never stored or sent anywhere. Some keys, such as Fn and certain OS shortcuts, cannot be detected by a web page.
 
 ## Run locally
 
@@ -136,7 +155,7 @@ The repository is arranged for a single Vercel project:
 - `public\index.html` is served as the static frontend.
 - `public\app.js` and `src\input.css` hold the external frontend script and Tailwind source stylesheet.
 - `public\typing-core.js` holds the pure scoring and text rules shared by the app and the unit tests.
-- `public\dictation.js` holds the dictation feature; it loads before `app.js`, which creates it.
+- `public\dictation.js` and `public\recall.js` hold the two study tools; they load before `app.js`, which creates them.
 - `npm run build` compiles Tailwind to `public\styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src\input.css`, `public\index.html`, `public\app.js` or `public\dictation.js` change. CI fails if it is out of date.
 - `public\vendor\lucide.min.js` is the pinned, self-hosted Lucide script.
 - `public\favicon.svg` is the browser-tab icon.

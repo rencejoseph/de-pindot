@@ -1,12 +1,11 @@
 const { test, expect } = require("@playwright/test");
-const { openApp, trackPageErrors } = require("./helpers");
+const { openApp, trackPageErrors, openStudyTool } = require("./helpers");
 
 const panel = (page) => page.locator("#dictation-panel");
 const wordInputs = (page) => page.locator(".dictation-word-input");
 
 async function openDictation(page) {
-  await page.locator("#dictation-toggle").click();
-  await expect(panel(page)).toBeVisible();
+  await openStudyTool(page, "dictation");
   await expect(page.getByRole("button", { name: "New set" })).toBeEnabled();
 }
 
@@ -181,7 +180,7 @@ test.describe("dictation", () => {
     await openApp(page, { language: "en" });
     const firstWord = await page.locator("#word-display .word").first().textContent();
     await page.keyboard.type(firstWord[0]);
-    await expect(page.locator("#dictation-toggle")).toBeDisabled();
+    await expect(page.locator("#study-toggle")).toBeDisabled();
 
     await page.locator("#restart-button").click();
     await openDictation(page);
@@ -195,7 +194,7 @@ test.describe("dictation", () => {
 
   test("works in Filipino", async ({ page }) => {
     await openApp(page, { language: "fil" });
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     await expect(page.locator("#dictation-title")).toHaveText("Pagdidikta");
     await expect(panel(page)).toContainText("Wala pang set");
     await expect(page.getByRole("button", { name: "Bagong set" })).toBeVisible();
@@ -227,7 +226,7 @@ test.describe("dictation sample sets", () => {
 
   test("adding a sample makes an editable copy ready for recording", async ({ page }) => {
     await openApp(page, { language: "fil" });
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     await expect(panel(page).locator("[data-sample-id]:visible").first()).toContainText("Mga Bahagi ng Katawan");
 
     await page.getByRole("button", { name: "Idagdag ang Mga Kulay sa mga set ko" }).click();
@@ -251,7 +250,7 @@ test.describe("dictation sample sets", () => {
 test.describe("dictation on a phone @mobile", () => {
   test("a learner can practice with the on-screen keyboard", async ({ page }) => {
     await openApp(page, { language: "en" });
-    await page.locator("#dictation-toggle").tap();
+    await openStudyTool(page, "dictation", { tap: true });
     await page.getByRole("button", { name: "New set" }).tap();
     await page.locator("#dictation-title-input").fill("Phone");
     await wordInputs(page).first().fill("ñino");

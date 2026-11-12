@@ -62,6 +62,7 @@ function createDictation(app) {
         results: null,
     };
     let recording = null;
+    let lastRenderedScreen = null;
     let advanceTimer = null;
     const player = new Audio();
     const practiceAudioUrls = new Map();
@@ -653,6 +654,9 @@ function createDictation(app) {
         else if (state.screen === "practice" && state.practice) content = renderPractice();
         else if (state.screen === "results" && state.results) content = renderResults();
         else content = renderList();
+        // Animate only when the screen changes, not on every re-render.
+        if (state.screen !== lastRenderedScreen) content.classList.add("screen-enter");
+        lastRenderedScreen = state.screen;
         view.replaceChildren(content);
         panel.classList.toggle("is-practicing", state.screen === "practice" && state.practice?.phase !== "start");
 

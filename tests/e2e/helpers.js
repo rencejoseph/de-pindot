@@ -44,4 +44,19 @@ function trackPageErrors(page) {
   return errors;
 }
 
-module.exports = { openApp, waitForOnlineWordList, displayedWords, trackPageErrors };
+/** Opens a study tool from the Study hub (header Study button, then its card). */
+async function openStudyTool(page, tool, { tap = false } = {}) {
+  const press = (locator) => (tap ? locator.tap() : locator.click());
+  await press(page.locator("#study-toggle"));
+  await press(page.locator(`#study-open-${tool}`));
+  await expect(page.locator(`#${tool}-panel`)).toBeVisible();
+}
+
+/** Opens the keyboard tester from the Settings menu. */
+async function openKeyboardTester(page) {
+  await page.locator("#settings-toggle").click();
+  await page.locator("#keyboard-tester-toggle").click();
+  await expect(page.locator("#keyboard-tester-panel")).toBeVisible();
+}
+
+module.exports = { openApp, waitForOnlineWordList, displayedWords, trackPageErrors, openStudyTool, openKeyboardTester };

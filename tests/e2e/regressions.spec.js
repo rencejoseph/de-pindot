@@ -1,7 +1,7 @@
 // Regression tests for the issues found in the November 2026 QA review.
 // Each test names the finding it guards (see the PR that added this file).
 const { test, expect } = require("@playwright/test");
-const { openApp, displayedWords, trackPageErrors } = require("./helpers");
+const { openApp, displayedWords, trackPageErrors, openStudyTool, openKeyboardTester } = require("./helpers");
 
 async function wordMode15(page) {
   await page.locator("#mode-toggle").click();
@@ -133,29 +133,29 @@ test.describe("robustness", () => {
 });
 
 test.describe("guide and panels", () => {
-  test("guide has 7 steps on desktop, including the keyboard tester", async ({ page }) => {
+  test("guide has 6 steps, including the study tools", async ({ page }) => {
     await page.goto("/");
     await page.locator(".tour-language[data-language='en']").click();
-    await expect(page.locator(".tour-count")).toHaveText("1 of 7");
+    await expect(page.locator(".tour-count")).toHaveText("1 of 6");
     const titles = [];
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 6; step++) {
       titles.push(await page.locator("#tour-title").textContent());
       await page.locator(".tour-next").click();
     }
-    expect(titles).toContain("Keyboard tester");
-    expect(titles).toContain("Study with dictation");
+    expect(titles).toContain("Study tools");
+    expect(titles).toContain("Progress and settings");
     await expect(page.locator("#tour")).toBeHidden();
   });
 
   test("dictation and keyboard tester close with an X button", async ({ page }) => {
     await openApp(page, { language: "en" });
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     const closeDictation = page.locator("#dictation-close");
     await expect(closeDictation).toHaveAccessibleName("Close dictation practice");
     await expect(closeDictation).toHaveText("");
     await closeDictation.click();
     await expect(page.locator("#dictation-panel")).toBeHidden();
-    await page.locator("#keyboard-tester-toggle").click();
+    await openKeyboardTester(page);
     const closeTester = page.locator("#keyboard-tester-close");
     await expect(closeTester).toHaveAccessibleName("Close keyboard tester");
     await closeTester.click();
@@ -207,7 +207,7 @@ test.describe("test controls and navigation", () => {
     await page.locator("#tour-replay").click();
     await expect(page.locator(".tour-language[data-language='fil']")).toBeVisible();
     await page.locator(".tour-language[data-language='fil']").click();
-    await expect(page.locator(".tour-count")).toHaveText("1 sa 7");
+    await expect(page.locator(".tour-count")).toHaveText("1 sa 6");
     await expect(page.locator("html")).toHaveAttribute("lang", "fil");
   });
 
@@ -216,7 +216,7 @@ test.describe("test controls and navigation", () => {
     const home = page.locator("#home-link");
     await expect(home).toHaveAccessibleName("de-pindot: back to a new typing test");
 
-    await page.locator("#dictation-toggle").click();
+    await openStudyTool(page, "dictation");
     await home.click();
     await expect(page.locator("#dictation-panel")).toBeHidden();
     await expect(page.locator("#test-panel")).toBeVisible();
@@ -255,5 +255,211 @@ test.describe("touch screens @mobile", () => {
     await page.locator("#focus-toggle").tap();
     await page.locator("#focus-exit").tap();
     expect(await style("#focus-toggle")).toEqual(untouched);
+  });
+});
+
+test.describe("header: Study, Progress, Settings", () => {
+  test("the header has four buttons, and Study opens the study hub", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#header-actions > button:visible, #header-actions > div > button:visible")).toHaveCount(4);
+
+    const study = page.locator("#study-toggle");
+    await expect(study).toHaveAttribute("aria-expanded", "false");
+    await study.click();
+    await expect(page.locator("#study-panel")).toBeVisible();
+    await expect(study).toHaveAttribute("aria-expanded", "true");
+
+    await page.locator("#study-open-dictation").click();
+    await expect(page.locator("#dictation-panel")).toBeVisible();
+    // Study stays marked as open inside a study tool.
+    await expect(study).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#dictation-close").click();
+    await expect(page.locator("#test-panel")).toBeVisible();
+    await expect(study).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("Settings has a key sound switch", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await page.locator("#settings-toggle").click();
+    const sound = page.getByRole("switch", { name: "Key sound" });
+    await expect(sound).toHaveAttribute("aria-checked", "false");
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-checked", "true");
+    expect(await page.evaluate(() => localStorage.getItem("de-pindot-key-sound"))).toBe("true");
+  });
+
+  test("the theme button in the header switches dark and light mode", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const theme = page.locator("#header-actions > #theme-toggle");
+    await expect(theme).toHaveAccessibleName("Switch to light mode");
+    await theme.click();
+    await expect(page.locator("body")).toHaveClass(/light-mode/);
+    await expect(theme).toHaveAccessibleName("Switch to dark mode");
+    expect(await page.evaluate(() => localStorage.getItem("de-pindot-theme"))).toBe("light");
+  });
+
+  test("the keyboard tester opens from Settings and returns focus there", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await openKeyboardTester(page);
+    await expect(page.locator("#settings-menu")).toBeHidden();
+    await page.locator("#keyboard-tester-close").click();
+    await expect(page.locator("#keyboard-tester-panel")).toBeHidden();
+    await expect(page.locator("#settings-toggle")).toBeFocused();
+  });
+});
+
+test.describe("word lists don't flash", () => {
+  // Slow down the word-list download so a second redraw would be visible.
+  async function slowWordLists(page) {
+    await page.route("**/api/words/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.continue();
+    });
+  }
+
+  test("reloading keeps the first words shown", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#wordlist-status")).toContainText("Using the English word list");
+    await slowWordLists(page);
+    await page.reload();
+    await expect(page.locator("#word-display .word").first()).toBeVisible();
+    const first = await displayedWords(page);
+    await page.waitForTimeout(1200);
+    expect(await displayedWords(page)).toEqual(first);
+  });
+
+  test("switching language draws the words once", async ({ page }) => {
+    await slowWordLists(page);
+    await openApp(page, { language: "en" });
+    // Let both lists (the current one and the preloaded other one) arrive.
+    await page.waitForTimeout(1600);
+    await page.locator("#language-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fil");
+    const first = await displayedWords(page);
+    await page.waitForTimeout(1200);
+    expect(await displayedWords(page)).toEqual(first);
+    // And they come from the full Filipino list, not the small built-in one.
+    await expect(page.locator("#wordlist-status")).toContainText("1,130");
+  });
+});
+
+test.describe("focus mode", () => {
+  test("leaving focus mode during a test leaves no scrollbars", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await page.locator("#focus-toggle").click();
+    await expect(page.locator("body")).toHaveClass(/focus-mode/);
+    const words = await displayedWords(page);
+    await page.keyboard.type(`${words.slice(0, 3).join(" ")} `);
+    await expect(page.locator("body")).toHaveClass(/is-typing/);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("body")).not.toHaveClass(/focus-mode/);
+    await page.waitForTimeout(600); // let the controls finish sliding
+    const overflow = await page.evaluate(() => ({
+      x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    }));
+    expect(overflow.x).toBeLessThanOrEqual(0);
+    expect(overflow.y).toBeLessThanOrEqual(0);
+    const restart = await page.locator("#restart-button").boundingBox();
+    const viewport = await page.locator("#typing-viewport").boundingBox();
+    expect(restart.x + restart.width).toBeLessThanOrEqual(viewport.x + viewport.width + 1);
+  });
+});
+
+test.describe("motion", () => {
+  test("panels and new words animate in, unless reduced motion is on", async ({ browser }) => {
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await openApp(page, { language: "en" });
+      await page.locator("#study-toggle").click();
+      const panelAnimations = await page.locator("#study-panel").evaluate((panel) => panel.getAnimations().length);
+      await page.locator("#study-close").click();
+      await page.locator("#restart-button").click();
+      const wordAnimations = await page.locator("#word-display").evaluate((display) => display.getAnimations().length);
+      if (reducedMotion === "reduce") {
+        expect(panelAnimations + wordAnimations).toBe(0);
+      } else {
+        expect(panelAnimations).toBeGreaterThan(0);
+        expect(wordAnimations).toBeGreaterThan(0);
+      }
+      await context.close();
+    }
+  });
+});
+
+test.describe("results fit the screen", () => {
+  async function finishShortTest(page, { mobile = false } = {}) {
+    const press = (locator) => (mobile ? locator.tap() : locator.click());
+    await press(page.locator("#mode-toggle"));
+    for (let i = 0; i < 3; i++) await press(page.locator("#word-count-setting"));
+    const words = await displayedWords(page);
+    if (mobile) {
+      await page.locator("#typing-frame").tap();
+      await page.keyboard.insertText(words.join(" "));
+    } else {
+      await page.keyboard.type(words.join(" "));
+    }
+    await expect(page.locator("#results-panel")).toBeVisible();
+  }
+
+  for (const [width, height] of [[1366, 768], [1280, 720]]) {
+    test(`a ${width}x${height} laptop shows all results without scrolling`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height } });
+      const page = await context.newPage();
+      await openApp(page, { language: "en" });
+      await finishShortTest(page);
+      const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      expect(scroll).toBeLessThanOrEqual(0);
+      await context.close();
+    });
+  }
+
+  test("Enter starts a new test from the results; Space doesn't", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await finishShortTest(page);
+    await page.keyboard.press("Space"); // a reflexive space after the last word
+    await expect(page.locator("#results-panel")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#test-panel")).toBeVisible();
+    await expect(page.locator("#results-panel")).toBeHidden();
+  });
+});
+
+test.describe("results on a small phone @mobile", () => {
+  test("Try again is visible, inside the panel, with nothing overlapping", async ({ browser }) => {
+    const { devices } = require("@playwright/test");
+    for (const language of ["fil", "en"]) {
+      const context = await browser.newContext({ ...devices["iPhone SE"] });
+      const page = await context.newPage();
+      await openApp(page, { language });
+      await page.locator("#mode-toggle").tap();
+      for (let i = 0; i < 3; i++) await page.locator("#word-count-setting").tap();
+      const words = await displayedWords(page);
+      await page.locator("#typing-frame").tap();
+      await page.keyboard.insertText(words.join(" "));
+      await expect(page.locator("#results-panel")).toBeVisible();
+      // The phone keyboard closes so it doesn't cover the results.
+      await expect(page.locator("#typing-input")).not.toBeFocused();
+      const layout = await page.evaluate(() => {
+        const panel = document.getElementById("results-panel").getBoundingClientRect();
+        const button = document.getElementById("results-restart-button").getBoundingClientRect();
+        const boxes = [...document.querySelectorAll("#results-panel p, #results-panel dt, #results-panel dd, #results-panel h2")]
+          .map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0);
+        let overlaps = 0;
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i];
+            const b = boxes[j];
+            const nested = (x, y) => x.left <= y.left && x.right >= y.right && x.top <= y.top && x.bottom >= y.bottom;
+            if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1 && !nested(a, b) && !nested(b, a)) overlaps++;
+          }
+        }
+        return { inside: button.right <= panel.right, visible: button.bottom <= innerHeight, overlaps };
+      });
+      expect(layout, language).toEqual({ inside: true, visible: true, overlaps: 0 });
+      await context.close();
+    }
   });
 });

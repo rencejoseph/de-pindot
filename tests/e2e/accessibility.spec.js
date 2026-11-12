@@ -1,11 +1,13 @@
 // Automated WCAG 2 A/AA checks (axe-core) on every screen, in both themes.
 const { test, expect } = require("@playwright/test");
 const path = require("node:path");
-const { openApp, displayedWords } = require("./helpers");
+const { openApp, displayedWords, openStudyTool, openKeyboardTester } = require("./helpers");
 
 const axePath = path.join(path.dirname(require.resolve("axe-core")), "axe.min.js");
 
 async function violations(page) {
+  // Entrance animations fade content in; measure contrast once they finish.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
   await page.addScriptTag({ path: axePath });
   return page.evaluate(async () => {
     const result = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] });
@@ -27,12 +29,37 @@ for (const theme of ["dark", "light"]) {
       progress: async () => page.locator("#progress-toggle").click(),
       keyboardTester: async () => {
         await page.locator("#progress-back-button").click();
-        await page.locator("#keyboard-tester-toggle").click();
+        await openKeyboardTester(page);
+      },
+      settings: async () => {
+        await page.locator("#keyboard-tester-close").click();
+        await page.locator("#settings-toggle").click();
+        await expect(page.locator("#settings-menu")).toBeVisible();
+      },
+      study: async () => {
+        await page.keyboard.press("Escape");
+        await page.locator("#study-toggle").click();
+        await expect(page.locator("#study-panel")).toBeVisible();
       },
       dictation: async () => {
-        await page.locator("#keyboard-tester-close").click();
-        await page.locator("#dictation-toggle").click();
+        await page.locator("#study-open-dictation").click();
         await page.getByRole("button", { name: "New set" }).click();
+      },
+      recallEditor: async () => {
+        await page.locator("#dictation-close").click();
+        await page.locator("#study-toggle").click();
+        await page.locator("#study-open-recall").click();
+        await page.getByRole("button", { name: "New topic" }).click();
+        await page.locator("#recall-notes-input").fill("Photosynthesis happens in leaves with chlorophyll and sunlight.");
+        await expect(page.locator("#recall-panel .recall-chip").first()).toBeVisible();
+      },
+      recallResults: async () => {
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await page.getByRole("button", { name: "Practice the sample topic The Water Cycle" }).click();
+        await page.getByRole("button", { name: "Hide notes and start" }).click();
+        await page.locator("#recall-answer").fill("evaporation and clouds");
+        await page.getByRole("button", { name: "Check" }).click();
+        await expect(page.locator("#recall-score")).toBeVisible();
       },
     };
     for (const [name, open] of Object.entries(screens)) {

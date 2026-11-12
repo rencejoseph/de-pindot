@@ -285,8 +285,7 @@
 
         .light-mode #restart-button:focus,
         .light-mode #results-restart-button:focus,
-        .light-mode #typing-viewport:focus,
-        .light-mode #theme-toggle:focus {
+        .light-mode #typing-viewport:focus {
             --tw-ring-color: var(--app-accent-ring);
         }
 
@@ -366,7 +365,6 @@
             border-color: var(--app-accent);
         }
 
-        .light-mode #key-sound-toggle,
         .light-mode #focus-exit {
             color: var(--app-accent);
         }
@@ -479,22 +477,6 @@
             top: 1rem;
             right: 1rem;
             z-index: 30;
-        }
-
-        .light-mode #theme-toggle .moon-icon {
-            display: block;
-        }
-
-        #theme-toggle .moon-icon {
-            display: none;
-        }
-
-        #theme-toggle .sun-icon {
-            display: block;
-        }
-
-        .light-mode #theme-toggle .sun-icon {
-            display: none;
         }
 
         body {
@@ -616,36 +598,28 @@
             }
         }
 
-        #header-actions > #dictation-toggle,
-        #header-actions > #keyboard-tester-toggle,
+        #header-actions > #study-toggle,
         #header-actions > #progress-toggle,
-        #header-actions > #key-sound-toggle,
         #header-actions > #settings-container > #settings-toggle,
         #header-actions > #theme-toggle {
             color: #d4d4d8 !important;
         }
 
-        body.light-mode #header-actions > #dictation-toggle,
-        body.light-mode #header-actions > #keyboard-tester-toggle,
+        body.light-mode #header-actions > #study-toggle,
         body.light-mode #header-actions > #progress-toggle,
-        body.light-mode #header-actions > #key-sound-toggle,
         body.light-mode #header-actions > #settings-container > #settings-toggle,
         body.light-mode #header-actions > #theme-toggle {
             color: #52525b !important;
         }
 
         @media (hover: hover) {
-            #header-actions > #dictation-toggle:hover,
-            #header-actions > #keyboard-tester-toggle:hover,
+            #header-actions > #study-toggle:hover,
             #header-actions > #progress-toggle:hover,
-            #header-actions > #key-sound-toggle:hover,
             #header-actions > #settings-container > #settings-toggle:hover,
-            #header-actions > #theme-toggle:hover,
-            body.light-mode #header-actions > #dictation-toggle:hover,
-            body.light-mode #header-actions > #keyboard-tester-toggle:hover,
+            body.light-mode #header-actions > #study-toggle:hover,
             body.light-mode #header-actions > #progress-toggle:hover,
-            body.light-mode #header-actions > #key-sound-toggle:hover,
             body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
+            #header-actions > #theme-toggle:hover,
             body.light-mode #header-actions > #theme-toggle:hover {
                 background-color: var(--app-accent-soft) !important;
                 color: var(--app-accent-hover) !important;
@@ -663,8 +637,8 @@
         #typing-viewport:focus,
         #results-restart-button:focus,
         #settings-menu select:focus,
-        #dictation-toggle:focus,
-        #keyboard-tester-toggle:focus,
+        #study-toggle:focus,
+        #settings-menu button:focus,
         #keyboard-tester-panel :focus {
             --tw-ring-color: var(--app-accent-ring) !important;
         }
@@ -1864,4 +1838,422 @@
 #practice-content-toggle[aria-expanded="true"] {
     background-color: var(--app-accent-soft) !important;
     color: var(--app-accent-hover) !important;
+}
+
+/* ---------- Settings menu rows (sound, dark mode, keyboard tester) ---------- */
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    color: #e4e4e7;
+}
+
+.settings-row:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+@media (hover: hover) {
+    .settings-row:hover:not(:disabled) {
+        background-color: #3f3f46;
+    }
+
+    .light-mode .settings-row:hover:not(:disabled) {
+        background-color: #f4f4f5;
+    }
+}
+
+.light-mode .settings-row {
+    color: #27272a;
+}
+
+/* An on/off switch drawn after the label; the button's aria-checked drives it. */
+.settings-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background-color: #52525b;
+    transition: background-color 0.15s ease;
+}
+
+.settings-switch::after {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: #fff;
+    transition: transform 0.15s ease;
+}
+
+[aria-checked="true"] > .settings-switch {
+    background-color: var(--app-accent);
+}
+
+[aria-checked="true"] > .settings-switch::after {
+    transform: translateX(1rem);
+}
+
+.light-mode .settings-switch {
+    background-color: #a1a1aa;
+}
+
+.light-mode [aria-checked="true"] > .settings-switch {
+    background-color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-switch,
+    .settings-switch::after {
+        transition: none;
+    }
+}
+
+/* ---------- Study hub ---------- */
+
+#study-panel h2 {
+    color: var(--app-accent);
+}
+
+.light-mode #study-panel {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.light-mode #study-panel .text-zinc-400 {
+    color: #52525b;
+}
+
+#header-actions > #study-toggle.is-active {
+    background-color: var(--app-accent-soft) !important;
+    color: var(--app-accent-hover) !important;
+}
+
+.study-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.75rem;
+    background-color: rgb(24 24 27 / 0.3);
+    padding: 1rem 1.125rem;
+    text-align: left;
+}
+
+@media (hover: hover) {
+    .study-card:hover {
+        border-color: var(--app-accent);
+    }
+}
+
+.study-card:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+.light-mode .study-card {
+    border-color: #d4d4d8;
+    background-color: #fafafa;
+}
+
+.study-card-icon {
+    color: var(--app-accent);
+}
+
+.study-card-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.study-card-text {
+    font-size: 0.875rem;
+    color: #a1a1aa;
+}
+
+.light-mode .study-card-text {
+    color: #52525b;
+}
+
+/* ---------- Recall ---------- */
+
+#recall-panel h2 {
+    color: var(--app-accent);
+}
+
+.light-mode #recall-panel {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.light-mode #recall-panel .text-zinc-400 {
+    color: #52525b;
+}
+
+/* While typing from memory, give the answer box the space. */
+#recall-panel.is-practicing #recall-description {
+    display: none;
+}
+
+.recall-muted {
+    color: #a1a1aa;
+}
+
+.light-mode .recall-muted {
+    color: #52525b;
+}
+
+.recall-error {
+    color: #fb7185;
+}
+
+.light-mode .recall-error {
+    color: #be123c;
+}
+
+.recall-card {
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.5rem;
+    background-color: rgb(24 24 27 / 0.3);
+    padding: 0.75rem 1rem;
+}
+
+.light-mode .recall-card {
+    border-color: #d4d4d8;
+    background-color: #fafafa;
+}
+
+.recall-answer {
+    min-height: 12rem;
+    line-height: 1.6;
+}
+
+.recall-score {
+    color: var(--app-accent);
+}
+
+/* Key-term chips: toggles in the editor, and found/missed labels in results. */
+.recall-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.25rem;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: #e4e4e7;
+}
+
+.light-mode .recall-chip {
+    border-color: #a1a1aa;
+    color: #27272a;
+}
+
+.recall-chip.is-selected {
+    border-color: var(--app-accent);
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+.light-mode .recall-chip.is-selected {
+    color: var(--app-accent-hover);
+}
+
+.recall-chip.is-found {
+    border-color: var(--app-accent);
+    color: var(--app-accent-hover);
+}
+
+.light-mode .recall-chip.is-found {
+    color: var(--app-accent-hover);
+}
+
+.recall-chip.is-missed {
+    border-color: #f43f5e;
+    color: #fda4af;
+}
+
+.light-mode .recall-chip.is-missed {
+    color: #be123c;
+}
+
+@media (hover: hover) {
+    button.recall-chip:hover {
+        border-color: var(--app-accent);
+    }
+}
+
+.recall-got-it {
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: #d4d4d8;
+}
+
+.light-mode .recall-got-it {
+    color: #3f3f46;
+}
+
+#recall-panel :focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+/* Key terms highlighted in the notes. */
+.recall-mark {
+    border-radius: 0.2rem;
+    padding: 0 0.1rem;
+    background-color: var(--app-accent-soft);
+    color: inherit;
+}
+
+.recall-mark.is-found {
+    background-color: var(--app-accent-soft);
+    box-shadow: inset 0 -2px 0 var(--app-accent);
+}
+
+.recall-mark.is-missed {
+    background-color: rgb(244 63 94 / 0.18);
+    box-shadow: inset 0 -2px 0 #f43f5e;
+}
+
+/* The theme button shows the mode it switches to: a sun in dark mode, a
+   moon in light mode. */
+#theme-toggle .moon-icon,
+.light-mode #theme-toggle .sun-icon {
+    display: none;
+}
+
+#theme-toggle .sun-icon,
+.light-mode #theme-toggle .moon-icon {
+    display: block;
+}
+
+/* ---------- Entrance animations ----------
+   Panels, menus and screens fade in with a slight rise instead of snapping.
+   An animation runs whenever an element goes from display:none to shown,
+   so these need no JavaScript. Only opacity and transform are animated,
+   which the browser can do without re-laying out the page. */
+
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes enter-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes menu-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#results-panel,
+#progress-panel,
+#study-panel,
+#dictation-panel,
+#recall-panel,
+#keyboard-tester-panel,
+.screen-enter {
+    animation: enter-rise 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Coming back from a panel or from focus mode. */
+#test-panel,
+body:not(.focus-mode) header,
+body:not(.focus-mode) footer {
+    animation: enter-fade 200ms ease-out;
+}
+
+body.focus-mode #typing-frame {
+    animation: enter-rise 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#settings-menu,
+#practice-content-menu {
+    animation: menu-pop 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#settings-menu {
+    transform-origin: top right;
+}
+
+#practice-content-menu {
+    transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #results-panel,
+    #progress-panel,
+    #study-panel,
+    #dictation-panel,
+    #recall-panel,
+    #keyboard-tester-panel,
+    .screen-enter,
+    #test-panel,
+    body:not(.focus-mode) header,
+    body:not(.focus-mode) footer,
+    body.focus-mode #typing-frame,
+    #settings-menu,
+    #practice-content-menu {
+        animation: none;
+    }
+}
+
+/* ---------- Results: fit the window ----------
+   The whole results screen should fit a laptop window without scrolling,
+   and Try again (top right) is always in view. */
+body.showing-results main {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-height: 860px) {
+    #result-wpm-chart {
+        max-height: 9rem;
+    }
+}
+
+@media (max-height: 740px) {
+    #result-wpm-chart {
+        max-height: 7.5rem;
+    }
+}
+
+/* The word-list status line isn't needed while reading results. */
+body.showing-results footer {
+    display: none;
 }

@@ -59,3 +59,69 @@ test("splitWords splits on any whitespace", () => {
   assert.deepEqual(core.splitWords("  one\ttwo\n\nthree  "), ["one", "two", "three"]);
   assert.deepEqual(core.splitWords("   "), []);
 });
+
+// ---------- Recall ----------
+
+test("foldText ignores case, accents and curly quotes", () => {
+  assert.equal(core.foldText("Niño’s CAFÉ"), "nino's cafe");
+});
+
+test("tokenize keeps hyphenated words and drops punctuation", () => {
+  assert.deepEqual(core.tokenize("Araw-araw, ang Water-Cycle! (2 times)"), ["araw-araw", "ang", "water-cycle", "2", "times"]);
+});
+
+test("wordsMatch accepts English plurals and endings", () => {
+  assert.ok(core.wordsMatch("planet", "planets"));
+  assert.ok(core.wordsMatch("berries", "berry"));
+  assert.ok(core.wordsMatch("evaporate", "evaporated"));
+  assert.ok(core.wordsMatch("melt", "melting"));
+  assert.ok(!core.wordsMatch("planet", "plant"));
+});
+
+test("wordsMatch accepts common Filipino word forms", () => {
+  assert.ok(core.wordsMatch("kain", "kumain"));
+  assert.ok(core.wordsMatch("kain", "kinain"));
+  assert.ok(core.wordsMatch("kain", "kakain"));
+  assert.ok(core.wordsMatch("aral", "mag-aral"));
+  assert.ok(core.wordsMatch("laro", "naglaro"));
+  assert.ok(core.wordsMatch("tubig", "tubig"));
+  assert.ok(!core.wordsMatch("bundok", "bulkan"));
+});
+
+test("findRecalledTerms checks every word of a multi-word term", () => {
+  const result = core.findRecalledTerms(
+    ["evaporation", "water vapor", "asteroid belt", "Niño"],
+    "Water turns into VAPOR by evaporation. El nino.",
+  );
+  assert.deepEqual(result.recalled, ["evaporation", "water vapor", "Niño"]);
+  assert.deepEqual(result.missed, ["asteroid belt"]);
+});
+
+test("findRecalledTerms finds nothing in an empty answer", () => {
+  assert.deepEqual(core.findRecalledTerms(["ugat"], "   "), { recalled: [], missed: ["ugat"] });
+});
+
+test("suggestKeyTerms prefers uncommon words and skips stop words", () => {
+  const notes = "Plants make food in the leaves. Photosynthesis needs sunlight, water and air. "
+    + "Photosynthesis happens in the leaves because of chlorophyll.";
+  const common = new Set(["plants", "make", "food", "leaves", "water", "needs", "happens"]);
+  const { candidates, suggested } = core.suggestKeyTerms(notes, common);
+  assert.deepEqual(suggested, ["photosynthesis", "sunlight", "chlorophyll"]);
+  assert.ok(candidates.includes("leaves"));
+  assert.ok(!candidates.includes("because"));
+  assert.ok(!candidates.includes("the"));
+});
+
+test("suggestKeyTerms treats forms of everyday words as everyday words", () => {
+  const { suggested } = core.suggestKeyTerms("The plant makes glucose and absorbs light.", new Set(["make", "absorb", "plant", "light"]));
+  assert.deepEqual(suggested, ["glucose"]);
+});
+
+test("wordsMatch accepts other forms of a long word, not look-alikes", () => {
+  assert.ok(core.wordsMatch("evaporation", "evaporates"));
+  assert.ok(core.wordsMatch("condensation", "condense"));
+  assert.ok(core.wordsMatch("precipitation", "precipitate"));
+  assert.ok(!core.wordsMatch("transpiration", "transportation"));
+  assert.ok(!core.wordsMatch("planet", "plant"));
+  assert.ok(!core.wordsMatch("bundok", "bunga"));
+});

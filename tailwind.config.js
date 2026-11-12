@@ -5,7 +5,7 @@ module.exports = {
   future: {
     hoverOnlyWhenSupported: true,
   },
-  content: ["./public/index.html", "./public/app.js", "./public/dictation.js"],
+  content: ["./public/index.html", "./public/app.js", "./public/dictation.js", "./public/recall.js"],
   safelist: ["font-mono", "font-sans", "font-serif"],
   theme: {
     extend: {},
