@@ -469,12 +469,14 @@ test.describe("installed iPhone app @mobile", () => {
     // An iPhone 15 running the installed app: 393x852, with 59 px reserved at
     // the top (Dynamic Island) and 34 px at the bottom (home bar). Headless
     // Chromium can't produce real safe-area values, so the padding they turn
-    // into is applied directly.
+    // into is applied directly. The top is 1.8 times the inset (106 px), as
+    // the iOS-only rule in input.css sets it to keep the header out of the
+    // blur iOS 26 draws below the status bar.
     const context = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     await openApp(page, { language: "fil" });
     await page.evaluate(() => {
-      for (const [side, size] of [["top", "59px"], ["bottom", "34px"], ["left", "16px"], ["right", "16px"]]) {
+      for (const [side, size] of [["top", "106px"], ["bottom", "34px"], ["left", "16px"], ["right", "16px"]]) {
         document.body.style.setProperty(`padding-${side}`, size, "important");
       }
     });
@@ -484,8 +486,26 @@ test.describe("installed iPhone app @mobile", () => {
       footerBottom: document.querySelector("footer").getBoundingClientRect().bottom,
     }));
     expect(layout.overflow).toBeLessThanOrEqual(0);
-    expect(layout.headerTop).toBeGreaterThanOrEqual(59);
+    expect(layout.headerTop).toBeGreaterThanOrEqual(106);
     expect(layout.footerBottom).toBeLessThanOrEqual(852 - 34);
     await context.close();
+  });
+
+  test("on iOS, the installed app keeps the header below the status-bar blur", async ({ page }) => {
+    // Chromium can't match the iOS-only @supports rule, so check it is there.
+    await openApp(page, { language: "fil" });
+    const ruleText = await page.evaluate(() => {
+      const found = [];
+      const walk = (rules) => {
+        for (const rule of rules) {
+          if (rule.cssRules) walk(rule.cssRules);
+          if (rule.conditionText && rule.conditionText.includes("-webkit-touch-callout")) found.push(rule.cssText);
+        }
+      };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules);
+      return found.join("\n");
+    });
+    expect(ruleText).toContain("safe-area-inset-top");
+    expect(ruleText).toContain("1.8");
   });
 });
