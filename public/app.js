@@ -82,8 +82,9 @@
         const studyPanel = document.getElementById("study-panel");
         // Panels shown in place of the typing test. Closing one returns to the
         // last non-overlay panel (the test or its results).
-        const overlayPanelIds = ["progress-panel", "keyboard-tester-panel", "study-panel", "dictation-panel"];
-        const studyPanelIds = ["study-panel", "dictation-panel"];
+        const recallPanel = document.getElementById("recall-panel");
+        const overlayPanelIds = ["progress-panel", "keyboard-tester-panel", "study-panel", "dictation-panel", "recall-panel"];
+        const studyPanelIds = ["study-panel", "dictation-panel", "recall-panel"];
         const dictationClose = document.getElementById("dictation-close");
         const keyboardTesterToggle = document.getElementById("keyboard-tester-toggle");
         const keyboardTesterClose = document.getElementById("keyboard-tester-close");
@@ -277,6 +278,63 @@
                 tourStep: (current, total) => `${current} of ${total}`,
                 tourLanguageChoiceTitle: "Choose your language",
                 study: "Study",
+                recall: "Recall",
+                closeRecall: "Close recall practice",
+                recallDescription: "Type everything you remember about a topic, then compare it with your notes. Topics are saved on this device only.",
+                recallTopicsHeading: "Your topics",
+                recallNewTopic: "New topic",
+                recallEmpty: "No topics yet. Paste your notes for a topic, or start from a sample below.",
+                recallTermCount: (count) => (count === 1 ? "1 key term" : `${count} key terms`),
+                recallLastScore: (recalled, total) => `last ${recalled}/${total}`,
+                recallEditTopic: (title) => `Edit ${title}`,
+                recallPracticeTopic: (title) => `Practice ${title}`,
+                recallSamplesHeading: "Sample topics",
+                recallSamplesHelp: "Try recall with a ready-made topic, or add one to your topics to change it.",
+                recallOtherSamples: (languageName, count) => `Samples in ${languageName} (${count})`,
+                recallAddSampleLabel: (title) => `Add ${title} to my topics`,
+                recallPracticeSample: (title) => `Practice the sample topic ${title}`,
+                recallSampleAdded: (title) => `Added “${title}” to your topics.`,
+                recallEditorNew: "New recall topic",
+                recallEditorEdit: "Edit recall topic",
+                recallTitleLabel: "Topic",
+                recallTitlePlaceholder: "e.g. The water cycle",
+                recallNotesLabel: "Your notes",
+                recallNotesHelp: "Paste or type what you want to remember. You can copy text from a PDF, or from a photo of your notes with Google Lens or Live Text.",
+                recallTermsLabel: "Key terms",
+                recallTermsHelp: "The app looks for these in what you remember. Tap a word to include it or leave it out, or add your own below.",
+                recallTermsEmpty: "Suggestions appear here as you add notes.",
+                recallSelectedCount: (count) => `${count} selected`,
+                recallAddTermLabel: "Add a key term (one or more words)",
+                recallNeedTitle: "Give the topic a name.",
+                recallNeedNotes: "Add your notes.",
+                recallNeedTerms: "Choose at least one key term.",
+                recallTooManyTerms: (max) => `A topic can have up to ${max} key terms.`,
+                recallTopicLimit: "You can save up to 50 topics.",
+                recallStorageError: "Couldn't save on this device. Try freeing up some storage.",
+                recallSaved: (title) => `Saved “${title}”.`,
+                recallDeleted: "Topic deleted.",
+                recallDeleteConfirm: (title) => `Delete “${title}”?`,
+                recallDelete: "Delete topic",
+                recallReadFirst: "Read your notes. When you're ready, hide them and type everything you remember.",
+                recallStart: "Hide notes and start",
+                recallBackToTopics: "Back to topics",
+                recallPrompt: (count) => `Type everything you remember about this topic, in your own words. There ${count === 1 ? "is 1 key term" : `are ${count} key terms`} to find.`,
+                recallAnswerLabel: "What you remember",
+                recallAnswerPlaceholder: "Start typing. The order doesn't matter.",
+                recallStats: (words, time) => `${words} ${words === 1 ? "word" : "words"} · ${time}`,
+                recallCheck: "Check",
+                recallNeedAnswer: "Type what you remember first.",
+                recallScore: (recalled, total) => `You recalled ${recalled} of ${total} key terms`,
+                recallAllFound: "You found every key term. Excellent!",
+                recallKeepGoing: "Read your notes again, paying attention to the missed terms, then try again.",
+                recallHistory: (list) => `Your scores: ${list}`,
+                recallFoundHeading: "Recalled",
+                recallMissedHeading: "Missed",
+                recallGotIt: "I got this",
+                recallGotItLabel: (term) => `Count “${term}” as recalled`,
+                recallNotesHeading: "Your notes",
+                recallAnswerHeading: "What you wrote",
+                recallTryAgain: "Try again",
                 openStudy: "Open study tools",
                 closeStudy: "Close study tools",
                 studyDescription: "Learn by typing. Everything you make here stays on this device.",
@@ -547,6 +605,63 @@
                 tourStep: (current, total) => `${current} sa ${total}`,
                 tourLanguageChoiceTitle: "Pumili ng wika",
                 study: "Mag-aral",
+                recall: "Pag-alala",
+                closeRecall: "Isara ang pagsasanay sa pag-alala",
+                recallDescription: "I-type ang lahat ng naaalala mo tungkol sa isang paksa, saka ihambing ito sa iyong mga tala. Sa device na ito lang naka-save ang mga paksa.",
+                recallTopicsHeading: "Ang mga paksa mo",
+                recallNewTopic: "Bagong paksa",
+                recallEmpty: "Wala pang paksa. I-paste ang iyong mga tala para sa isang paksa, o magsimula sa isang halimbawa sa ibaba.",
+                recallTermCount: (count) => `${count} mahalagang salita`,
+                recallLastScore: (recalled, total) => `huli ${recalled}/${total}`,
+                recallEditTopic: (title) => `I-edit ang ${title}`,
+                recallPracticeTopic: (title) => `Magsanay sa ${title}`,
+                recallSamplesHeading: "Mga halimbawang paksa",
+                recallSamplesHelp: "Subukan ang pag-alala gamit ang isang handang paksa, o idagdag ito sa mga paksa mo para baguhin.",
+                recallOtherSamples: (languageName, count) => `Mga halimbawa sa ${languageName} (${count})`,
+                recallAddSampleLabel: (title) => `Idagdag ang ${title} sa mga paksa ko`,
+                recallPracticeSample: (title) => `Magsanay sa halimbawang paksa na ${title}`,
+                recallSampleAdded: (title) => `Naidagdag ang “${title}” sa mga paksa mo.`,
+                recallEditorNew: "Bagong paksa sa pag-alala",
+                recallEditorEdit: "I-edit ang paksa",
+                recallTitleLabel: "Paksa",
+                recallTitlePlaceholder: "hal. Mga bahagi ng halaman",
+                recallNotesLabel: "Ang iyong mga tala",
+                recallNotesHelp: "I-paste o i-type ang gusto mong matandaan. Puwede mong kopyahin ang teksto mula sa PDF, o mula sa larawan ng iyong mga tala gamit ang Google Lens o Live Text.",
+                recallTermsLabel: "Mahahalagang salita",
+                recallTermsHelp: "Hahanapin ito ng app sa naaalala mo. Pindutin ang salita para isama o alisin ito, o magdagdag ng sarili mo sa ibaba.",
+                recallTermsEmpty: "Lalabas dito ang mga mungkahi habang nagdadagdag ka ng tala.",
+                recallSelectedCount: (count) => `${count} ang napili`,
+                recallAddTermLabel: "Magdagdag ng mahalagang salita (isa o higit pang salita)",
+                recallNeedTitle: "Bigyan ng pangalan ang paksa.",
+                recallNeedNotes: "Idagdag ang iyong mga tala.",
+                recallNeedTerms: "Pumili ng kahit isang mahalagang salita.",
+                recallTooManyTerms: (max) => `Hanggang ${max} mahalagang salita lang ang puwede sa isang paksa.`,
+                recallTopicLimit: "Hanggang 50 paksa lang ang puwedeng i-save.",
+                recallStorageError: "Hindi ma-save sa device na ito. Subukang magbakante ng storage.",
+                recallSaved: (title) => `Na-save ang “${title}”.`,
+                recallDeleted: "Nabura ang paksa.",
+                recallDeleteConfirm: (title) => `Burahin ang “${title}”?`,
+                recallDelete: "Burahin ang paksa",
+                recallReadFirst: "Basahin ang iyong mga tala. Kapag handa ka na, itago ang mga ito at i-type ang lahat ng naaalala mo.",
+                recallStart: "Itago ang tala at magsimula",
+                recallBackToTopics: "Bumalik sa mga paksa",
+                recallPrompt: (count) => `I-type ang lahat ng naaalala mo tungkol sa paksang ito, sa sarili mong mga salita. May ${count} mahalagang salitang hahanapin.`,
+                recallAnswerLabel: "Ang naaalala mo",
+                recallAnswerPlaceholder: "Magsimulang mag-type. Hindi mahalaga ang pagkakasunod-sunod.",
+                recallStats: (words, time) => `${words} salita · ${time}`,
+                recallCheck: "Suriin",
+                recallNeedAnswer: "I-type muna ang naaalala mo.",
+                recallScore: (recalled, total) => `Naalala mo ang ${recalled} sa ${total} mahalagang salita`,
+                recallAllFound: "Nakuha mo ang lahat ng mahahalagang salita. Napakahusay!",
+                recallKeepGoing: "Basahin muli ang iyong mga tala, lalo na ang mga hindi nakuha, saka subukang muli.",
+                recallHistory: (list) => `Ang mga iskor mo: ${list}`,
+                recallFoundHeading: "Naalala",
+                recallMissedHeading: "Hindi nakuha",
+                recallGotIt: "Nakuha ko ito",
+                recallGotItLabel: (term) => `Ibilang ang “${term}” bilang naalala`,
+                recallNotesHeading: "Ang iyong mga tala",
+                recallAnswerHeading: "Ang isinulat mo",
+                recallTryAgain: "Subukang muli",
                 openStudy: "Buksan ang mga gamit sa pag-aaral",
                 closeStudy: "Isara ang mga gamit sa pag-aaral",
                 studyDescription: "Matuto habang nagta-type. Sa device na ito lang naka-save ang lahat ng gagawin mo rito.",
@@ -1513,6 +1628,7 @@
         function setActivePanel(panelId) {
             const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
             const wasDictation = activePanelId === "dictation-panel";
+            const wasRecall = activePanelId === "recall-panel";
             if (!overlayPanelIds.includes(panelId)) {
                 previousPanelId = panelId;
             }
@@ -1524,6 +1640,13 @@
             keyboardTesterPanel.classList.toggle("hidden", panelId !== "keyboard-tester-panel");
             dictationPanel.classList.toggle("hidden", panelId !== "dictation-panel");
             studyPanel.classList.toggle("hidden", panelId !== "study-panel");
+            recallPanel.classList.toggle("hidden", panelId !== "recall-panel");
+            if (wasRecall && panelId !== "recall-panel") {
+                recall.hide();
+            } else if (!wasRecall && panelId === "recall-panel") {
+                typingInput.blur();
+                recall.show();
+            }
             if (wasDictation && panelId !== "dictation-panel") {
                 dictation.hide();
             } else if (!wasDictation && panelId === "dictation-panel") {
@@ -2363,6 +2486,13 @@
             document.getElementById("study-dictation-title").textContent = text.dictation;
             document.getElementById("study-dictation-text").textContent = text.studyDictationText;
             document.getElementById("study-passages-hint").textContent = text.studyPassagesHint;
+            document.getElementById("study-recall-title").textContent = text.recall;
+            document.getElementById("study-recall-text").textContent = text.studyRecallText;
+            document.getElementById("recall-title").textContent = text.recall;
+            document.getElementById("recall-description").textContent = text.recallDescription;
+            document.getElementById("recall-close").setAttribute("aria-label", text.closeRecall);
+            document.getElementById("recall-close").title = text.closeRecall;
+            recall.updateLanguage();
             dictationClose.setAttribute("aria-label", text.closeDictation);
             dictationClose.title = text.closeDictation;
             dictation.updateLanguage();
@@ -3174,6 +3304,8 @@
         });
         document.getElementById("study-close").addEventListener("click", closeStudyPanel);
         document.getElementById("study-open-dictation").addEventListener("click", () => setActivePanel("dictation-panel"));
+        document.getElementById("study-open-recall").addEventListener("click", () => setActivePanel("recall-panel"));
+        document.getElementById("recall-close").addEventListener("click", closeStudyPanel);
         dictationClose.addEventListener("click", closeStudyPanel);
         keyboardTesterReset.addEventListener("click", resetKeyboardTesterStats);
         keyboardLayoutSelect.addEventListener("change", () => {
@@ -3301,6 +3433,13 @@
         wordCountSetting.addEventListener("click", (event) => {
             targetWordCount = cycleValue(durations, targetWordCount);
             resetFromControl(event, { keepWords: true });
+        });
+        const recall = createRecall({
+            text: () => language[currentLanguage],
+            language: () => currentLanguage,
+            languageName: (code) => language[code].name,
+            storage,
+            commonWords: () => new Set([...wordBanks.en, ...wordBanks.fil].map((word) => typingCore.foldText(word))),
         });
         const dictation = createDictation({
             text: () => language[currentLanguage],

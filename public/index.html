@@ -246,8 +246,25 @@
                         <span id="study-dictation-title" class="study-card-title"></span>
                         <span id="study-dictation-text" class="study-card-text"></span>
                     </button>
+                    <button id="study-open-recall" type="button" class="study-card" aria-describedby="study-recall-text">
+                        <i class="study-card-icon h-6 w-6" data-lucide="brain" aria-hidden="true"></i>
+                        <span id="study-recall-title" class="study-card-title"></span>
+                        <span id="study-recall-text" class="study-card-text"></span>
+                    </button>
                 </div>
                 <p id="study-passages-hint" class="mt-5 text-sm text-zinc-400"></p>
+            </section>
+
+            <section id="recall-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="recall-title">
+                <div class="mb-6 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 id="recall-title" class="text-2xl font-bold text-emerald-400"></h2>
+                        <p id="recall-description" class="mt-2 text-sm text-zinc-400"></p>
+                    </div>
+                    <button id="recall-close" type="button" class="panel-close"><i class="h-5 w-5" data-lucide="x" aria-hidden="true"></i></button>
+                </div>
+                <p id="recall-status" class="hidden mb-4 text-sm" role="status" aria-live="polite"></p>
+                <div id="recall-view"></div>
             </section>
 
             <section id="dictation-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="dictation-title">
@@ -346,6 +363,7 @@
     <script src="/vendor/lucide.min.js" defer></script>
     <script src="/typing-core.js" defer></script>
     <script src="/dictation.js" defer></script>
+    <script src="/recall.js" defer></script>
     <script src="/app.js" defer></script>
 </body>
 </html>

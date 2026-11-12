@@ -43,6 +43,22 @@ for (const theme of ["dark", "light"]) {
         await page.locator("#study-open-dictation").click();
         await page.getByRole("button", { name: "New set" }).click();
       },
+      recallEditor: async () => {
+        await page.locator("#dictation-close").click();
+        await page.locator("#study-toggle").click();
+        await page.locator("#study-open-recall").click();
+        await page.getByRole("button", { name: "New topic" }).click();
+        await page.locator("#recall-notes-input").fill("Photosynthesis happens in leaves with chlorophyll and sunlight.");
+        await expect(page.locator("#recall-panel .recall-chip").first()).toBeVisible();
+      },
+      recallResults: async () => {
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await page.getByRole("button", { name: "Practice the sample topic The Water Cycle" }).click();
+        await page.getByRole("button", { name: "Hide notes and start" }).click();
+        await page.locator("#recall-answer").fill("evaporation and clouds");
+        await page.getByRole("button", { name: "Check" }).click();
+        await expect(page.locator("#recall-score")).toBeVisible();
+      },
     };
     for (const [name, open] of Object.entries(screens)) {
       await open();

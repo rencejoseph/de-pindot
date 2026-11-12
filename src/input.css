@@ -1981,3 +1981,149 @@
 .light-mode .study-card-text {
     color: #52525b;
 }
+
+/* ---------- Recall ---------- */
+
+#recall-panel h2 {
+    color: var(--app-accent);
+}
+
+.light-mode #recall-panel {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.light-mode #recall-panel .text-zinc-400 {
+    color: #52525b;
+}
+
+/* While typing from memory, give the answer box the space. */
+#recall-panel.is-practicing #recall-description {
+    display: none;
+}
+
+.recall-muted {
+    color: #a1a1aa;
+}
+
+.light-mode .recall-muted {
+    color: #52525b;
+}
+
+.recall-error {
+    color: #fb7185;
+}
+
+.light-mode .recall-error {
+    color: #be123c;
+}
+
+.recall-card {
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.5rem;
+    background-color: rgb(24 24 27 / 0.3);
+    padding: 0.75rem 1rem;
+}
+
+.light-mode .recall-card {
+    border-color: #d4d4d8;
+    background-color: #fafafa;
+}
+
+.recall-answer {
+    min-height: 12rem;
+    line-height: 1.6;
+}
+
+.recall-score {
+    color: var(--app-accent);
+}
+
+/* Key-term chips: toggles in the editor, and found/missed labels in results. */
+.recall-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.25rem;
+    border: 1px solid #52525b;
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: #e4e4e7;
+}
+
+.light-mode .recall-chip {
+    border-color: #a1a1aa;
+    color: #27272a;
+}
+
+.recall-chip.is-selected {
+    border-color: var(--app-accent);
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+.light-mode .recall-chip.is-selected {
+    color: var(--app-accent-hover);
+}
+
+.recall-chip.is-found {
+    border-color: var(--app-accent);
+    color: var(--app-accent-hover);
+}
+
+.light-mode .recall-chip.is-found {
+    color: var(--app-accent-hover);
+}
+
+.recall-chip.is-missed {
+    border-color: #f43f5e;
+    color: #fda4af;
+}
+
+.light-mode .recall-chip.is-missed {
+    color: #be123c;
+}
+
+@media (hover: hover) {
+    button.recall-chip:hover {
+        border-color: var(--app-accent);
+    }
+}
+
+.recall-got-it {
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: #d4d4d8;
+}
+
+.light-mode .recall-got-it {
+    color: #3f3f46;
+}
+
+#recall-panel :focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+/* Key terms highlighted in the notes. */
+.recall-mark {
+    border-radius: 0.2rem;
+    padding: 0 0.1rem;
+    background-color: var(--app-accent-soft);
+    color: inherit;
+}
+
+.recall-mark.is-found {
+    background-color: var(--app-accent-soft);
+    box-shadow: inset 0 -2px 0 var(--app-accent);
+}
+
+.recall-mark.is-missed {
+    background-color: rgb(244 63 94 / 0.18);
+    box-shadow: inset 0 -2px 0 #f43f5e;
+}
