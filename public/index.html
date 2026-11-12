@@ -156,40 +156,43 @@
                 <i class="h-5 w-5" data-lucide="minimize" aria-hidden="true"></i>
             </button>
 
-            <section id="results-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-6 sm:p-8" aria-labelledby="results-title">
-                <h2 id="results-title" class="mb-6 text-2xl font-bold text-emerald-400"></h2>
-                <div class="grid grid-cols-2 gap-5 sm:grid-cols-4">
-                    <div><p id="result-wpm-label" class="text-sm text-zinc-400"></p><p id="result-wpm" class="text-3xl font-bold"></p></div>
-                    <div><p id="result-accuracy-label" class="text-sm text-zinc-400"></p><p class="text-3xl font-bold"><span id="result-accuracy"></span>%</p></div>
-                    <div><p id="result-errors-label" class="text-sm text-zinc-400"></p><p id="result-errors" class="text-3xl font-bold"></p></div>
-                    <div><p id="result-words-label" class="text-sm text-zinc-400"></p><p id="result-words" class="text-3xl font-bold"></p></div>
+            <section id="results-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-4 sm:p-6" aria-labelledby="results-title">
+                <div class="mb-4 flex items-center justify-between gap-3">
+                    <h2 id="results-title" class="min-w-0 text-xl font-bold text-emerald-400 sm:text-2xl"></h2>
+                    <button id="results-restart-button" type="button" class="rounded-md bg-emerald-500 px-3 py-2 text-sm font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:px-4 sm:text-base inline-flex shrink-0 items-center gap-2">
+                        <i class="h-4 w-4" data-lucide="rotate-ccw" aria-hidden="true"></i>
+                        <span id="results-restart-label"></span>
+                    </button>
                 </div>
-                <aside class="mt-6 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                    <h3 id="coaching-title" class="font-semibold text-emerald-400"></h3>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2 min-[420px]:grid-cols-4 sm:gap-5">
+                    <div><p id="result-wpm-label" class="text-xs text-zinc-400 sm:text-sm"></p><p id="result-wpm" class="text-2xl font-bold sm:text-3xl"></p></div>
+                    <div><p id="result-accuracy-label" class="text-xs text-zinc-400 sm:text-sm"></p><p class="text-2xl font-bold sm:text-3xl"><span id="result-accuracy"></span>%</p></div>
+                    <div><p id="result-errors-label" class="text-xs text-zinc-400 sm:text-sm"></p><p id="result-errors" class="text-2xl font-bold sm:text-3xl"></p></div>
+                    <div><p id="result-words-label" class="text-xs text-zinc-400 sm:text-sm"></p><p id="result-words" class="text-2xl font-bold sm:text-3xl"></p></div>
+                </div>
+                <aside class="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 sm:p-4">
+                    <h3 id="coaching-title" class="text-sm font-semibold sm:text-base"></h3>
                     <p id="coaching-tip" class="mt-1 text-sm text-zinc-300"></p>
                 </aside>
-                <div class="mt-8">
-                    <h3 id="result-chart-title" class="mb-3 text-lg font-semibold"></h3>
+                <div class="mt-4">
+                    <h3 id="result-chart-title" class="mb-2 text-sm font-semibold sm:text-base"></h3>
                     <div id="result-chart-container" class="rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 sm:p-4">
                         <div id="result-chart-legend" class="mb-2 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-400">
                             <span class="inline-flex items-center gap-2"><span class="h-0.5 w-4 bg-emerald-400"></span><span id="result-chart-speed-label"></span></span>
                             <span class="inline-flex items-center gap-2"><span class="w-4 border-t border-dashed border-zinc-400"></span><span id="result-chart-average-label"></span></span>
                             <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-400"></span><span id="result-chart-peak-label"></span></span>
                         </div>
-                        <svg id="result-wpm-chart" class="h-56 w-full" viewBox="0 0 640 250" role="img"></svg>
+                        <svg id="result-wpm-chart" class="block h-auto max-h-56 w-full" viewBox="0 0 640 250" role="img"></svg>
                     </div>
                 </div>
-                <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    <div><p id="result-raw-wpm-label" class="text-sm text-zinc-400"></p><p id="result-raw-wpm" class="text-2xl font-bold"></p></div>
-                    <div><p id="result-peak-wpm-label" class="text-sm text-zinc-400"></p><p id="result-peak-wpm" class="text-2xl font-bold"></p></div>
-                    <div><p id="result-characters-label" class="text-sm text-zinc-400"></p><p id="result-characters" class="text-2xl font-bold"></p></div>
-                    <div><p id="result-error-rate-label" class="text-sm text-zinc-400"></p><p class="text-2xl font-bold"><span id="result-error-rate"></span>%</p></div>
-                </div>
-                <p class="mt-5 text-zinc-400"><span id="result-time-label"></span>: <span id="result-time" class="text-white"></span></p>
-                <p id="backend-status" class="mt-3 text-sm text-zinc-400" aria-live="polite"></p>
-                <button id="results-restart-button" type="button" class="mt-6 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
-                    <span id="results-restart-label"></span>
-                </button>
+                <dl class="mt-4 grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-5">
+                    <div><dt id="result-raw-wpm-label" class="text-xs text-zinc-400"></dt><dd id="result-raw-wpm" class="text-lg font-bold"></dd></div>
+                    <div><dt id="result-peak-wpm-label" class="text-xs text-zinc-400"></dt><dd id="result-peak-wpm" class="text-lg font-bold"></dd></div>
+                    <div><dt id="result-characters-label" class="text-xs text-zinc-400"></dt><dd id="result-characters" class="text-lg font-bold"></dd></div>
+                    <div><dt id="result-error-rate-label" class="text-xs text-zinc-400"></dt><dd class="text-lg font-bold"><span id="result-error-rate"></span>%</dd></div>
+                    <div><dt id="result-time-label" class="text-xs text-zinc-400"></dt><dd id="result-time" class="text-lg font-bold"></dd></div>
+                </dl>
+                <p id="backend-status" class="mt-3 text-xs text-zinc-400" aria-live="polite"></p>
             </section>
 
             <section id="progress-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="progress-title">

@@ -25,6 +25,8 @@ On touch screens, buttons don't keep a hover highlight after being tapped, and f
 
 Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
 
+When a test ends, the results screen puts **Try again** at the top, next to the title, and press **Enter** to start a new test (Space doesn't, so a reflexive space after the last word won't skip your results). The whole results screen fits a laptop window (1280×720 and up) without scrolling; on phones, Try again, the main numbers and the typing tip fit on the first screen, the on-screen keyboard closes, and the chart and detailed numbers follow below.
+
 ## How scores are calculated
 
 The formulas live in `public/typing-core.js` and have unit tests.

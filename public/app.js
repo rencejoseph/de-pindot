@@ -207,6 +207,7 @@
                 wordsCompleted: "Words completed",
                 time: "Time",
                 tryAgain: "Try again",
+                tryAgainShortcut: "Try again (Enter)",
                 progress: "View progress",
                 progressTitle: "Your progress",
                 progressDescription: "Your completed tests are saved only in this browser.",
@@ -535,6 +536,7 @@
                 wordsCompleted: "Mga natapos na salita",
                 time: "Oras",
                 tryAgain: "Subukan muli",
+                tryAgainShortcut: "Subukan muli (Enter)",
                 progress: "Tingnan ang progreso",
                 progressTitle: "Iyong progreso",
                 progressDescription: "Sa browser na ito lamang naka-save ang iyong mga pagsusulit.",
@@ -2594,6 +2596,7 @@
             document.getElementById("restart-button").setAttribute("aria-label", text.restart);
             document.getElementById("restart-button").title = text.restart;
             document.getElementById("results-restart-button").setAttribute("aria-label", text.tryAgain);
+            document.getElementById("results-restart-button").title = text.tryAgainShortcut;
             document.getElementById("typing-viewport").setAttribute("aria-label", text.wordsToType);
             document.getElementById("wordlist-status").textContent = text.footer;
             updateKeyboardTesterToggle();
@@ -3087,6 +3090,11 @@
                 : language[currentLanguage].historySaveError;
             if (focusMode) setFocusMode(false);
             setActivePanel("results-panel");
+            // Close the on-screen keyboard, which would otherwise cover half
+            // the results on a phone, and bring the top of the results (with
+            // Try again) into view.
+            typingInput.blur();
+            if (resultsPanel.getBoundingClientRect().top < 0) resultsPanel.scrollIntoView({ block: "start" });
             renderProgress();
         }
 
@@ -3311,6 +3319,12 @@
             }
             if (event.key === "Escape" && focusMode) {
                 setFocusMode(false);
+                return;
+            }
+            if (activePanelId === "results-panel" && event.key === "Enter" && !event.repeat
+                && !(event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA", "A"].includes(event.target.tagName))) {
+                event.preventDefault();
+                resetTest();
                 return;
             }
             if (activePanelId !== "test-panel") return;

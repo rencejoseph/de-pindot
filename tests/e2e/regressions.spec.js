@@ -388,3 +388,78 @@ test.describe("motion", () => {
     }
   });
 });
+
+test.describe("results fit the screen", () => {
+  async function finishShortTest(page, { mobile = false } = {}) {
+    const press = (locator) => (mobile ? locator.tap() : locator.click());
+    await press(page.locator("#mode-toggle"));
+    for (let i = 0; i < 3; i++) await press(page.locator("#word-count-setting"));
+    const words = await displayedWords(page);
+    if (mobile) {
+      await page.locator("#typing-frame").tap();
+      await page.keyboard.insertText(words.join(" "));
+    } else {
+      await page.keyboard.type(words.join(" "));
+    }
+    await expect(page.locator("#results-panel")).toBeVisible();
+  }
+
+  for (const [width, height] of [[1366, 768], [1280, 720]]) {
+    test(`a ${width}x${height} laptop shows all results without scrolling`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height } });
+      const page = await context.newPage();
+      await openApp(page, { language: "en" });
+      await finishShortTest(page);
+      const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      expect(scroll).toBeLessThanOrEqual(0);
+      await context.close();
+    });
+  }
+
+  test("Enter starts a new test from the results; Space doesn't", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await finishShortTest(page);
+    await page.keyboard.press("Space"); // a reflexive space after the last word
+    await expect(page.locator("#results-panel")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#test-panel")).toBeVisible();
+    await expect(page.locator("#results-panel")).toBeHidden();
+  });
+});
+
+test.describe("results on a small phone @mobile", () => {
+  test("Try again is visible, inside the panel, with nothing overlapping", async ({ browser }) => {
+    const { devices } = require("@playwright/test");
+    for (const language of ["fil", "en"]) {
+      const context = await browser.newContext({ ...devices["iPhone SE"] });
+      const page = await context.newPage();
+      await openApp(page, { language });
+      await page.locator("#mode-toggle").tap();
+      for (let i = 0; i < 3; i++) await page.locator("#word-count-setting").tap();
+      const words = await displayedWords(page);
+      await page.locator("#typing-frame").tap();
+      await page.keyboard.insertText(words.join(" "));
+      await expect(page.locator("#results-panel")).toBeVisible();
+      // The phone keyboard closes so it doesn't cover the results.
+      await expect(page.locator("#typing-input")).not.toBeFocused();
+      const layout = await page.evaluate(() => {
+        const panel = document.getElementById("results-panel").getBoundingClientRect();
+        const button = document.getElementById("results-restart-button").getBoundingClientRect();
+        const boxes = [...document.querySelectorAll("#results-panel p, #results-panel dt, #results-panel dd, #results-panel h2")]
+          .map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0);
+        let overlaps = 0;
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i];
+            const b = boxes[j];
+            const nested = (x, y) => x.left <= y.left && x.right >= y.right && x.top <= y.top && x.bottom >= y.bottom;
+            if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1 && !nested(a, b) && !nested(b, a)) overlaps++;
+          }
+        }
+        return { inside: button.right <= panel.right, visible: button.bottom <= innerHeight, overlaps };
+      });
+      expect(layout, language).toEqual({ inside: true, visible: true, overlaps: 0 });
+      await context.close();
+    }
+  });
+});

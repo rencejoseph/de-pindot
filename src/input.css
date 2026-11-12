@@ -2232,3 +2232,28 @@ body.focus-mode #typing-frame {
         animation: none;
     }
 }
+
+/* ---------- Results: fit the window ----------
+   The whole results screen should fit a laptop window without scrolling,
+   and Try again (top right) is always in view. */
+body.showing-results main {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-height: 860px) {
+    #result-wpm-chart {
+        max-height: 9rem;
+    }
+}
+
+@media (max-height: 740px) {
+    #result-wpm-chart {
+        max-height: 7.5rem;
+    }
+}
+
+/* The word-list status line isn't needed while reading results. */
+body.showing-results footer {
+    display: none;
+}
