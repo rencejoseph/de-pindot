@@ -17,11 +17,15 @@ The header has four buttons, the same on phones and computers: **Study** (the st
 
 Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
 
-On touch screens, buttons don't keep a hover highlight after being tapped, and focus rings appear only when navigating with a keyboard.
+On touch screens, buttons don't keep a hover highlight after being tapped, focus rings appear only when navigating with a keyboard, and every button is at least 44 × 44 px. Menus stay inside the screen and scroll on their own when they are taller than the space below them, and every screen opens at its top. With large text (up to 200%) or a very narrow window, the header buttons and the controls row wrap onto more lines instead of being cut off.
+
+On a phone held sideways, the instructions and word-list line are hidden and the typing area is shorter, and while typing only the countdown, Restart and the words remain, so the words stay above the on-screen keyboard.
+
+A running test **pauses** when you switch to another app or tab or lock the screen, and on touch screens when the keyboard is closed by tapping elsewhere: the clock stops and a "Paused" note appears over the words. Tap the words or keep typing to continue; time spent paused isn't counted, so a test is never finished (and saved) while nobody is typing.
 
 Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
 
-When a test ends, the results screen puts **Try again** at the top, next to the title, and press **Enter** to start a new test (Space doesn't, so a reflexive space after the last word won't skip your results). The whole results screen fits a laptop window (1280×720 and up) without scrolling; on phones, Try again, the main numbers and the typing tip fit on the first screen, the on-screen keyboard closes, and the chart and detailed numbers follow below.
+When a test ends, the results screen puts **Try again** at the top, next to the title, and press **Enter** to start a new test (Space doesn't, so a reflexive space after the last word won't skip your results). The whole results screen fits a laptop window (1280×720 and up), and phones held upright down to iPhone SE size, without scrolling; the on-screen keyboard closes when results appear.
 
 ## How scores are calculated
 
@@ -32,6 +36,7 @@ The formulas live in `public/typing-core.js` and have unit tests.
 - **Accuracy**: correct key presses divided by all key presses, rounded down, so any mistake shows below 100%.
 - Times under one second count as one second. Timed tests use the browser's monotonic clock, so changing the system clock mid-test has no effect.
 - Pasted or dragged-in text, and words replaced by a phone keyboard's suggestions, don't count as typing.
+- Phone keyboards that build up a word before committing it (Gboard, Samsung Keyboard and most Android keyboards) are scored letter by letter as the word is built: letters colour as you type, the timer starts on the first letter, and a typo you fix before pressing Space still counts as a mistake, as on a computer.
 - Curly quotes, long dashes, ellipses and non-breaking spaces in custom passages are converted to the plain characters a keyboard types, so text pasted from Word, Google Docs or a PDF can be typed exactly.
 
 Sessions are saved with a `metricsVersion`. Sessions from before November 2026, when WPM left out spaces and counted deleted letters, are removed when history loads, because their scores aren't comparable.
@@ -115,7 +120,8 @@ Open `http://localhost:5500`. `npm run serve` (`scripts/serve.js`) serves `publi
 The project has two test suites:
 
 - `tests/unit` uses Node's built-in test runner on `public/typing-core.js` (WPM, raw WPM, accuracy, text normalization, word-list validation, Recall matching) and on the word lists themselves (shape, duplicates, malformed words).
-- `tests/e2e` uses Playwright to drive the app in Chromium, served by `scripts/serve.js` under the production Content Security Policy. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, input handling on desktop and phones, dictation and Recall, the installable app (manifest, icons, offline use, the Install row), regression tests for past issues, key sound timing, layout checks, and an axe-core WCAG A/AA scan of every screen in both themes.
+- `tests/e2e` uses Playwright to drive the app in Chromium, served by `scripts/serve.js` under the production Content Security Policy. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, input handling on desktop and phones (including Android-style word composition), dictation and Recall, the installable app (manifest, icons, offline use, the Install row), regression tests for past issues, cross-device layout (phones upright and sideways, 200% text, touch target sizes, menus and pausing), key sound timing, and an axe-core WCAG A/AA scan of every screen in both themes.
+- `tests/e2e/browsers.spec.js` is a smoke test of every screen that CI also runs in Firefox and WebKit (Safari's engine, on desktop and as an iPhone). To run it locally, install those browsers and set `CROSS_BROWSER=1`: `npx playwright install firefox webkit`, then `CROSS_BROWSER=1 npx playwright test --project=firefox --project=webkit --project=webkit-iphone`.
 
 Install the browser once, then build and run everything:
 
@@ -127,7 +133,7 @@ npm test
 
 Playwright starts `scripts/serve.js` on port 5500 itself, or reuses one already running there. The offline service worker is blocked in tests except in `tests/e2e/pwa.spec.js`, so other tests always see the network.
 
-GitHub Actions runs the same checks on every push to `master` and every pull request (`.github/workflows/ci.yml`). If the end-to-end tests fail there, the run's **playwright-report** artifact contains screenshots and error details.
+GitHub Actions runs the same checks on every push to `master` and every pull request (`.github/workflows/ci.yml`), plus the Firefox and WebKit smoke test in a separate job that is reported but doesn't yet block merging. If the end-to-end tests fail there, the run's **playwright-report** artifact contains screenshots and error details.
 
 ## Security configuration
 
@@ -141,6 +147,6 @@ The site is static files in `public/`, deployed as a single Vercel project:
 
 - `public/index.html` is the page; `public/app.js`, `public/typing-core.js`, `public/dictation.js` and `public/recall.js` are its scripts, and `src/input.css` is the Tailwind source.
 - `npm run build` compiles Tailwind to `public/styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src/input.css`, `public/index.html`, `public/app.js`, `public/dictation.js` or `public/recall.js` change. CI fails if it is out of date.
-- `public/wordlists/` holds the word lists, `public/vendor/lucide.min.js` the pinned, self-hosted icon script, and `public/icons/`, `public/manifest.webmanifest` and `public/sw.js` the installable app.
+- `public/wordlists/` holds the word lists, `public/vendor/lucide-icons.js` the self-hosted icons (only the ~30 Lucide icons the app uses, 12 KB instead of the full 358 KB library; regenerate it with `npm run build:icons` after adding an icon, which a unit test checks), and `public/icons/`, `public/manifest.webmanifest` and `public/sw.js` the installable app.
 
 To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel builds the stylesheet with `npm run build`, serves `public/`, and applies the headers in `vercel.json`. Pushes to the production branch create production deployments; other branches and pull requests get preview deployments.

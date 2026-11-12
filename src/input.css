@@ -832,9 +832,12 @@
                 text-align: center;
             }
 
+            /* translate, not transform: the opening animation (menu-pop)
+               animates transform, and replacing this one sent the menu off
+               the right edge while it played, widening the page. */
             #practice-content-menu {
                 left: 50%;
-                transform: translateX(-50%);
+                translate: -50% 0;
             }
 
             #settings-menu {
@@ -2320,5 +2323,263 @@ body {
         body {
             padding-top: max(1rem, calc(env(safe-area-inset-top) * 1.8)) !important;
         }
+    }
+}
+
+/* ---------- Menus fit the window ----------
+   app.js (fitMenuToWindow) caps an open menu's height to the space below
+   it; the menu then scrolls on its own. */
+#settings-menu,
+#practice-content-menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* ---------- Paused test ----------
+   Shown over the words when a test pauses (page hidden, or the on-screen
+   keyboard closed). Taps go through to the typing input underneath. */
+.pause-notice {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    z-index: 3;
+    translate: -50% 0;
+    max-width: calc(100% - 1rem);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background-color: #27272a;
+    color: #e4e4e7;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+body.light-mode .pause-notice {
+    background-color: #e4e4e7;
+    color: #27272a;
+}
+
+body.is-paused .pause-notice {
+    opacity: 1;
+}
+
+/* ---------- Touch targets ----------
+   On touch screens every button is at least 44 x 44 px (Apple's and
+   Google's guideline), without making the icons bigger. */
+@media (pointer: coarse) {
+    #header-actions {
+        gap: 0;
+    }
+
+    #header-actions > button,
+    #header-actions #settings-toggle {
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0.625rem;
+    }
+
+    #mode-toggle,
+    #practice-content-toggle,
+    #focus-toggle,
+    #restart-button,
+    #duration-setting,
+    #word-count-setting {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    #language-toggle {
+        min-height: 2.75rem;
+    }
+
+    .dictation-primary,
+    .dictation-secondary,
+    .panel-close,
+    #progress-back-button,
+    #progress-clear-button,
+    #progress-language-filter {
+        min-height: 2.75rem;
+    }
+
+    .panel-close {
+        min-width: 2.75rem;
+    }
+}
+
+@media (pointer: coarse) and (max-width: 639px) {
+    #mode-toggle,
+    #practice-content-toggle,
+    #focus-toggle,
+    #restart-button {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    #duration-setting,
+    #word-count-setting {
+        width: 2.75rem;
+    }
+
+    #language-toggle {
+        height: 2.75rem;
+        padding: 0.375rem 2px;
+    }
+}
+
+/* ---------- Phones: large text and narrow screens ----------
+   With the browser's text size at 200%, or a page zoomed so far that the
+   screen is only about 320 px wide, the header buttons and the controls
+   row wrap onto more lines instead of being cut off. */
+@media (max-width: 639px) {
+    header {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: 0.75rem;
+        row-gap: 0.5rem;
+    }
+
+    #header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-left: auto;
+    }
+
+    #test-controls {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        row-gap: 0.5rem;
+    }
+}
+
+/* ---------- Phones held sideways ----------
+   A landscape phone is only about 360-430 px tall, and the on-screen
+   keyboard takes half of that. The instructions and word-list status are
+   hidden, the spacing is tightened and the typing area is shorter, so the
+   words stay visible above the keyboard. While typing, only the controls
+   row (countdown and Restart) and the words remain. */
+@media (orientation: landscape) and (max-height: 500px) {
+    body {
+        padding-top: max(0.75rem, env(safe-area-inset-top));
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    body > div {
+        gap: 0.75rem;
+    }
+
+    main {
+        margin-top: 0.75rem !important;
+        margin-bottom: 0 !important;
+    }
+
+    #instructions,
+    footer {
+        display: none;
+    }
+
+    #test-controls {
+        margin-bottom: 0.75rem;
+    }
+
+    #typing-viewport {
+        height: 6.5rem;
+    }
+
+    body.is-typing header {
+        display: none !important;
+    }
+
+    body.is-typing main {
+        margin-top: 0 !important;
+    }
+}
+
+/* ---------- Results on short phones ----------
+   Phones up to about 800 px tall (iPhone SE, most Android phones): tighter
+   spacing and a shorter chart, so the whole results screen fits without
+   scrolling. */
+@media (max-width: 639px) and (max-height: 820px) {
+    body.showing-results main {
+        margin-top: 0.25rem;
+        margin-bottom: 0;
+    }
+
+    body.showing-results > div {
+        gap: 0.75rem;
+    }
+
+    #results-panel {
+        padding: 0.75rem;
+    }
+
+    #results-panel > div:first-child {
+        margin-bottom: 0.5rem;
+    }
+
+    #results-panel > aside,
+    #results-panel > div.mt-4,
+    #results-panel > dl {
+        margin-top: 0.5rem;
+    }
+
+    #coaching-tip {
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+
+    #result-chart-title {
+        margin-bottom: 0.25rem;
+    }
+
+    #result-chart-container {
+        padding: 0.5rem;
+    }
+
+    #result-chart-legend {
+        margin-bottom: 0.25rem;
+        row-gap: 0.125rem;
+    }
+
+    #result-wpm-chart {
+        max-height: 6rem;
+    }
+
+    #results-panel > dl {
+        row-gap: 0.25rem;
+    }
+
+    #results-panel > dl dd {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+
+    #session-saved-status {
+        margin-top: 0.25rem;
+    }
+}
+
+@media (max-width: 639px) and (max-height: 700px) {
+    #result-wpm-chart {
+        max-height: 4rem;
+    }
+
+    #result-chart-title {
+        display: none;
+    }
+
+    body.showing-results > div {
+        gap: 0.5rem;
+    }
+
+    #results-panel > aside {
+        padding: 0.375rem 0.5rem;
     }
 }

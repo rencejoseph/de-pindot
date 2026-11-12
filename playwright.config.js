@@ -24,6 +24,22 @@ module.exports = defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
+    // Firefox and WebKit (Safari's engine) run a smoke test of every screen
+    // (tests/e2e/browsers.spec.js), only when CROSS_BROWSER is set: they
+    // need `npx playwright install firefox webkit`. CI runs them in their
+    // own job. The Chromium-only microphone flags and permission are left
+    // out for them.
+    ...(process.env.CROSS_BROWSER
+      ? [
+          ["firefox", devices["Desktop Firefox"]],
+          ["webkit", devices["Desktop Safari"]],
+          ["webkit-iphone", devices["iPhone 13"]],
+        ].map(([name, device]) => ({
+          name,
+          use: { ...device, launchOptions: {}, permissions: [] },
+          grep: /@cross-browser/,
+        }))
+      : []),
   ],
   webServer: {
     command: "node scripts/serve.js",

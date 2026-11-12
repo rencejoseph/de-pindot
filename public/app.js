@@ -61,6 +61,7 @@
         const wordCountSetting = document.getElementById("word-count-setting");
         const themeToggle = document.getElementById("theme-toggle");
         const languageToggle = document.getElementById("language-toggle");
+        const pauseNotice = document.getElementById("pause-notice");
         const settingsContainer = document.getElementById("settings-container");
         const settingsToggle = document.getElementById("settings-toggle");
         const settingsMenu = document.getElementById("settings-menu");
@@ -213,6 +214,7 @@
                 changeWordCount: (value) => `Change word count, currently ${value} words`,
                 restart: "Restart test",
                 instructionsTime: "Type the displayed words, then press Space to continue. The timer starts with your first key press.",
+                testPaused: "Paused. Tap the words or keep typing to continue.",
                 instructionsWords: (count) => `Type all ${count} words. Press Space after each word; testing ends when you finish the last word.`,
                 resultsTitle: "Test complete",
                 errors: "Errors",
@@ -544,6 +546,7 @@
                 changeWordCount: (value) => `Palitan ang bilang ng salita, kasalukuyang ${value}`,
                 restart: "Ulitin ang pagsusulit",
                 instructionsTime: "I-type ang mga salitang nakikita at pindutin ang Space para magpatuloy. Magsisimula ang oras sa unang letra.",
+                testPaused: "Naka-pause. I-tap ang mga salita o mag-type ulit para magpatuloy.",
                 instructionsWords: (count) => `I-type ang ${count} salita. Pindutin ang Space pagkatapos ng bawat salita; matatapos kapag na-type na ang lahat.`,
                 resultsTitle: "Tapos na!",
                 errors: "Mga mali",
@@ -838,6 +841,7 @@
         let keySoundBuffer = null;
         let keySoundBufferPromise = null;
         let startTime = null;
+        let pausedAt = null;
         let timerInterval = null;
         let isPlaying = false;
         let isFinished = false;
@@ -1106,6 +1110,17 @@
             }
         }
 
+        // The toggle's accessible name starts with the text it shows ("EN FIL"
+        // on phones, "English Filipino" on wider screens), so voice control
+        // users can say what they see (WCAG 2.5.3, Label in Name).
+        function updateLanguageToggleLabel() {
+            const text = language[currentLanguage];
+            const short = getComputedStyle(document.getElementById("language-en-short")).display !== "none";
+            const visible = short ? "EN FIL" : `${language.en.name} ${language.fil.name}`;
+            languageToggle.setAttribute("aria-label", `${visible}: ${text.switchLanguage} ${text.nextLanguage}`);
+            languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
+        }
+
         function setTheme(isLight) {
             document.body.classList.toggle("light-mode", isLight);
             document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#f4f4f5" : "#18181b");
@@ -1337,6 +1352,32 @@
                     if (performance.now() - pressedAt < 60) startKeySoundSource();
                 })
                 .catch((error) => console.warn("Could not resume keyboard audio:", error));
+        }
+
+        // Keeps an open menu inside the window: its edges stay 16 px from the
+        // sides, and a menu taller than the space below it (a phone held
+        // sideways, a zoomed-in desktop) scrolls on its own instead of
+        // running off the bottom of the screen.
+        function fitMenuToWindow(menu, { clampSides = false } = {}) {
+            const margin = 16;
+            menu.style.maxHeight = "";
+            menu.style.marginLeft = "";
+            // Measure without the opening animation's scale; setting it
+            // back restarts the animation, which only just began anyway.
+            menu.style.animation = "none";
+            let rect = menu.getBoundingClientRect();
+            if (clampSides) {
+                let shift = 0;
+                if (rect.left < margin) shift = margin - rect.left;
+                else if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
+                if (shift) {
+                    menu.style.marginLeft = `${Math.round(shift)}px`;
+                    rect = menu.getBoundingClientRect();
+                }
+            }
+            const room = Math.floor(window.innerHeight - Math.max(rect.top, 0) - margin);
+            if (rect.height > room) menu.style.maxHeight = `${Math.max(room, 96)}px`;
+            menu.style.animation = "";
         }
 
         function positionSettingsMenu() {
@@ -1704,6 +1745,7 @@
         }
 
         function setActivePanel(panelId) {
+            const previousActivePanelId = activePanelId;
             const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
             const wasDictation = activePanelId === "dictation-panel";
             const wasRecall = activePanelId === "recall-panel";
@@ -1719,6 +1761,9 @@
             dictationPanel.classList.toggle("hidden", panelId !== "dictation-panel");
             studyPanel.classList.toggle("hidden", panelId !== "study-panel");
             recallPanel.classList.toggle("hidden", panelId !== "recall-panel");
+            // Every screen opens at its top, with its title and close button
+            // in view, even when the previous one was scrolled down.
+            if (panelId !== previousActivePanelId) window.scrollTo(0, 0);
             if (wasRecall && panelId !== "recall-panel") {
                 recall.hide();
             } else if (!wasRecall && panelId === "recall-panel") {
@@ -2235,7 +2280,7 @@
             document.addEventListener("visibilitychange", handleKeyboardTesterVisibility);
             typingInput.blur();
             updateKeyboardTesterToggle();
-            (touchOnly ? keyboardTesterClose : keyboardCapture).focus();
+            (touchOnly ? keyboardTesterClose : keyboardCapture).focus({ preventScroll: true });
         }
 
         function deactivateKeyboardTester() {
@@ -2545,8 +2590,7 @@
             filipinoLanguageLabel.setAttribute("aria-current", String(currentLanguage === "fil"));
             document.getElementById("language-en-short").setAttribute("aria-current", String(currentLanguage === "en"));
             document.getElementById("language-fil-short").setAttribute("aria-current", String(currentLanguage === "fil"));
-            languageToggle.setAttribute("aria-label", `${text.switchLanguage} ${text.nextLanguage}`);
-            languageToggle.title = `${text.switchLanguage} ${text.nextLanguage}`;
+            updateLanguageToggleLabel();
             document.getElementById("results-title").textContent = text.resultsTitle;
             progressToggle.setAttribute("aria-label", text.progress);
             progressToggle.title = text.progress;
@@ -2767,7 +2811,31 @@
         // performance.now() is monotonic: it isn't affected by the system clock
         // being changed during a test.
         function elapsedSeconds() {
-            return startTime === null ? 0 : (performance.now() - startTime) / 1000;
+            if (startTime === null) return 0;
+            return ((pausedAt ?? performance.now()) - startTime) / 1000;
+        }
+
+        // A running test pauses when the page is hidden (another app, a
+        // locked screen, another tab) and, on touch screens, when the
+        // on-screen keyboard is closed by tapping elsewhere. Otherwise the
+        // clock kept running and a timed test finished, and was saved, while
+        // nobody was typing. The next key press resumes it; time spent paused
+        // isn't counted.
+        function pauseTest() {
+            if (!isPlaying || isFinished || pausedAt !== null) return;
+            pausedAt = performance.now();
+            clearInterval(timerInterval);
+            document.body.classList.add("is-paused");
+            pauseNotice.textContent = language[currentLanguage].testPaused;
+        }
+
+        function resumeTest() {
+            if (pausedAt === null) return;
+            startTime += performance.now() - pausedAt;
+            pausedAt = null;
+            document.body.classList.remove("is-paused");
+            pauseNotice.textContent = "";
+            timerInterval = setInterval(updateStats, 100);
         }
 
         function currentAccuracy() {
@@ -3114,6 +3182,9 @@
 
         function resetTest({ keepWords = false } = {}) {
             clearInterval(timerInterval);
+            pausedAt = null;
+            document.body.classList.remove("is-paused");
+            pauseNotice.textContent = "";
             currentWordIndex = 0;
             currentCharIndex = 0;
             correctChars = 0;
@@ -3162,6 +3233,7 @@
 
         function processTypingKey(key, shouldPlaySound = true) {
             if (isFinished) return;
+            resumeTest();
             // In a timed test, a key pressed after time is up (before the
             // next timer tick) ends the test instead of being counted.
             if (isPlaying && mode === "time" && elapsedSeconds() >= duration) {
@@ -3267,6 +3339,13 @@
             "insertLineBreak",
             "insertParagraph",
         ]);
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") pauseTest();
+        });
+        window.addEventListener("pagehide", pauseTest);
+        typingInput.addEventListener("blur", () => {
+            if (window.matchMedia("(pointer: coarse)").matches && activePanelId === "test-panel") pauseTest();
+        });
         typingInput.addEventListener("paste", (event) => event.preventDefault());
         typingInput.addEventListener("drop", (event) => event.preventDefault());
         typingInput.addEventListener("beforeinput", (event) => {
@@ -3284,8 +3363,10 @@
         });
         typingInput.addEventListener("input", (event) => {
             // Keyboards that compose text (many Android keyboards, and
-            // keyboards for some languages) are handled on compositionend.
-            if (event.isComposing) return;
+            // keyboards for some languages) are handled by the composition
+            // listeners below, including any input event that arrives
+            // between compositionstart and compositionend without isComposing.
+            if (event.isComposing || isComposingText) return;
             const inputType = event.inputType || "";
             const typedText = typingInput.value.replace(typingInputSentinel, "");
             resetTypingInput();
@@ -3295,26 +3376,45 @@
             if (typedText) playKeySound();
             typeText(typedText, false);
         });
-        // Keyboards that build up a word (composition) report each key press
-        // as an input event with isComposing; click on those, as they happen,
-        // and type the finished text silently when the word is committed.
-        // Committing a word repeats the last update with the same text, so
-        // click only when the word being built changes (a key was pressed).
+        // Keyboards that build up a word before committing it (composition:
+        // Gboard, Samsung Keyboard and most Android keyboards) report each key
+        // press as an input event with isComposing and the whole word so far.
+        // Each update is scored as it happens, as the difference from the
+        // previous one: new letters are typed, and a shorter word means
+        // Backspace. So letters colour as they are typed, the timer starts on
+        // the first letter, and a typo fixed before Space still counts.
+        // Committing the word repeats the last update, so it types nothing
+        // new unless the keyboard changed the word (an autocorrection), which
+        // is scored the same way.
         let compositionText = "";
+        let isComposingText = false;
+        function typeCompositionChange(text) {
+            const previous = [...compositionText];
+            const next = [...typingCore.normalizeTypable(text)];
+            let common = 0;
+            while (common < previous.length && common < next.length && previous[common] === next[common]) common++;
+            const removed = previous.length - common;
+            const added = next.slice(common);
+            if (removed > 0 || added.length > 0) playKeySound();
+            for (let i = 0; i < removed; i++) processTypingKey("Backspace", false);
+            for (const character of added) processTypingKey(character, false);
+            compositionText = next.join("");
+        }
         typingInput.addEventListener("compositionstart", () => {
             compositionText = "";
+            isComposingText = true;
         });
         typingInput.addEventListener("input", (event) => {
             if (!event.isComposing || activePanelId !== "test-panel" || isFinished) return;
-            const text = event.data ?? "";
-            if (text !== compositionText) playKeySound();
-            compositionText = text;
+            typeCompositionChange(typingInput.value.replace(typingInputSentinel, ""));
         });
         typingInput.addEventListener("compositionend", () => {
+            if (activePanelId === "test-panel" && !isFinished) {
+                typeCompositionChange(typingInput.value.replace(typingInputSentinel, ""));
+            }
             compositionText = "";
-            const typedText = typingInput.value.replace(typingInputSentinel, "");
+            isComposingText = false;
             resetTypingInput();
-            typeText(typedText, false);
         });
 
         window.addEventListener("keydown", (event) => {
@@ -3384,6 +3484,7 @@
             if (opening) renderContentPicker();
             practiceContentMenu.classList.toggle("hidden", !opening);
             practiceContentToggle.setAttribute("aria-expanded", String(opening));
+            if (opening) fitMenuToWindow(practiceContentMenu, { clampSides: true });
         });
         document.getElementById("content-form").addEventListener("submit", saveContentFromEditor);
         document.getElementById("content-load-select").addEventListener("change", (event) => {
@@ -3485,10 +3586,16 @@
             const isOpening = settingsMenu.classList.contains("hidden");
             if (isOpening) positionSettingsMenu();
             settingsMenu.classList.toggle("hidden", !isOpening);
+            if (isOpening) fitMenuToWindow(settingsMenu);
             settingsToggle.setAttribute("aria-expanded", String(isOpening));
         });
         window.addEventListener("resize", () => {
-            if (!settingsMenu.classList.contains("hidden")) positionSettingsMenu();
+            updateLanguageToggleLabel();
+            if (!settingsMenu.classList.contains("hidden")) {
+                positionSettingsMenu();
+                fitMenuToWindow(settingsMenu);
+            }
+            if (!practiceContentMenu.classList.contains("hidden")) fitMenuToWindow(practiceContentMenu, { clampSides: true });
             if (document.body.classList.contains("is-typing")) positionLiveControls();
         });
         document.addEventListener("pointerdown", (event) => {

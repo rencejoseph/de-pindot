@@ -19,7 +19,7 @@ const APP_SHELL = [
   "/dictation.js",
   "/recall.js",
   "/app.js",
-  "/vendor/lucide.min.js",
+  "/vendor/lucide-icons.js",
   "/key-press.wav",
   "/wordlists/en.json",
   "/wordlists/fil.json",
