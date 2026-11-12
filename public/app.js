@@ -76,6 +76,7 @@
         const progressToggle = document.getElementById("progress-toggle");
         const progressFilter = document.getElementById("progress-language-filter");
         const keyboardTesterPanel = document.getElementById("keyboard-tester-panel");
+        const homeLink = document.getElementById("home-link");
         const dictationPanel = document.getElementById("dictation-panel");
         const dictationToggle = document.getElementById("dictation-toggle");
         const dictationClose = document.getElementById("dictation-close");
@@ -289,6 +290,7 @@
                 tourTesterText: "Check that every key on your keyboard works, and spot keys that double-press.",
                 tourMoreTitle: "Progress and settings",
                 tourMoreText: "See how your speed changes over time, turn the key sound on or off, and change the look. You can replay this guide from Settings.",
+                homeLabel: "de-pindot: back to a new typing test",
                 resultsAnnouncement: (wpm, accuracy) => `Test finished: ${wpm} WPM, ${accuracy}% accuracy.`,
                 dictationTapToPlay: "Tap Play again to hear the word.",
                 dictation: "Dictation",
@@ -298,7 +300,14 @@
                 dictationSetsHeading: "Your sets",
                 dictationNewSet: "New set",
                 dictationLoading: "Loading your sets…",
-                dictationEmpty: "No sets yet. Create one with the words to practice, such as this week's spelling list.",
+                dictationEmpty: "No sets yet. Create one with the words to practice, such as this week's spelling list, or start from a sample set below.",
+                dictationSamplesHeading: "Sample sets",
+                dictationSamplesHelp: "Ready-made lists to try. Practice one with someone reading the words aloud, or add it to your sets to record your own voice or change the words.",
+                dictationAddSample: "Add",
+                dictationOtherSamples: (languageName, count) => `Samples in ${languageName} (${count})`,
+                dictationAddSampleLabel: (title) => `Add ${title} to my sets`,
+                dictationPracticeSample: (title) => `Practice the sample set ${title}`,
+                dictationSampleAdded: (title) => `Added “${title}” to your sets. Tap the microphone beside a word to record it, then save.`,
                 dictationStorageUnavailable: "This browser can't save dictation sets. Private browsing may be blocking it.",
                 dictationWordCount: (count) => (count === 1 ? "1 word" : `${count} words`),
                 dictationMissedCount: (count) => (count === 1 ? "1 word to practice again" : `${count} words to practice again`),
@@ -549,6 +558,7 @@
                 tourTesterText: "Tingnan kung gumagana ang bawat key ng keyboard mo, at hanapin ang mga key na dobleng pumipindot.",
                 tourMoreTitle: "Progreso at mga setting",
                 tourMoreText: "Tingnan kung paano nagbabago ang bilis mo, i-on o i-off ang tunog ng pagta-type, at baguhin ang itsura. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
+                homeLabel: "de-pindot: bumalik sa bagong pagsusulit sa pagta-type",
                 resultsAnnouncement: (wpm, accuracy) => `Tapos na ang pagsusulit: ${wpm} SKM, ${accuracy}% kawastuhan.`,
                 dictationTapToPlay: "Pindutin ang Pakinggan muli para marinig ang salita.",
                 dictation: "Pagdidikta",
@@ -558,7 +568,14 @@
                 dictationSetsHeading: "Ang mga set mo",
                 dictationNewSet: "Bagong set",
                 dictationLoading: "Nilo-load ang mga set mo…",
-                dictationEmpty: "Wala pang set. Gumawa ng isa gamit ang mga salitang sasanayin, gaya ng listahan ng mga salita ngayong linggo.",
+                dictationEmpty: "Wala pang set. Gumawa ng isa gamit ang mga salitang sasanayin, gaya ng listahan ng mga salita ngayong linggo, o magsimula sa isang halimbawang set sa ibaba.",
+                dictationSamplesHeading: "Mga halimbawang set",
+                dictationSamplesHelp: "Mga handang listahan na puwedeng subukan. Magsanay gamit ang isa habang may nagbabasa nang malakas ng mga salita, o idagdag ito sa mga set mo para i-record ang sarili mong boses o baguhin ang mga salita.",
+                dictationAddSample: "Idagdag",
+                dictationOtherSamples: (languageName, count) => `Mga halimbawa sa ${languageName} (${count})`,
+                dictationAddSampleLabel: (title) => `Idagdag ang ${title} sa mga set ko`,
+                dictationPracticeSample: (title) => `Magsanay sa halimbawang set na ${title}`,
+                dictationSampleAdded: (title) => `Naidagdag ang “${title}” sa mga set mo. Pindutin ang mikropono sa tabi ng salita para i-record ito, saka i-save.`,
                 dictationStorageUnavailable: "Hindi makapag-save ng mga set ng pagdidikta ang browser na ito. Maaaring hinaharangan ito ng private browsing.",
                 dictationWordCount: (count) => (count === 1 ? "1 salita" : `${count} salita`),
                 dictationMissedCount: (count) => (count === 1 ? "1 salitang sasanayin muli" : `${count} salitang sasanayin muli`),
@@ -854,7 +871,7 @@
             practiceContentMenu.replaceChildren();
             const randomButton = document.createElement("button");
             randomButton.type = "button";
-            randomButton.className = "w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+            randomButton.className = "w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
             randomButton.textContent = text.randomContent;
             randomButton.addEventListener("click", () => selectPracticeContent("random"));
             practiceContentMenu.appendChild(randomButton);
@@ -874,7 +891,7 @@
                 for (const item of items) {
                     const button = document.createElement("button");
                     button.type = "button";
-                    button.className = "w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+                    button.className = "w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
                     button.textContent = item.title;
                     button.setAttribute("aria-pressed", String(contentMode === type && selectedCustomContentId === item.id));
                     button.addEventListener("click", () => {
@@ -888,7 +905,7 @@
 
             const manageButton = document.createElement("button");
             manageButton.type = "button";
-            manageButton.className = "mt-2 flex w-full items-center gap-2 rounded-md border-t border-zinc-700 px-3 py-3 text-left text-sm text-emerald-300 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300";
+            manageButton.className = "mt-2 flex w-full items-center gap-2 rounded-md border-t border-zinc-700 px-3 py-3 text-left text-sm text-emerald-300 hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
             manageButton.textContent = text.manageContent;
             manageButton.addEventListener("click", () => {
                 practiceContentMenu.classList.add("hidden");
@@ -2325,6 +2342,8 @@
             updateDictationToggle();
             document.getElementById("dictation-title").textContent = text.dictation;
             document.getElementById("dictation-description").textContent = text.dictationDescription;
+            homeLink.setAttribute("aria-label", text.homeLabel);
+            homeLink.title = text.homeLabel;
             dictationClose.setAttribute("aria-label", text.closeDictation);
             dictationClose.title = text.closeDictation;
             dictation.updateLanguage();
@@ -2409,7 +2428,13 @@
             return wordSpan;
         }
 
-        function loadWords() {
+        // keepWords: reuse the words already shown (adding or trimming to the
+        // new length) instead of drawing new ones. Used when only the test's
+        // length or mode changes, so the text doesn't jump on every click.
+        function loadWords({ keepWords = false } = {}) {
+            const previousWords = keepWords && contentMode !== "passage"
+                ? [...wordDisplay.children].map((word) => word.textContent)
+                : [];
             wordDisplay.replaceChildren();
             currentWordIndex = 0;
             if (contentMode !== "random" && !getSelectedCustomContent()) {
@@ -2423,7 +2448,8 @@
                     ? targetWordCount
                     : initialWordBuffer;
             for (let i = 0; i < wordCount; i++) {
-                wordDisplay.appendChild(createWord(contentMode === "passage" ? passageWords[i] : randomWord()));
+                const word = contentMode === "passage" ? passageWords[i] : previousWords[i] ?? randomWord();
+                wordDisplay.appendChild(createWord(word));
             }
             updateCursor({ smooth: false });
         }
@@ -2838,7 +2864,7 @@
             renderProgress();
         }
 
-        function resetTest() {
+        function resetTest({ keepWords = false } = {}) {
             clearInterval(timerInterval);
             currentWordIndex = 0;
             currentCharIndex = 0;
@@ -2864,7 +2890,7 @@
             updateModeControls();
             updatePracticeInstructions();
             setActivePanel("test-panel");
-            loadWords();
+            loadWords({ keepWords });
         }
 
         function isCorrectSpan(span) {
@@ -3062,8 +3088,8 @@
             }
         });
 
-        function resetFromControl(event) {
-            resetTest();
+        function resetFromControl(event, options) {
+            resetTest(options);
             event.currentTarget.blur();
         }
 
@@ -3230,18 +3256,32 @@
             await switchLanguage(currentLanguage === "fil" ? "en" : "fil");
             languageButton.blur();
         });
-        document.getElementById("tour-replay").addEventListener("click", () => startTour(settingsToggle));
+        document.getElementById("tour-replay").addEventListener("click", () => startTour(settingsToggle, true));
+        // The de-pindot name in the header goes back to a fresh typing test
+        // from anywhere: closes menus, panels and focus mode, then restarts.
+        homeLink.addEventListener("click", (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+            event.preventDefault();
+            settingsMenu.classList.add("hidden");
+            settingsToggle.setAttribute("aria-expanded", "false");
+            practiceContentMenu.classList.add("hidden");
+            practiceContentToggle.setAttribute("aria-expanded", "false");
+            if (focusMode) setFocusMode(false);
+            setActivePanel("test-panel");
+            resetTest();
+            homeLink.blur();
+        });
         modeToggle.addEventListener("click", (event) => {
             mode = mode === "time" ? "words" : "time";
-            resetFromControl(event);
+            resetFromControl(event, { keepWords: true });
         });
         durationSetting.addEventListener("click", (event) => {
             duration = cycleValue(durations, duration);
-            resetFromControl(event);
+            resetFromControl(event, { keepWords: true });
         });
         wordCountSetting.addEventListener("click", (event) => {
             targetWordCount = cycleValue(durations, targetWordCount);
-            resetFromControl(event);
+            resetFromControl(event, { keepWords: true });
         });
         const dictation = createDictation({
             text: () => language[currentLanguage],

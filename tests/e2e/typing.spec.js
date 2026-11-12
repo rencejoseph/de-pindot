@@ -1,6 +1,12 @@
 const { test, expect } = require("@playwright/test");
 const { openApp, waitForOnlineWordList, displayedWords, trackPageErrors } = require("./helpers");
 
+// Word counts come from the lists themselves, so editing a list doesn't break tests.
+const wordCounts = {
+  en: require("../../backend/wordlists/en.json").words.length,
+  fil: require("../../backend/wordlists/fil.json").words.length,
+};
+
 test.describe("first visit", () => {
   test("guide asks for a language and switches the interface", async ({ page }) => {
     const errors = trackPageErrors(page);
@@ -33,7 +39,7 @@ test.describe("translations", () => {
 });
 
 test.describe("word lists", () => {
-  for (const [code, count] of [["en", 698], ["fil", 514]]) {
+  for (const [code, count] of Object.entries(wordCounts)) {
     test(`loads the ${code} list from the API`, async ({ page }) => {
       const errors = trackPageErrors(page);
       await openApp(page, { language: code });
@@ -55,7 +61,7 @@ test.describe("typing test", () => {
     test(`completes a 15-word test in ${code} and saves it to history`, async ({ page }) => {
       const errors = trackPageErrors(page);
       await openApp(page, { language: code });
-      await waitForOnlineWordList(page, code === "en" ? 698 : 514);
+      await waitForOnlineWordList(page, wordCounts[code]);
 
       await page.locator("#mode-toggle").click(); // timed -> word count (30)
       await page.locator("#word-count-setting").click(); // 30 -> 60

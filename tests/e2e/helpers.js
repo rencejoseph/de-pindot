@@ -24,7 +24,9 @@ async function openApp(page, { language = "en", storage = {} } = {}) {
 
 /** Waits until the word list from the API has replaced the built-in list. */
 async function waitForOnlineWordList(page, count) {
-  await expect(page.locator("#wordlist-status")).toContainText(String(count));
+  // The app formats counts for display ("1,551"), so allow a separator.
+  const digits = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, "[,.\\s]?");
+  await expect(page.locator("#wordlist-status")).toContainText(new RegExp(`\\b${digits}\\b`));
 }
 
 /** Returns the words currently shown in the typing area. */
