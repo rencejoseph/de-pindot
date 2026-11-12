@@ -2290,9 +2290,12 @@ body {
     }
 }
 
-/* The installed iPhone app draws white status-bar text over the page; in
-   light mode, keep a dark strip behind it so the time and battery stay
-   readable. */
+/* The status bar now uses the "default" style (index.html), so iOS gives it
+   its own background in the theme-color and the page starts below it, with
+   a zero top inset. This strip and the 1.8x padding below only matter for
+   an app installed while the style was "black-translucent", where the page
+   is drawn under the white status-bar text: in light mode the strip keeps
+   the time and battery readable. */
 @media (display-mode: standalone) {
     body.light-mode::before {
         content: "";

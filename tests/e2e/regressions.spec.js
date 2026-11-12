@@ -507,5 +507,13 @@ test.describe("installed iPhone app @mobile", () => {
     });
     expect(ruleText).toContain("safe-area-inset-top");
     expect(ruleText).toContain("1.8");
+    // The status bar gets its own background (the theme-color) instead of
+    // the page being drawn, and blurred, underneath it.
+    await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute("content", "default");
+    for (const theme of ["light", "dark"]) {
+      const isLight = await page.evaluate(() => document.body.classList.contains("light-mode"));
+      if ((theme === "light") !== isLight) await page.locator("#theme-toggle").click();
+      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", theme === "light" ? "#f4f4f5" : "#18181b");
+    }
   });
 });
