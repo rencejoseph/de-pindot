@@ -1,0 +1,1034 @@
+// Dictation: spelling practice from word sets the user creates.
+//
+// An adult types each word (the answer key) and can record themselves saying
+// it. During practice the app plays the recording, or, for words without one,
+// someone reads the word aloud in person. The learner types what they hear and
+// gets immediate feedback. Sets and recordings are stored on this device only,
+// in IndexedDB (recordings are too large for localStorage).
+//
+// app.js creates this with createDictation(app) and passes in what it needs:
+//   app.text()             current interface strings (language[currentLanguage])
+//   app.language()         current interface language code ("en" or "fil")
+//   app.languageName(code) display name of a language
+// It returns show(), hide() and updateLanguage(), which app.js calls when the
+// panel opens or closes and when the interface language changes.
+
+// eslint-disable-next-line no-unused-vars
+function createDictation(app) {
+    const maxWords = 100;
+    const maxWordLength = 60;
+    const maxTitleLength = 60;
+    const maxRecordingMs = 10000;
+    const maxAttempts = 20;
+    const correctAdvanceMs = 900;
+    const databaseName = "de-pindot";
+    const storeName = "dictation-sets";
+
+    const panel = document.getElementById("dictation-panel");
+    const view = document.getElementById("dictation-view");
+    const statusMessage = document.getElementById("dictation-status");
+
+    const state = {
+        screen: "list", // list | editor | practice | results
+        sets: [],
+        loaded: false,
+        storageAvailable: true,
+        editor: null,
+        practice: null,
+        results: null,
+    };
+    let recording = null;
+    let advanceTimer = null;
+    const player = new Audio();
+    const practiceAudioUrls = new Map();
+    let previewAudio = null;
+
+    // ---------- Small helpers ----------
+
+    function el(tag, props = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+            if (value === undefined || value === null || value === false) continue;
+            if (key === "className") node.className = value;
+            else if (key === "text") node.textContent = value;
+            else if (key.startsWith("on") && typeof value === "function") {
+                node.addEventListener(key.slice(2).toLowerCase(), value);
+            } else if (["value", "checked", "disabled", "readOnly", "maxLength", "open"].includes(key)) {
+                node[key] = value;
+            } else {
+                node.setAttribute(key, value === true ? "" : String(value));
+            }
+        }
+        for (const child of [].concat(children)) {
+            if (child !== null && child !== undefined && child !== false) node.append(child);
+        }
+        return node;
+    }
+
+    function icon(name, className = "h-5 w-5") {
+        const iconNode = window.lucide?.icons?.[name];
+        if (!iconNode) return el("span", { "aria-hidden": "true" });
+        const svg = window.lucide.createElement(iconNode);
+        svg.setAttribute("class", className);
+        svg.setAttribute("aria-hidden", "true");
+        return svg;
+    }
+
+    function newId() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function setStatus(message = "", isError = false) {
+        statusMessage.textContent = message;
+        statusMessage.classList.toggle("dictation-error", isError);
+        statusMessage.classList.toggle("hidden", message === "");
+    }
+
+    function hasAudio(word) {
+        return word.audio instanceof Blob && word.audio.size > 0;
+    }
+
+    // Answers ignore capital letters, extra spaces and curly apostrophes, and
+    // nothing else: spelling (including ñ and hyphens) has to match.
+    function normalizeAnswer(answer, languageCode) {
+        return answer
+            .normalize("NFC")
+            .replace(/[‘’]/g, "'")
+            .trim()
+            .replace(/\s+/g, " ")
+            .toLocaleLowerCase(languageCode === "fil" ? "fil" : "en");
+    }
+
+    // Marks which letters of the correct spelling the typed answer got right,
+    // using the longest common subsequence so one missing or extra letter does
+    // not mark everything after it as wrong.
+    function markLetters(correct, typed) {
+        const expected = [...correct];
+        const actual = [...typed.toLocaleLowerCase()];
+        const same = (a, b) => a.toLocaleLowerCase() === b;
+        const table = Array.from({ length: expected.length + 1 }, () => new Array(actual.length + 1).fill(0));
+        for (let i = expected.length - 1; i >= 0; i--) {
+            for (let j = actual.length - 1; j >= 0; j--) {
+                table[i][j] = same(expected[i], actual[j])
+                    ? table[i + 1][j + 1] + 1
+                    : Math.max(table[i + 1][j], table[i][j + 1]);
+            }
+        }
+        const letters = [];
+        let i = 0;
+        let j = 0;
+        while (i < expected.length) {
+            if (j < actual.length && same(expected[i], actual[j])) {
+                letters.push({ letter: expected[i], ok: true });
+                i++;
+                j++;
+            } else if (j < actual.length && table[i][j + 1] >= table[i + 1][j]) {
+                j++;
+            } else {
+                letters.push({ letter: expected[i], ok: false });
+                i++;
+            }
+        }
+        return letters;
+    }
+
+    function shuffled(items) {
+        const copy = items.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    // ---------- Storage (IndexedDB) ----------
+
+    let databasePromise = null;
+
+    function openDatabase() {
+        if (!databasePromise) {
+            databasePromise = new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error("IndexedDB is not available."));
+                    return;
+                }
+                const request = indexedDB.open(databaseName, 1);
+                request.onupgradeneeded = () => {
+                    if (!request.result.objectStoreNames.contains(storeName)) {
+                        request.result.createObjectStore(storeName, { keyPath: "id" });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+                request.onblocked = () => reject(new Error("The dictation database is blocked."));
+            });
+            databasePromise.catch(() => {
+                databasePromise = null;
+            });
+        }
+        return databasePromise;
+    }
+
+    async function useStore(mode, action) {
+        const database = await openDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(storeName, mode);
+            const request = action(transaction.objectStore(storeName));
+            transaction.oncomplete = () => resolve(request ? request.result : undefined);
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    function isValidWord(word) {
+        return word !== null
+            && typeof word === "object"
+            && typeof word.id === "string"
+            && typeof word.text === "string"
+            && word.text.trim().length > 0
+            && word.text.length <= maxWordLength
+            && (word.audio === null || word.audio instanceof Blob);
+    }
+
+    function isValidSet(set) {
+        return set !== null
+            && typeof set === "object"
+            && typeof set.id === "string"
+            && set.id.length > 0
+            && typeof set.title === "string"
+            && set.title.trim().length > 0
+            && set.title.length <= maxTitleLength
+            && ["en", "fil"].includes(set.language)
+            && Array.isArray(set.words)
+            && set.words.length > 0
+            && set.words.length <= maxWords
+            && set.words.every(isValidWord)
+            && Array.isArray(set.attempts);
+    }
+
+    async function loadSets() {
+        try {
+            const stored = await useStore("readonly", (store) => store.getAll());
+            const valid = stored.filter(isValidSet);
+            if (valid.length !== stored.length) {
+                console.warn("Invalid saved dictation sets were ignored.");
+            }
+            state.sets = valid.sort((a, b) => b.updatedAt - a.updatedAt);
+            state.storageAvailable = true;
+        } catch (error) {
+            console.error("Could not load dictation sets:", error);
+            state.sets = [];
+            state.storageAvailable = false;
+        }
+        state.loaded = true;
+    }
+
+    function saveSet(set) {
+        return useStore("readwrite", (store) => store.put(set));
+    }
+
+    function deleteSet(id) {
+        return useStore("readwrite", (store) => store.delete(id));
+    }
+
+    // ---------- Recording ----------
+
+    function recordingSupported() {
+        return Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== "undefined";
+    }
+
+    function stopRecording({ discard = false } = {}) {
+        if (!recording) return Promise.resolve();
+        const current = recording;
+        recording = null;
+        clearTimeout(current.timer);
+        current.discard = discard;
+        if (current.recorder.state !== "inactive") {
+            current.recorder.stop();
+        } else {
+            current.finish();
+        }
+        return current.done;
+    }
+
+    async function toggleRecording(word) {
+        const text = app.text();
+        if (recording) {
+            const sameWord = recording.wordId === word.id;
+            await stopRecording();
+            if (sameWord) return;
+        }
+        if (!recordingSupported()) {
+            setStatus(text.dictationMicUnavailable, true);
+            return;
+        }
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (error) {
+            const blocked = error?.name === "NotAllowedError" || error?.name === "SecurityError";
+            setStatus(blocked ? text.dictationMicDenied : text.dictationMicUnavailable, true);
+            return;
+        }
+        // The user may have left the editor while the permission prompt was open.
+        if (state.screen !== "editor" || !state.editor.words.includes(word) || panel.classList.contains("hidden")) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+        }
+        const mimeType = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"]
+            .find((type) => MediaRecorder.isTypeSupported?.(type));
+        let recorder;
+        try {
+            recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+        } catch (error) {
+            console.error("Could not start recording:", error);
+            stream.getTracks().forEach((track) => track.stop());
+            setStatus(text.dictationMicUnavailable, true);
+            return;
+        }
+        const chunks = [];
+        const session = { recorder, wordId: word.id, discard: false };
+        session.done = new Promise((resolve) => {
+            session.finish = () => {
+                stream.getTracks().forEach((track) => track.stop());
+                if (!session.discard && chunks.length > 0) {
+                    word.audio = new Blob(chunks, { type: recorder.mimeType || chunks[0].type });
+                    setStatus(app.text().dictationRecorded(word.text.trim()));
+                }
+                if (state.screen === "editor") render();
+                resolve();
+            };
+        });
+        recorder.addEventListener("dataavailable", (event) => {
+            if (event.data.size > 0) chunks.push(event.data);
+        });
+        recorder.addEventListener("stop", () => session.finish());
+        session.timer = setTimeout(() => stopRecording(), maxRecordingMs);
+        recording = session;
+        recorder.start();
+        setStatus(text.dictationRecordingNow);
+        render();
+    }
+
+    function playPreview(word) {
+        if (!hasAudio(word)) return;
+        if (previewAudio) {
+            previewAudio.pause();
+            URL.revokeObjectURL(previewAudio.src);
+        }
+        previewAudio = new Audio(URL.createObjectURL(word.audio));
+        previewAudio.play().catch((error) => console.warn("Could not play the recording:", error));
+    }
+
+    function stopPreview() {
+        if (!previewAudio) return;
+        previewAudio.pause();
+        URL.revokeObjectURL(previewAudio.src);
+        previewAudio = null;
+    }
+
+    // ---------- Navigation ----------
+
+    function showList(message = "") {
+        state.screen = "list";
+        state.editor = null;
+        state.practice = null;
+        state.results = null;
+        setStatus(message);
+        render();
+        view.querySelector("[data-focus='new-set']")?.focus();
+    }
+
+    function openEditor(set) {
+        const text = app.text();
+        state.editor = set
+            ? {
+                id: set.id,
+                isNew: false,
+                title: set.title,
+                language: set.language,
+                words: set.words.map((word) => ({ id: word.id, text: word.text, audio: word.audio })),
+                attempts: set.attempts,
+                createdAt: set.createdAt,
+            }
+            : {
+                id: newId(),
+                isNew: true,
+                title: "",
+                language: app.language(),
+                words: [{ id: newId(), text: "", audio: null }],
+                attempts: [],
+                createdAt: Date.now(),
+            };
+        state.screen = "editor";
+        setStatus(recordingSupported() ? "" : text.dictationMicUnavailable);
+        render();
+        view.querySelector("[data-focus='title']")?.focus();
+    }
+
+    function addWord(afterIndex) {
+        const words = state.editor.words;
+        if (words.length >= maxWords) {
+            setStatus(app.text().dictationTooManyWords(maxWords), true);
+            return;
+        }
+        const word = { id: newId(), text: "", audio: null };
+        words.splice(afterIndex + 1, 0, word);
+        render();
+        view.querySelector(`[data-focus='word-${word.id}']`)?.focus();
+    }
+
+    async function removeWord(word) {
+        if (recording?.wordId === word.id) await stopRecording({ discard: true });
+        const words = state.editor.words;
+        const index = words.indexOf(word);
+        if (index === -1 || words.length === 1) return;
+        words.splice(index, 1);
+        render();
+        const next = words[Math.min(index, words.length - 1)];
+        view.querySelector(`[data-focus='word-${next.id}']`)?.focus();
+    }
+
+    async function saveEditor() {
+        const text = app.text();
+        await stopRecording();
+        const editor = state.editor;
+        if (!editor) return;
+        const title = editor.title.trim();
+        const words = editor.words
+            .map((word) => ({ id: word.id, text: word.text.trim(), audio: hasAudio(word) ? word.audio : null }))
+            .filter((word) => word.text.length > 0);
+        if (!title) {
+            setStatus(text.dictationNeedTitle, true);
+            view.querySelector("[data-focus='title']")?.focus();
+            return;
+        }
+        if (words.length === 0) {
+            setStatus(text.dictationNeedWords, true);
+            view.querySelector("[data-focus^='word-']")?.focus();
+            return;
+        }
+        if (words.length > maxWords) {
+            setStatus(text.dictationTooManyWords(maxWords), true);
+            return;
+        }
+        const set = {
+            id: editor.id,
+            title: title.slice(0, maxTitleLength),
+            language: editor.language,
+            words: words.map((word) => ({ ...word, text: word.text.slice(0, maxWordLength) })),
+            attempts: editor.attempts,
+            createdAt: editor.createdAt,
+            updatedAt: Date.now(),
+        };
+        try {
+            await saveSet(set);
+        } catch (error) {
+            console.error("Could not save the dictation set:", error);
+            setStatus(text.dictationSaveError, true);
+            return;
+        }
+        stopPreview();
+        await loadSets();
+        showList(text.dictationSaved(set.title));
+    }
+
+    async function cancelEditor() {
+        await stopRecording({ discard: true });
+        stopPreview();
+        showList();
+    }
+
+    async function deleteEditorSet() {
+        const text = app.text();
+        const editor = state.editor;
+        if (!editor || editor.isNew) return;
+        if (!window.confirm(text.dictationDeleteConfirm(editor.title.trim()))) return;
+        await stopRecording({ discard: true });
+        stopPreview();
+        try {
+            await deleteSet(editor.id);
+        } catch (error) {
+            console.error("Could not delete the dictation set:", error);
+            setStatus(text.dictationSaveError, true);
+            return;
+        }
+        await loadSets();
+        showList(text.dictationDeleted);
+    }
+
+    // ---------- Practice ----------
+
+    function openPractice(set, words = set.words, isFullSet = true) {
+        state.practice = {
+            set,
+            words: words.slice(),
+            isFullSet,
+            shuffle: false,
+            phase: "start", // start | answer | feedback
+            index: 0,
+            answers: [],
+            input: "",
+        };
+        state.results = null;
+        state.screen = "practice";
+        setStatus();
+        render();
+        view.querySelector("[data-focus='start']")?.focus();
+    }
+
+    function releasePracticeAudio() {
+        player.pause();
+        player.removeAttribute("src");
+        for (const url of practiceAudioUrls.values()) URL.revokeObjectURL(url);
+        practiceAudioUrls.clear();
+    }
+
+    function startPractice() {
+        const practice = state.practice;
+        releasePracticeAudio();
+        if (practice.shuffle && practice.words.every(hasAudio)) {
+            practice.words = shuffled(practice.words);
+        }
+        for (const word of practice.words) {
+            if (hasAudio(word)) practiceAudioUrls.set(word.id, URL.createObjectURL(word.audio));
+        }
+        practice.phase = "answer";
+        practice.index = 0;
+        practice.answers = [];
+        practice.input = "";
+        render();
+        playCurrentWord();
+        view.querySelector("[data-focus='answer']")?.focus();
+    }
+
+    function playCurrentWord() {
+        const practice = state.practice;
+        const word = practice?.words[practice.index];
+        const url = word && practiceAudioUrls.get(word.id);
+        setStatus();
+        if (!url) return;
+        player.src = url;
+        player.currentTime = 0;
+        player.play().catch((error) => {
+            // Some browsers (notably iPhone Safari) only play audio straight
+            // after a tap; the Play again button always works.
+            console.warn("Could not play the recording:", error);
+            setStatus(app.text().dictationTapToPlay);
+        });
+    }
+
+    function submitAnswer() {
+        const practice = state.practice;
+        if (!practice) return;
+        if (practice.phase === "feedback") {
+            nextWord();
+            return;
+        }
+        if (practice.phase !== "answer") return;
+        const word = practice.words[practice.index];
+        const typed = practice.input;
+        if (normalizeAnswer(typed, practice.set.language) === "") return;
+        const correct = normalizeAnswer(typed, practice.set.language) === normalizeAnswer(word.text, practice.set.language);
+        practice.answers.push({ word, typed: typed.trim(), correct });
+        practice.phase = "feedback";
+        player.pause();
+        render();
+        view.querySelector("[data-focus='answer']")?.focus();
+        if (correct) {
+            advanceTimer = setTimeout(nextWord, correctAdvanceMs);
+        }
+    }
+
+    function nextWord() {
+        clearTimeout(advanceTimer);
+        const practice = state.practice;
+        if (!practice || practice.phase !== "feedback") return;
+        practice.index++;
+        practice.input = "";
+        if (practice.index >= practice.words.length) {
+            finishPractice();
+            return;
+        }
+        practice.phase = "answer";
+        render();
+        playCurrentWord();
+        view.querySelector("[data-focus='answer']")?.focus();
+    }
+
+    async function finishPractice() {
+        const practice = state.practice;
+        releasePracticeAudio();
+        const correctCount = practice.answers.filter((answer) => answer.correct).length;
+        state.results = {
+            set: practice.set,
+            answers: practice.answers,
+            correctCount,
+        };
+        state.practice = null;
+        state.screen = "results";
+        setStatus();
+        render();
+        view.querySelector("[data-focus='results-primary']")?.focus();
+        if (practice.isFullSet) {
+            const set = practice.set;
+            set.attempts = [...set.attempts, { at: Date.now(), correct: correctCount, total: practice.answers.length }]
+                .slice(-maxAttempts);
+            try {
+                await saveSet(set);
+            } catch (error) {
+                console.warn("Could not save the dictation score:", error);
+            }
+        }
+    }
+
+    function quitPractice() {
+        clearTimeout(advanceTimer);
+        releasePracticeAudio();
+        showList();
+    }
+
+    // ---------- Rendering ----------
+
+    function render() {
+        const active = document.activeElement;
+        const focusKey = view.contains(active) ? active.dataset.focus : null;
+        let selection = null;
+        if (focusKey && typeof active.selectionStart === "number") {
+            selection = [active.selectionStart, active.selectionEnd];
+        }
+
+        let content;
+        if (state.screen === "editor" && state.editor) content = renderEditor();
+        else if (state.screen === "practice" && state.practice) content = renderPractice();
+        else if (state.screen === "results" && state.results) content = renderResults();
+        else content = renderList();
+        view.replaceChildren(content);
+        panel.classList.toggle("is-practicing", state.screen === "practice" && state.practice?.phase !== "start");
+
+        if (focusKey) {
+            const next = view.querySelector(`[data-focus='${focusKey}']`);
+            if (next) {
+                next.focus();
+                if (selection && typeof next.setSelectionRange === "function") {
+                    try {
+                        next.setSelectionRange(...selection);
+                    } catch {
+                        // Not every input type supports a selection.
+                    }
+                }
+            }
+        }
+    }
+
+    function renderList() {
+        const text = app.text();
+        const header = el("div", { className: "mb-4 flex flex-wrap items-center justify-between gap-3" }, [
+            el("h3", { className: "text-lg font-semibold", text: text.dictationSetsHeading }),
+            el("button", {
+                type: "button",
+                className: "dictation-primary",
+                "data-focus": "new-set",
+                disabled: !state.storageAvailable,
+                onClick: () => openEditor(null),
+            }, [icon("Plus", "h-4 w-4"), el("span", { text: text.dictationNewSet })]),
+        ]);
+
+        if (!state.loaded) {
+            return el("div", {}, [header, el("p", { className: "dictation-muted text-sm", text: text.dictationLoading })]);
+        }
+        if (!state.storageAvailable) {
+            return el("div", {}, [header, el("p", { className: "dictation-error text-sm", role: "alert", text: text.dictationStorageUnavailable })]);
+        }
+        if (state.sets.length === 0) {
+            return el("div", {}, [header, el("p", { className: "dictation-card dictation-muted text-sm", text: text.dictationEmpty })]);
+        }
+
+        const items = state.sets.map((set) => {
+            const recorded = set.words.filter(hasAudio).length;
+            const lastAttempt = set.attempts[set.attempts.length - 1];
+            const details = [
+                app.languageName(set.language),
+                text.dictationWordCount(set.words.length),
+                recorded === set.words.length
+                    ? text.dictationAllRecorded
+                    : recorded === 0
+                        ? text.dictationNoneRecorded
+                        : text.dictationSomeRecorded(recorded, set.words.length),
+            ];
+            if (lastAttempt) details.push(text.dictationLastScore(lastAttempt.correct, lastAttempt.total));
+            return el("li", { className: "dictation-card flex flex-wrap items-center justify-between gap-3", "data-set-id": set.id }, [
+                el("div", { className: "min-w-0" }, [
+                    el("p", { className: "dictation-set-title break-words font-semibold", text: set.title }),
+                    el("p", { className: "dictation-muted mt-1 text-xs", text: details.join(" · ") }),
+                ]),
+                el("div", { className: "flex items-center gap-2" }, [
+                    el("button", {
+                        type: "button",
+                        className: "dictation-secondary",
+                        "data-focus": `edit-${set.id}`,
+                        "aria-label": text.dictationEditSet(set.title),
+                        onClick: () => openEditor(set),
+                    }, [icon("Pencil", "h-4 w-4"), el("span", { text: text.dictationEdit })]),
+                    el("button", {
+                        type: "button",
+                        className: "dictation-primary",
+                        "data-focus": `practice-${set.id}`,
+                        "aria-label": text.dictationPracticeSet(set.title),
+                        onClick: () => openPractice(set),
+                    }, [icon("Play", "h-4 w-4"), el("span", { text: text.dictationPractice })]),
+                ]),
+            ]);
+        });
+        return el("div", {}, [header, el("ul", { className: "space-y-3" }, items)]);
+    }
+
+    // Button names include the word ("Record bulaklak") so screen reader users
+    // know which row they are on; keep them current while the word is typed.
+    function recordLabel(word) {
+        const text = app.text();
+        if (recording?.wordId === word.id) return text.dictationStopRecording;
+        const wordText = word.text.trim();
+        return wordText ? text.dictationRecordWord(wordText) : text.dictationRecord;
+    }
+
+    function playLabel(word) {
+        const text = app.text();
+        const wordText = word.text.trim();
+        return wordText ? text.dictationPlayWord(wordText) : text.dictationPlayRecording;
+    }
+
+    function updateWordRowLabels(word) {
+        view.querySelector(`[data-focus='record-${word.id}']`)?.setAttribute("aria-label", recordLabel(word));
+        view.querySelector(`[data-focus='play-${word.id}']`)?.setAttribute("aria-label", playLabel(word));
+    }
+
+    function renderEditor() {
+        const text = app.text();
+        const editor = state.editor;
+        const canRecord = recordingSupported();
+
+        const wordRows = editor.words.map((word, index) => {
+            const label = text.dictationWordLabel(index + 1);
+            const isRecording = recording?.wordId === word.id;
+            return el("li", { className: "flex items-center gap-2", "data-word-id": word.id }, [
+                el("span", { className: "dictation-muted w-6 shrink-0 text-right text-sm", "aria-hidden": "true", text: String(index + 1) }),
+                el("input", {
+                    type: "text",
+                    className: "dictation-input dictation-word-input min-w-0 flex-1",
+                    value: word.text,
+                    maxLength: maxWordLength,
+                    "aria-label": label,
+                    placeholder: label,
+                    autocomplete: "off",
+                    autocapitalize: "off",
+                    autocorrect: "off",
+                    spellcheck: "false",
+                    enterkeyhint: "next",
+                    "data-focus": `word-${word.id}`,
+                    onInput: (event) => {
+                        word.text = event.target.value;
+                        updateWordRowLabels(word);
+                    },
+                    onKeydown: (event) => {
+                        if (event.key !== "Enter" || event.isComposing) return;
+                        event.preventDefault();
+                        const nextWord = editor.words[index + 1];
+                        if (nextWord) view.querySelector(`[data-focus='word-${nextWord.id}']`)?.focus();
+                        else if (word.text.trim()) addWord(index);
+                    },
+                }),
+                canRecord && el("button", {
+                    type: "button",
+                    className: `dictation-icon-button${isRecording ? " is-recording" : ""}`,
+                    "aria-label": recordLabel(word),
+                    title: isRecording ? text.dictationStopRecording : text.dictationRecord,
+                    "aria-pressed": String(isRecording),
+                    "data-focus": `record-${word.id}`,
+                    onClick: () => toggleRecording(word),
+                }, icon(isRecording ? "Square" : "Mic")),
+                el("button", {
+                    type: "button",
+                    className: "dictation-icon-button",
+                    "aria-label": playLabel(word),
+                    title: text.dictationPlayRecording,
+                    disabled: !hasAudio(word) || isRecording,
+                    "data-focus": `play-${word.id}`,
+                    onClick: () => playPreview(word),
+                }, icon("Volume2")),
+                el("button", {
+                    type: "button",
+                    className: "dictation-icon-button",
+                    "aria-label": text.dictationRemoveWord(index + 1),
+                    title: text.dictationRemoveWord(index + 1),
+                    disabled: editor.words.length === 1,
+                    "data-focus": `remove-${word.id}`,
+                    onClick: () => removeWord(word),
+                }, icon("Trash2")),
+            ]);
+        });
+
+        return el("form", {
+            className: "space-y-5",
+            novalidate: true,
+            onSubmit: (event) => {
+                event.preventDefault();
+                saveEditor();
+            },
+        }, [
+            el("h3", { className: "text-lg font-semibold", text: editor.isNew ? text.dictationEditorNew : text.dictationEditorEdit }),
+            el("div", { className: "grid gap-4 sm:grid-cols-[1fr_auto]" }, [
+                el("label", { className: "block text-sm" }, [
+                    el("span", { className: "dictation-muted mb-1 block", text: text.dictationTitleLabel }),
+                    el("input", {
+                        type: "text",
+                        id: "dictation-title-input",
+                        className: "dictation-input w-full",
+                        value: editor.title,
+                        maxLength: maxTitleLength,
+                        placeholder: text.dictationTitlePlaceholder,
+                        autocomplete: "off",
+                        "data-focus": "title",
+                        onInput: (event) => {
+                            editor.title = event.target.value;
+                        },
+                    }),
+                ]),
+                el("label", { className: "block text-sm" }, [
+                    el("span", { className: "dictation-muted mb-1 block", text: text.dictationLanguageLabel }),
+                    el("select", {
+                        id: "dictation-language-select",
+                        className: "dictation-input w-full",
+                        "data-focus": "language",
+                        onChange: (event) => {
+                            editor.language = event.target.value === "en" ? "en" : "fil";
+                        },
+                    }, ["fil", "en"].map((code) => el("option", {
+                        value: code,
+                        selected: editor.language === code,
+                        text: app.languageName(code),
+                    }))),
+                ]),
+            ]),
+            el("div", {}, [
+                el("h4", { className: "mb-1 text-sm font-semibold", text: text.dictationWordsLabel }),
+                el("p", { className: "dictation-muted mb-3 text-sm", text: canRecord ? text.dictationEditorHelp : text.dictationEditorHelpNoMic }),
+                el("ol", { className: "space-y-2" }, wordRows),
+                el("button", {
+                    type: "button",
+                    className: "dictation-secondary mt-3",
+                    "data-focus": "add-word",
+                    disabled: editor.words.length >= maxWords,
+                    onClick: () => addWord(editor.words.length - 1),
+                }, [icon("Plus", "h-4 w-4"), el("span", { text: text.dictationAddWord })]),
+            ]),
+            el("div", { className: "flex flex-wrap items-center justify-between gap-3 border-t border-zinc-700 pt-4 dictation-divider" }, [
+                editor.isNew
+                    ? el("span")
+                    : el("button", {
+                        type: "button",
+                        className: "dictation-danger",
+                        "data-focus": "delete",
+                        onClick: deleteEditorSet,
+                    }, [icon("Trash2", "h-4 w-4"), el("span", { text: text.dictationDelete })]),
+                el("div", { className: "flex gap-2" }, [
+                    el("button", { type: "button", className: "dictation-secondary", "data-focus": "cancel", onClick: cancelEditor, text: text.dictationCancel }),
+                    el("button", { type: "submit", className: "dictation-primary", "data-focus": "save", text: text.dictationSave }),
+                ]),
+            ]),
+        ]);
+    }
+
+    function renderReaderList(words) {
+        const text = app.text();
+        return el("details", { className: "dictation-card text-sm" }, [
+            el("summary", { className: "cursor-pointer font-semibold", text: text.dictationReaderList }),
+            el("p", { className: "dictation-muted mt-2", text: text.dictationReaderListHelp }),
+            el("ol", { className: "mt-2 list-decimal space-y-1 pl-6" }, words.map((word) => el("li", { text: word.text }))),
+        ]);
+    }
+
+    function renderPractice() {
+        const text = app.text();
+        const practice = state.practice;
+        const { set, words } = practice;
+
+        if (practice.phase === "start") {
+            const recorded = words.filter(hasAudio).length;
+            const allRecorded = recorded === words.length;
+            const instructions = allRecorded
+                ? text.dictationStartAudio
+                : recorded === 0 ? text.dictationStartLive : text.dictationStartMixed;
+            return el("div", { className: "space-y-5" }, [
+                el("div", {}, [
+                    el("h3", { className: "break-words text-lg font-semibold", text: set.title }),
+                    el("p", {
+                        className: "dictation-muted mt-1 text-sm",
+                        text: practice.isFullSet
+                            ? text.dictationWordCount(words.length)
+                            : text.dictationMissedCount(words.length),
+                    }),
+                ]),
+                el("p", { className: "text-base", text: instructions }),
+                !allRecorded && renderReaderList(words),
+                allRecorded && words.length > 1 && el("label", { className: "flex items-center gap-2 text-sm" }, [
+                    el("input", {
+                        type: "checkbox",
+                        className: "h-4 w-4",
+                        checked: practice.shuffle,
+                        "data-focus": "shuffle",
+                        onChange: (event) => {
+                            practice.shuffle = event.target.checked;
+                        },
+                    }),
+                    el("span", { text: text.dictationShuffle }),
+                ]),
+                el("div", { className: "flex flex-wrap gap-2" }, [
+                    el("button", { type: "button", className: "dictation-primary", "data-focus": "start", onClick: startPractice }, [
+                        icon("Play", "h-4 w-4"), el("span", { text: text.dictationStart }),
+                    ]),
+                    el("button", { type: "button", className: "dictation-secondary", "data-focus": "back", onClick: quitPractice, text: text.dictationBackToSets }),
+                ]),
+            ]);
+        }
+
+        const word = words[practice.index];
+        const wordHasAudio = practiceAudioUrls.has(word.id);
+        const answer = practice.phase === "feedback" ? practice.answers[practice.answers.length - 1] : null;
+        const isLast = practice.index === words.length - 1;
+
+        let feedback = el("div", { className: "dictation-feedback min-h-[4.5rem]", "aria-live": "polite" });
+        if (answer?.correct) {
+            feedback = el("div", { className: "dictation-feedback dictation-correct flex min-h-[4.5rem] items-center justify-center gap-2 text-lg font-bold", "aria-live": "polite" }, [
+                icon("Check"), el("span", { text: text.dictationCorrect }),
+            ]);
+        } else if (answer) {
+            feedback = el("div", { className: "dictation-feedback min-h-[4.5rem] text-center", "aria-live": "polite" }, [
+                el("p", { className: "dictation-muted text-sm", text: text.dictationIncorrect }),
+                el("p", { className: "dictation-answer mt-1 text-2xl font-bold", "aria-label": word.text },
+                    markLetters(word.text, answer.typed).map(({ letter, ok }) => el("span", {
+                        className: ok ? "" : "dictation-letter-wrong",
+                        text: letter,
+                    }))),
+                el("p", { className: "dictation-muted mt-1 text-sm", text: text.dictationYouTyped(answer.typed) }),
+            ]);
+        }
+
+        return el("div", { className: "space-y-5" }, [
+            el("div", { className: "flex items-center justify-between gap-3" }, [
+                el("p", { className: "dictation-muted text-sm", id: "dictation-progress", text: text.dictationProgress(practice.index + 1, words.length) }),
+                el("button", { type: "button", className: "dictation-secondary", "data-focus": "quit", onClick: quitPractice, text: text.dictationQuit }),
+            ]),
+            el("div", { className: "flex flex-col items-center gap-3 text-center" }, wordHasAudio
+                ? [
+                    el("button", {
+                        type: "button",
+                        className: "dictation-play",
+                        "data-focus": "play-again",
+                        onClick: () => {
+                            playCurrentWord();
+                            view.querySelector("[data-focus='answer']")?.focus();
+                        },
+                    }, [icon("Volume2", "h-8 w-8"), el("span", { text: text.dictationPlayAgain })]),
+                    el("p", { className: "dictation-muted text-sm", text: text.dictationListenAudio }),
+                ]
+                : [
+                    el("p", { className: "dictation-word-number", "aria-hidden": "true", text: String(practice.index + 1) }),
+                    el("p", { className: "text-base", text: text.dictationListenLive(practice.index + 1) }),
+                ]),
+            // Feedback sits above the answer box so a phone keyboard can't cover it.
+            feedback,
+            el("form", {
+                className: "mx-auto flex w-full max-w-md flex-col gap-3",
+                novalidate: true,
+                onSubmit: (event) => {
+                    event.preventDefault();
+                    submitAnswer();
+                },
+            }, [
+                el("label", { className: "sr-only", for: "dictation-answer", text: text.dictationAnswerLabel }),
+                el("input", {
+                    type: "text",
+                    id: "dictation-answer",
+                    className: `dictation-input dictation-answer-input w-full${answer ? (answer.correct ? " is-correct" : " is-incorrect") : ""}`,
+                    value: practice.phase === "feedback" ? answer.typed : practice.input,
+                    readOnly: practice.phase === "feedback",
+                    maxLength: maxWordLength * 2,
+                    autocomplete: "off",
+                    autocapitalize: "off",
+                    autocorrect: "off",
+                    spellcheck: "false",
+                    enterkeyhint: "done",
+                    "aria-describedby": "dictation-progress",
+                    "data-focus": "answer",
+                    onInput: (event) => {
+                        practice.input = event.target.value;
+                    },
+                }),
+                el("button", { type: "submit", className: "dictation-primary w-full", "data-focus": "submit" },
+                    practice.phase === "feedback"
+                        ? [el("span", { text: isLast ? text.dictationFinish : text.dictationNext }), icon("ArrowRight", "h-4 w-4")]
+                        : [el("span", { text: text.dictationCheck })]),
+            ]),
+        ]);
+    }
+
+    function renderResults() {
+        const text = app.text();
+        const { set, answers, correctCount } = state.results;
+        const missed = answers.filter((answer) => !answer.correct);
+        return el("div", { className: "space-y-5" }, [
+            el("div", {}, [
+                el("h3", { className: "break-words text-lg font-semibold", text: set.title }),
+                el("p", { className: "dictation-score mt-2 text-3xl font-bold", id: "dictation-score", text: text.dictationScore(correctCount, answers.length) }),
+                el("p", { className: "dictation-muted mt-1 text-sm", text: missed.length === 0 ? text.dictationAllCorrect : text.dictationKeepGoing }),
+            ]),
+            missed.length > 0 && el("div", {}, [
+                el("h4", { className: "mb-2 text-sm font-semibold", text: text.dictationMissedHeading }),
+                el("ul", { className: "space-y-2", id: "dictation-missed-list" }, missed.map((answer) => el("li", { className: "dictation-card" }, [
+                    el("p", { className: "font-semibold", text: answer.word.text }),
+                    el("p", { className: "dictation-muted text-xs", text: text.dictationYouTyped(answer.typed) }),
+                ]))),
+            ]),
+            el("div", { className: "flex flex-wrap gap-2" }, [
+                missed.length > 0 && el("button", {
+                    type: "button",
+                    className: "dictation-primary",
+                    "data-focus": "results-primary",
+                    onClick: () => openPractice(set, missed.map((answer) => answer.word), false),
+                }, [icon("RotateCcw", "h-4 w-4"), el("span", { text: text.dictationPracticeMissed })]),
+                el("button", {
+                    type: "button",
+                    className: missed.length > 0 ? "dictation-secondary" : "dictation-primary",
+                    "data-focus": missed.length > 0 ? "again" : "results-primary",
+                    onClick: () => openPractice(set),
+                    text: text.dictationPracticeAgain,
+                }),
+                el("button", { type: "button", className: "dictation-secondary", "data-focus": "back", onClick: () => showList(), text: text.dictationBackToSets }),
+            ]),
+        ]);
+    }
+
+    // ---------- Public interface ----------
+
+    return {
+        async show() {
+            render();
+            if (!state.loaded) {
+                await loadSets();
+                render();
+            }
+        },
+        // Called when the panel is hidden: stop sound and the microphone, but
+        // keep the screen so the learner can carry on where they left off.
+        hide() {
+            clearTimeout(advanceTimer);
+            player.pause();
+            stopPreview();
+            stopRecording();
+        },
+        updateLanguage() {
+            if (!panel.classList.contains("hidden")) render();
+        },
+    };
+}

@@ -602,6 +602,7 @@
             color: var(--app-accent-hover) !important;
         }
 
+        #header-actions > #dictation-toggle,
         #header-actions > #keyboard-tester-toggle,
         #header-actions > #progress-toggle,
         #header-actions > #key-sound-toggle,
@@ -610,6 +611,7 @@
             color: #d4d4d8 !important;
         }
 
+        body.light-mode #header-actions > #dictation-toggle,
         body.light-mode #header-actions > #keyboard-tester-toggle,
         body.light-mode #header-actions > #progress-toggle,
         body.light-mode #header-actions > #key-sound-toggle,
@@ -618,11 +620,13 @@
             color: #52525b !important;
         }
 
+        #header-actions > #dictation-toggle:hover,
         #header-actions > #keyboard-tester-toggle:hover,
         #header-actions > #progress-toggle:hover,
         #header-actions > #key-sound-toggle:hover,
         #header-actions > #settings-container > #settings-toggle:hover,
         #header-actions > #theme-toggle:hover,
+        body.light-mode #header-actions > #dictation-toggle:hover,
         body.light-mode #header-actions > #keyboard-tester-toggle:hover,
         body.light-mode #header-actions > #progress-toggle:hover,
         body.light-mode #header-actions > #key-sound-toggle:hover,
@@ -643,6 +647,7 @@
         #typing-viewport:focus,
         #results-restart-button:focus,
         #settings-menu select:focus,
+        #dictation-toggle:focus,
         #keyboard-tester-toggle:focus,
         #keyboard-tester-panel :focus {
             --tw-ring-color: var(--app-accent-ring) !important;
@@ -1517,3 +1522,280 @@
                 animation: none;
             }
         }
+
+/* ---------- Dictation ---------- */
+
+#dictation-panel h2 {
+    color: var(--app-accent);
+}
+
+/* During practice, give the word and the answer box the space. */
+#dictation-panel.is-practicing #dictation-description {
+    display: none;
+}
+
+.light-mode #dictation-panel {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.dictation-muted {
+    color: #a1a1aa;
+}
+
+.light-mode #dictation-panel .text-zinc-400,
+.light-mode .dictation-muted {
+    color: #52525b;
+}
+
+#dictation-panel :focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+#dictation-panel input[type="checkbox"] {
+    accent-color: var(--app-accent);
+}
+
+.dictation-primary,
+.dictation-secondary,
+.dictation-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    min-height: 2.5rem;
+}
+
+.dictation-primary {
+    background-color: var(--app-accent);
+    color: #09090b;
+    font-weight: 700;
+}
+
+.dictation-primary:hover:not(:disabled) {
+    background-color: var(--app-accent-hover);
+}
+
+.light-mode .dictation-primary {
+    color: #fff;
+}
+
+.dictation-secondary {
+    border: 1px solid #52525b;
+    color: #e4e4e7;
+}
+
+.dictation-secondary:hover:not(:disabled) {
+    border-color: var(--app-accent);
+    color: #fff;
+}
+
+.light-mode .dictation-secondary {
+    border-color: #d4d4d8;
+    color: #27272a;
+}
+
+.light-mode .dictation-secondary:hover:not(:disabled) {
+    border-color: var(--app-accent);
+    color: #18181b;
+}
+
+.dictation-danger {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    color: #fb7185;
+}
+
+.dictation-danger:hover {
+    background-color: rgb(244 63 94 / 0.1);
+}
+
+.light-mode .dictation-danger {
+    color: #be123c;
+}
+
+.dictation-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    color: #d4d4d8;
+}
+
+.dictation-icon-button:hover:not(:disabled) {
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+.light-mode .dictation-icon-button {
+    color: #52525b;
+}
+
+.dictation-icon-button.is-recording {
+    background-color: rgb(244 63 94 / 0.15);
+    color: #fb7185;
+    animation: dictation-pulse 1.2s ease-in-out infinite;
+}
+
+.light-mode .dictation-icon-button.is-recording {
+    color: #be123c;
+}
+
+@keyframes dictation-pulse {
+    50% {
+        box-shadow: 0 0 0 4px rgb(244 63 94 / 0.25);
+    }
+}
+
+#dictation-panel button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.dictation-input {
+    border: 1px solid #52525b;
+    border-radius: 0.375rem;
+    background-color: #18181b;
+    padding: 0.5rem 0.75rem;
+    color: #f4f4f5;
+    font-size: 1rem;
+}
+
+.light-mode .dictation-input {
+    border-color: #d4d4d8;
+    background-color: #fff;
+    color: #18181b;
+}
+
+.dictation-answer-input {
+    padding: 0.75rem;
+    font-size: 1.5rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+}
+
+.dictation-answer-input.is-correct {
+    border-color: var(--app-accent);
+}
+
+.dictation-answer-input.is-incorrect {
+    border-color: #f43f5e;
+}
+
+.dictation-card {
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.5rem;
+    background-color: rgb(24 24 27 / 0.3);
+    padding: 0.75rem 1rem;
+}
+
+.light-mode .dictation-card {
+    border-color: #d4d4d8;
+    background-color: #fafafa;
+}
+
+.light-mode .dictation-divider {
+    border-color: #e4e4e7;
+}
+
+.dictation-play {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--app-accent-soft);
+    padding: 1.5rem 2rem;
+    color: var(--app-accent-hover);
+    font-weight: 700;
+}
+
+.dictation-play:hover {
+    outline: 2px solid var(--app-accent);
+}
+
+.light-mode .dictation-play {
+    color: var(--app-accent);
+}
+
+.dictation-word-number {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--app-accent);
+}
+
+.dictation-correct,
+.dictation-score {
+    color: var(--app-accent);
+}
+
+.dictation-letter-wrong {
+    border-radius: 0.125rem;
+    background-color: rgb(244 63 94 / 0.2);
+    color: #fb7185;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.light-mode .dictation-letter-wrong {
+    color: #be123c;
+}
+
+.dictation-error {
+    color: #fb7185;
+}
+
+.light-mode .dictation-error {
+    color: #be123c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dictation-icon-button.is-recording {
+        animation: none;
+    }
+}
+
+/* ---------- Panel close (X) buttons ---------- */
+
+.panel-close {
+    margin: -0.5rem -0.5rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    color: #a1a1aa;
+}
+
+.panel-close:hover {
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+.panel-close:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+.light-mode .panel-close {
+    color: #52525b;
+}
+
+/* Section headings follow the accent color, which keeps enough contrast in
+   both themes (the fixed light green failed on white). */
+#coaching-title,
+#progress-title {
+    color: var(--app-accent);
+}

@@ -1,5 +1,36 @@
         lucide.createIcons();
 
+        // Every localStorage access goes through this wrapper. Browsers that
+        // block site data throw on any access, and a full quota throws on
+        // writes; the app should keep working (without saving) in both cases.
+        const storage = {
+            get(key) {
+                try {
+                    return localStorage.getItem(key);
+                } catch {
+                    return null;
+                }
+            },
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                    return true;
+                } catch (error) {
+                    console.warn(`Could not save ${key}:`, error);
+                    return false;
+                }
+            },
+            remove(key) {
+                try {
+                    localStorage.removeItem(key);
+                    return true;
+                } catch (error) {
+                    console.warn(`Could not remove ${key}:`, error);
+                    return false;
+                }
+            },
+        };
+
         const wordBank = [
             "about", "above", "accept", "account", "action", "active", "actual", "adapt", "address", "adjust",
             "advice", "after", "again", "agent", "agree", "ahead", "allow", "almost", "alone", "along",
@@ -45,6 +76,9 @@
         const progressToggle = document.getElementById("progress-toggle");
         const progressFilter = document.getElementById("progress-language-filter");
         const keyboardTesterPanel = document.getElementById("keyboard-tester-panel");
+        const dictationPanel = document.getElementById("dictation-panel");
+        const dictationToggle = document.getElementById("dictation-toggle");
+        const dictationClose = document.getElementById("dictation-close");
         const keyboardTesterToggle = document.getElementById("keyboard-tester-toggle");
         const keyboardTesterClose = document.getElementById("keyboard-tester-close");
         const keyboardTesterBoard = document.getElementById("keyboard-board");
@@ -65,6 +99,10 @@
         const initialWordBuffer = 30;
         const sessionHistoryKey = "de-pindot-session-history";
         const maxSessionHistory = 50;
+        // Version 2 (Nov 2026): WPM counts spaces and no longer counts letters
+        // that were deleted. Sessions saved with the old formula aren't
+        // comparable, so they are removed when history loads.
+        const metricsVersion = 2;
         const customContentKey = "de-pindot-custom-content";
         const maxCustomContentChars = 10000;
         const maxCustomListWords = 2000;
@@ -238,25 +276,96 @@
                 tourStep: (current, total) => `${current} of ${total}`,
                 tourLanguageChoiceTitle: "Choose your language",
                 tourWelcomeTitle: "Welcome to de-pindot",
-                tourWelcomeText: "A typing practice app in English and Filipino. This quick guide shows what each control does. It takes less than a minute.",
+                tourWelcomeText: "Practice typing in English and Filipino, and study by typing: drill spelling with dictation, or type out your own notes. This short guide shows where everything is.",
                 tourTypingTitle: "Just start typing",
-                tourTypingText: "Type the words shown here and press Space after each one. The test starts with your first key press.",
-                tourModeTitle: "Test mode and length",
-                tourModeText: "The icon switches between a timed test and a word-count test. The number beside it is the length in seconds or words: 15, 30, 60, or 120. Click it to change. While you type, it counts down the seconds or words left.",
-                tourContentTitle: "Practice content",
-                tourContentText: "Practice with random words, or save your own word lists and passages.",
-                tourFocusTitle: "Focus mode",
-                tourFocusText: "Hides everything except the words. Press Escape to leave.",
-                tourLanguageTitle: "Language",
-                tourLanguageText: "Switches the app and the practice words between English and Filipino.",
-                tourRestartTitle: "Restart",
-                tourRestartText: "Starts over with a new set of words. Once you start typing, the other controls fade away and only this button and the countdown stay.",
+                tourTypingText: "Type the words here and press Space after each one. The timer starts with your first key.",
+                tourControlsTitle: "Set up your test",
+                tourControlsText: "Choose a timed or word-count test and its length, practice with your own word lists or notes, or hide everything else with focus mode.",
+                tourLanguageRestartTitle: "Language and restart",
+                tourLanguageRestartText: "Switch between English and Filipino. Restart gives you new words; while you type, it's the only control left.",
+                tourDictationTitle: "Study with dictation",
+                tourDictationText: "For spelling practice: the app, or someone beside you, says each word and you type it. Make sets from a weekly spelling list and record your own voice.",
                 tourTesterTitle: "Keyboard tester",
-                tourTesterText: "Checks that every key on your keyboard registers, and flags keys that double-press.",
-                tourProgressTitle: "Progress",
-                tourProgressText: "Your speed, accuracy, and errors appear after each test. This shows your recent sessions and how your speed is changing. They are saved on this device only.",
-                tourSettingsTitle: "Sound, settings, and theme",
-                tourSettingsText: "Turn the key sound on or off, change the font, text size, and accent color, or switch between dark and light mode. You can replay this guide from Settings.",
+                tourTesterText: "Check that every key on your keyboard works, and spot keys that double-press.",
+                tourMoreTitle: "Progress and settings",
+                tourMoreText: "See how your speed changes over time, turn the key sound on or off, and change the look. You can replay this guide from Settings.",
+                resultsAnnouncement: (wpm, accuracy) => `Test finished: ${wpm} WPM, ${accuracy}% accuracy.`,
+                dictationTapToPlay: "Tap Play again to hear the word.",
+                dictation: "Dictation",
+                openDictation: "Open dictation practice",
+                closeDictation: "Close dictation practice",
+                dictationDescription: "Practice spelling by typing words you hear. Sets and recordings are saved on this device only.",
+                dictationSetsHeading: "Your sets",
+                dictationNewSet: "New set",
+                dictationLoading: "Loading your sets…",
+                dictationEmpty: "No sets yet. Create one with the words to practice, such as this week's spelling list.",
+                dictationStorageUnavailable: "This browser can't save dictation sets. Private browsing may be blocking it.",
+                dictationWordCount: (count) => (count === 1 ? "1 word" : `${count} words`),
+                dictationMissedCount: (count) => (count === 1 ? "1 word to practice again" : `${count} words to practice again`),
+                dictationAllRecorded: "all recorded",
+                dictationNoneRecorded: "read aloud in person",
+                dictationSomeRecorded: (recorded, total) => `${recorded} of ${total} recorded`,
+                dictationLastScore: (correct, total) => `last score ${correct}/${total}`,
+                dictationEdit: "Edit",
+                dictationEditSet: (title) => `Edit ${title}`,
+                dictationPractice: "Practice",
+                dictationPracticeSet: (title) => `Practice ${title}`,
+                dictationEditorNew: "New dictation set",
+                dictationEditorEdit: "Edit dictation set",
+                dictationTitleLabel: "Set name",
+                dictationTitlePlaceholder: "e.g. Week 5 spelling",
+                dictationLanguageLabel: "Language",
+                dictationWordsLabel: "Words",
+                dictationEditorHelp: "Type each word with its correct spelling. Tap the microphone to record yourself saying it, so the app can say it during practice. Words without a recording are read aloud by someone in person.",
+                dictationEditorHelpNoMic: "Type each word with its correct spelling. During practice, someone reads each word aloud. Recording isn't available in this browser.",
+                dictationWordLabel: (number) => `Word ${number}`,
+                dictationAddWord: "Add word",
+                dictationRecord: "Record word",
+                dictationRecordWord: (word) => `Record ${word}`,
+                dictationStopRecording: "Stop recording",
+                dictationPlayRecording: "Play recording",
+                dictationPlayWord: (word) => `Play recording of ${word}`,
+                dictationRemoveWord: (number) => `Remove word ${number}`,
+                dictationRecordingNow: "Recording… tap the stop button when you're done.",
+                dictationRecorded: (word) => (word ? `Recorded “${word}”.` : "Recorded."),
+                dictationMicDenied: "Microphone access is blocked. Allow it in your browser settings to record words.",
+                dictationMicUnavailable: "Recording isn't available in this browser. Someone can still read the words aloud during practice.",
+                dictationNeedTitle: "Give the set a name.",
+                dictationNeedWords: "Add at least one word.",
+                dictationTooManyWords: (max) => `A set can have up to ${max} words.`,
+                dictationSaveError: "Couldn't save on this device. Try again, or free up some storage.",
+                dictationSaved: (title) => `Saved “${title}”.`,
+                dictationDeleted: "Set deleted.",
+                dictationDeleteConfirm: (title) => `Delete “${title}” and its recordings?`,
+                dictationSave: "Save",
+                dictationCancel: "Cancel",
+                dictationDelete: "Delete set",
+                dictationStartAudio: "The app will say each word. Type what you hear, then press Enter.",
+                dictationStartLive: "Have someone read each word aloud, in order. Type what you hear, then press Enter.",
+                dictationStartMixed: "The app will say the recorded words. For the others, have someone read the word aloud. Type what you hear, then press Enter.",
+                dictationReaderList: "For the reader: words in order",
+                dictationReaderListHelp: "Keep these hidden from the learner.",
+                dictationShuffle: "Shuffle the words",
+                dictationStart: "Start",
+                dictationProgress: (number, total) => `Word ${number} of ${total}`,
+                dictationQuit: "Stop",
+                dictationPlayAgain: "Play again",
+                dictationListenAudio: "Listen, then type the word.",
+                dictationListenLive: (number) => `Listen for word ${number}, then type it.`,
+                dictationAnswerLabel: "Your answer",
+                dictationCheck: "Check",
+                dictationNext: "Next",
+                dictationFinish: "See results",
+                dictationCorrect: "Correct!",
+                dictationIncorrect: "Not quite. The correct spelling is:",
+                dictationYouTyped: (answer) => `You typed: ${answer}`,
+                dictationScore: (correct, total) => `${correct} of ${total} correct`,
+                dictationAllCorrect: "Every word spelled correctly. Great job!",
+                dictationKeepGoing: "Practice the words you missed, then try the whole set again.",
+                dictationMissedHeading: "Words to practice",
+                dictationPracticeMissed: "Practice missed words",
+                dictationPracticeAgain: "Practice the whole set",
+                dictationBackToSets: "Back to sets",
             },
             fil: {
                 name: "Filipino",
@@ -427,25 +536,96 @@
                 tourStep: (current, total) => `${current} sa ${total}`,
                 tourLanguageChoiceTitle: "Pumili ng wika",
                 tourWelcomeTitle: "Maligayang pagdating sa de-pindot",
-                tourWelcomeText: "Isang app para sa pagsasanay sa pagta-type sa English at Filipino. Ipapakita ng maikling gabay na ito ang gamit ng bawat kontrol. Wala pang isang minuto ito.",
+                tourWelcomeText: "Magsanay mag-type sa Filipino at English, at mag-aral habang nagta-type: sanayin ang pagbaybay sa pagdidikta, o i-type ang sarili mong mga tala. Ipapakita ng maikling gabay na ito kung nasaan ang lahat.",
                 tourTypingTitle: "Magsimula nang mag-type",
-                tourTypingText: "I-type ang mga salitang nakikita rito at pindutin ang Space pagkatapos ng bawat isa. Magsisimula ang pagsusulit sa una mong pindot.",
-                tourModeTitle: "Uri at haba ng pagsusulit",
-                tourModeText: "Pinapalitan ng icon ang uri ng pagsusulit: may takdang oras o may bilang ng salita. Ang numero sa tabi nito ang haba sa segundo o salita: 15, 30, 60, o 120. I-click ito para palitan. Habang nagta-type ka, bibilang ito pababa ng natitirang segundo o salita.",
-                tourContentTitle: "Pagpraktisan",
-                tourContentText: "Magsanay gamit ang random na mga salita, o mag-save ng sarili mong mga listahan ng salita at talata.",
-                tourFocusTitle: "Focus mode",
-                tourFocusText: "Itinatago ang lahat maliban sa mga salita. Pindutin ang Escape para lumabas.",
-                tourLanguageTitle: "Wika",
-                tourLanguageText: "Pinapalitan ang wika ng app at ng mga salitang pagpapraktisan: English o Filipino.",
-                tourRestartTitle: "Ulitin",
-                tourRestartText: "Magsisimula muli nang may bagong mga salita. Kapag nagsimula ka nang mag-type, maglalaho ang ibang kontrol at ito lang at ang countdown ang maiiwan.",
+                tourTypingText: "I-type ang mga salita rito at pindutin ang Space pagkatapos ng bawat isa. Magsisimula ang oras sa una mong pindot.",
+                tourControlsTitle: "Ihanda ang pagsusulit",
+                tourControlsText: "Pumili ng pagsusulit na may takdang oras o bilang ng salita at kung gaano ito kahaba, magsanay gamit ang sarili mong listahan o mga tala, o itago ang iba pa gamit ang focus mode.",
+                tourLanguageRestartTitle: "Wika at pag-ulit",
+                tourLanguageRestartText: "Lumipat sa pagitan ng Filipino at English. Bagong mga salita ang ibibigay ng Ulitin; habang nagta-type ka, ito na lang ang natitirang kontrol.",
+                tourDictationTitle: "Mag-aral sa pagdidikta",
+                tourDictationText: "Para sa pagsasanay sa pagbaybay: sasabihin ng app, o ng kasama mo, ang bawat salita at ita-type mo ito. Gumawa ng set mula sa lingguhang listahan ng mga salita at i-record ang sarili mong boses.",
                 tourTesterTitle: "Tester ng keyboard",
-                tourTesterText: "Tinitingnan kung gumagana ang bawat key ng keyboard mo, at minamarkahan ang mga key na dobleng pumipindot.",
-                tourProgressTitle: "Progreso",
-                tourProgressText: "Lalabas ang iyong bilis, kawastuhan, at mga mali pagkatapos ng bawat pagsusulit. Ipinapakita rito ang mga huli mong session at ang pagbabago ng iyong bilis. Sa device na ito lang naka-save ang mga ito.",
-                tourSettingsTitle: "Tunog, mga setting, at tema",
-                tourSettingsText: "I-on o i-off ang tunog ng pagta-type, palitan ang font, laki ng teksto, at kulay ng accent, o lumipat sa dark o light mode. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
+                tourTesterText: "Tingnan kung gumagana ang bawat key ng keyboard mo, at hanapin ang mga key na dobleng pumipindot.",
+                tourMoreTitle: "Progreso at mga setting",
+                tourMoreText: "Tingnan kung paano nagbabago ang bilis mo, i-on o i-off ang tunog ng pagta-type, at baguhin ang itsura. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
+                resultsAnnouncement: (wpm, accuracy) => `Tapos na ang pagsusulit: ${wpm} SKM, ${accuracy}% kawastuhan.`,
+                dictationTapToPlay: "Pindutin ang Pakinggan muli para marinig ang salita.",
+                dictation: "Pagdidikta",
+                openDictation: "Buksan ang pagsasanay sa pagdidikta",
+                closeDictation: "Isara ang pagsasanay sa pagdidikta",
+                dictationDescription: "Magsanay sa pagbaybay sa pamamagitan ng pag-type ng mga salitang naririnig mo. Sa device na ito lang naka-save ang mga set at recording.",
+                dictationSetsHeading: "Ang mga set mo",
+                dictationNewSet: "Bagong set",
+                dictationLoading: "Nilo-load ang mga set mo…",
+                dictationEmpty: "Wala pang set. Gumawa ng isa gamit ang mga salitang sasanayin, gaya ng listahan ng mga salita ngayong linggo.",
+                dictationStorageUnavailable: "Hindi makapag-save ng mga set ng pagdidikta ang browser na ito. Maaaring hinaharangan ito ng private browsing.",
+                dictationWordCount: (count) => (count === 1 ? "1 salita" : `${count} salita`),
+                dictationMissedCount: (count) => (count === 1 ? "1 salitang sasanayin muli" : `${count} salitang sasanayin muli`),
+                dictationAllRecorded: "may recording lahat",
+                dictationNoneRecorded: "babasahin nang malakas ng isang tao",
+                dictationSomeRecorded: (recorded, total) => `${recorded} sa ${total} ang may recording`,
+                dictationLastScore: (correct, total) => `huling iskor ${correct}/${total}`,
+                dictationEdit: "I-edit",
+                dictationEditSet: (title) => `I-edit ang ${title}`,
+                dictationPractice: "Magsanay",
+                dictationPracticeSet: (title) => `Magsanay sa ${title}`,
+                dictationEditorNew: "Bagong set ng pagdidikta",
+                dictationEditorEdit: "I-edit ang set ng pagdidikta",
+                dictationTitleLabel: "Pangalan ng set",
+                dictationTitlePlaceholder: "hal. Mga salita sa Linggo 5",
+                dictationLanguageLabel: "Wika",
+                dictationWordsLabel: "Mga salita",
+                dictationEditorHelp: "I-type ang bawat salita nang tama ang baybay. Pindutin ang mikropono para i-record ang sarili mong pagbigkas nito, para masabi ito ng app habang nagsasanay. Ang mga salitang walang recording ay babasahin nang malakas ng isang tao.",
+                dictationEditorHelpNoMic: "I-type ang bawat salita nang tama ang baybay. Habang nagsasanay, may isang taong magbabasa nang malakas ng bawat salita. Hindi puwedeng mag-record sa browser na ito.",
+                dictationWordLabel: (number) => `Salita ${number}`,
+                dictationAddWord: "Magdagdag ng salita",
+                dictationRecord: "I-record ang salita",
+                dictationRecordWord: (word) => `I-record ang ${word}`,
+                dictationStopRecording: "Itigil ang pag-record",
+                dictationPlayRecording: "Pakinggan ang recording",
+                dictationPlayWord: (word) => `Pakinggan ang recording ng ${word}`,
+                dictationRemoveWord: (number) => `Alisin ang salita ${number}`,
+                dictationRecordingNow: "Nagre-record… pindutin ang stop button kapag tapos ka na.",
+                dictationRecorded: (word) => (word ? `Na-record ang “${word}”.` : "Na-record na."),
+                dictationMicDenied: "Naka-block ang mikropono. Payagan ito sa settings ng browser para makapag-record ng mga salita.",
+                dictationMicUnavailable: "Hindi puwedeng mag-record sa browser na ito. Puwede pa ring basahin nang malakas ng isang tao ang mga salita habang nagsasanay.",
+                dictationNeedTitle: "Bigyan ng pangalan ang set.",
+                dictationNeedWords: "Magdagdag ng kahit isang salita.",
+                dictationTooManyWords: (max) => `Hanggang ${max} salita lang ang puwede sa isang set.`,
+                dictationSaveError: "Hindi ma-save sa device na ito. Subukang muli, o magbakante ng storage.",
+                dictationSaved: (title) => `Na-save ang “${title}”.`,
+                dictationDeleted: "Nabura ang set.",
+                dictationDeleteConfirm: (title) => `Burahin ang “${title}” at ang mga recording nito?`,
+                dictationSave: "I-save",
+                dictationCancel: "Kanselahin",
+                dictationDelete: "Burahin ang set",
+                dictationStartAudio: "Sasabihin ng app ang bawat salita. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationStartLive: "Magpabasa sa isang tao ng bawat salita nang malakas, ayon sa pagkakasunod-sunod. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationStartMixed: "Sasabihin ng app ang mga salitang may recording. Para sa iba, magpabasa sa isang tao ng salita nang malakas. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationReaderList: "Para sa magbabasa: mga salita ayon sa pagkakasunod-sunod",
+                dictationReaderListHelp: "Huwag itong ipakita sa nagsasanay.",
+                dictationShuffle: "Paghaluin ang mga salita",
+                dictationStart: "Simulan",
+                dictationProgress: (number, total) => `Salita ${number} sa ${total}`,
+                dictationQuit: "Itigil",
+                dictationPlayAgain: "Pakinggan muli",
+                dictationListenAudio: "Makinig, saka i-type ang salita.",
+                dictationListenLive: (number) => `Pakinggan ang salita bilang ${number}, saka i-type ito.`,
+                dictationAnswerLabel: "Ang sagot mo",
+                dictationCheck: "Suriin",
+                dictationNext: "Susunod",
+                dictationFinish: "Tingnan ang resulta",
+                dictationCorrect: "Tama!",
+                dictationIncorrect: "Hindi pa tama. Ito ang tamang baybay:",
+                dictationYouTyped: (answer) => `Ang na-type mo: ${answer}`,
+                dictationScore: (correct, total) => `${correct} sa ${total} ang tama`,
+                dictationAllCorrect: "Tama ang baybay ng lahat ng salita. Magaling!",
+                dictationKeepGoing: "Sanayin ang mga salitang namali, saka subukang muli ang buong set.",
+                dictationMissedHeading: "Mga salitang sasanayin pa",
+                dictationPracticeMissed: "Sanayin ang mga namaling salita",
+                dictationPracticeAgain: "Sanayin ang buong set",
+                dictationBackToSets: "Bumalik sa mga set",
             }
         };
         const filipinoWordBank = [
@@ -465,10 +645,10 @@
         let customContent = loadCustomContent();
         let previousPanelId = "test-panel";
         let activePanelId = "test-panel";
-        let contentMode = ["random", "list", "passage"].includes(localStorage.getItem("de-pindot-content-mode"))
-            ? localStorage.getItem("de-pindot-content-mode")
+        let contentMode = ["random", "list", "passage"].includes(storage.get("de-pindot-content-mode"))
+            ? storage.get("de-pindot-content-mode")
             : "random";
-        let selectedCustomContentId = localStorage.getItem("de-pindot-selected-content") || "";
+        let selectedCustomContentId = storage.get("de-pindot-selected-content") || "";
         let editingCustomContentId = null;
         let focusMode = false;
         const isLocalFrontend = ["localhost", "127.0.0.1"].includes(window.location.hostname)
@@ -481,7 +661,12 @@
 
         let currentWordIndex = 0;
         let currentCharIndex = 0;
+        // correctChars and totalCharsTyped count key presses (for accuracy and
+        // raw WPM). netCorrectChars counts what is correct on screen right now,
+        // plus spaces after fully correct words (for WPM); deleting a correct
+        // letter takes it back off.
         let correctChars = 0;
+        let netCorrectChars = 0;
         let totalCharsTyped = 0;
         let errors = 0;
         let completedWords = 0;
@@ -492,7 +677,7 @@
         const accentOptions = ["teal", "sunflower", "blue", "violet"];
         const defaultThemeAccents = { dark: "teal", light: "sunflower" };
         const themeAccents = { ...defaultThemeAccents };
-        let keySoundEnabled = localStorage.getItem("de-pindot-key-sound") === "true";
+        let keySoundEnabled = storage.get("de-pindot-key-sound") === "true";
         const keySoundPlayers = [];
         let nextKeySoundPlayer = 0;
         let keySoundContext = null;
@@ -589,18 +774,18 @@
             physicalKeyboardSeen: false,
         };
 
-        const tourSteps = [
+        // Steps shown by the first-visit guide. A step with `when` is skipped
+        // when it returns false (the keyboard tester can't be used on phones).
+        const allTourSteps = [
             { id: "Welcome", targets: () => [] },
             { id: "Typing", targets: () => [typingViewport] },
-            { id: "Mode", targets: () => [modeToggle, durationSetting, wordCountSetting] },
-            { id: "Content", targets: () => [practiceContentToggle] },
-            { id: "Focus", targets: () => [focusToggle] },
-            { id: "Language", targets: () => [languageToggle] },
-            { id: "Restart", targets: () => [document.getElementById("restart-button")] },
-            { id: "Tester", targets: () => [keyboardTesterToggle] },
-            { id: "Progress", targets: () => [progressToggle] },
-            { id: "Settings", targets: () => [keySoundToggle, settingsToggle, themeToggle] },
+            { id: "Controls", targets: () => [modeToggle, durationSetting, wordCountSetting, practiceContentToggle, focusToggle] },
+            { id: "LanguageRestart", targets: () => [languageToggle, document.getElementById("restart-button")] },
+            { id: "Dictation", targets: () => [dictationToggle] },
+            { id: "Tester", targets: () => [keyboardTesterToggle], when: () => !isTouchOnlyDevice() },
+            { id: "More", targets: () => [progressToggle, keySoundToggle, settingsToggle, themeToggle] },
         ];
+        let tourSteps = allTourSteps;
         const tour = {
             active: false,
             step: 0,
@@ -648,7 +833,7 @@
             const available = customContent.filter((item) => item.type === contentMode);
             if (!available.some((item) => item.id === selectedCustomContentId) && available.length > 0) {
                 selectedCustomContentId = available[0].id;
-                localStorage.setItem("de-pindot-selected-content", selectedCustomContentId);
+                storage.set("de-pindot-selected-content", selectedCustomContentId);
             } else if (available.length === 0) {
                 selectedCustomContentId = "";
             }
@@ -694,7 +879,7 @@
                     button.setAttribute("aria-pressed", String(contentMode === type && selectedCustomContentId === item.id));
                     button.addEventListener("click", () => {
                         selectedCustomContentId = item.id;
-                        localStorage.setItem("de-pindot-selected-content", item.id);
+                        storage.set("de-pindot-selected-content", item.id);
                         selectPracticeContent(type);
                     });
                     practiceContentMenu.appendChild(button);
@@ -715,7 +900,7 @@
 
         function selectPracticeContent(type) {
             contentMode = type;
-            localStorage.setItem("de-pindot-content-mode", contentMode);
+            storage.set("de-pindot-content-mode", contentMode);
             practiceContentMenu.classList.add("hidden");
             practiceContentToggle.setAttribute("aria-expanded", "false");
             updateModeControls();
@@ -776,7 +961,7 @@
             const text = language[currentLanguage];
             themeToggle.setAttribute("aria-label", isLight ? text.switchToDark : text.switchToLight);
             themeToggle.title = isLight ? text.switchToDark : text.switchToLight;
-            localStorage.setItem("de-pindot-theme", isLight ? "light" : "dark");
+            storage.set("de-pindot-theme", isLight ? "light" : "dark");
         }
 
         function transitionTheme(isLight) {
@@ -826,11 +1011,11 @@
             accentSetting.value = displaySettings.accent;
 
             if (save) {
-                localStorage.setItem("de-pindot-font", displaySettings.font);
-                localStorage.setItem("de-pindot-text-size", displaySettings.textSize);
+                storage.set("de-pindot-font", displaySettings.font);
+                storage.set("de-pindot-text-size", displaySettings.textSize);
                 const theme = document.body.classList.contains("light-mode") ? "light" : "dark";
                 themeAccents[theme] = displaySettings.accent;
-                localStorage.setItem(`de-pindot-accent-${theme}`, displaySettings.accent);
+                storage.set(`de-pindot-accent-${theme}`, displaySettings.accent);
             }
 
             if (isFinished) {
@@ -845,13 +1030,13 @@
         }
 
         function loadDisplaySettings() {
-            const font = localStorage.getItem("de-pindot-font");
-            const textSize = localStorage.getItem("de-pindot-text-size");
-            const legacyAccent = localStorage.getItem("de-pindot-accent");
+            const font = storage.get("de-pindot-font");
+            const textSize = storage.get("de-pindot-text-size");
+            const legacyAccent = storage.get("de-pindot-accent");
             displaySettings.font = ["mono", "sans", "serif"].includes(font) ? font : "mono";
             displaySettings.textSize = ["small", "medium", "large"].includes(textSize) ? textSize : "medium";
             for (const theme of ["dark", "light"]) {
-                const accent = localStorage.getItem(`de-pindot-accent-${theme}`);
+                const accent = storage.get(`de-pindot-accent-${theme}`);
                 themeAccents[theme] = accentOptions.includes(accent)
                     ? accent
                     : accentOptions.includes(legacyAccent) && legacyAccent !== "teal"
@@ -925,8 +1110,19 @@
             }
         }
 
+        // Turns the sound off until the page is reloaded, without saving
+        // "off": a failure can be temporary (for example, an audio device
+        // being switched), so the saved choice is kept.
+        function disableKeySoundForSession(error) {
+            keySoundEnabled = false;
+            keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
+            updateKeySoundToggle();
+            console.error("Could not play the keyboard sound:", error);
+        }
+
         function playKeySound() {
             if (!keySoundEnabled) return;
+            if (keySoundContext?.state === "suspended") keySoundContext.resume().catch(() => {});
             if (playWebAudioKeySound()) return;
 
             try {
@@ -936,20 +1132,10 @@
                 player.currentTime = 0;
                 const playback = player.play();
                 if (playback) {
-                    playback.catch((error) => {
-                        keySoundEnabled = false;
-                        localStorage.setItem("de-pindot-key-sound", "false");
-                        keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
-                        updateKeySoundToggle();
-                        console.error("Could not play the keyboard sound:", error);
-                    });
+                    playback.catch((error) => disableKeySoundForSession(error));
                 }
             } catch (error) {
-                keySoundEnabled = false;
-                localStorage.setItem("de-pindot-key-sound", "false");
-                keySoundStatus.textContent = language[currentLanguage].keySoundUnavailable;
-                updateKeySoundToggle();
-                console.error("Could not play the keyboard sound:", error);
+                disableKeySoundForSession(error);
             }
         }
 
@@ -960,18 +1146,6 @@
             } else {
                 settingsMenu.style.removeProperty("--settings-menu-top");
             }
-        }
-
-        function isValidWordList(payload, expectedLanguage) {
-            return payload !== null
-                && typeof payload === "object"
-                && payload.language === expectedLanguage
-                && Number.isInteger(payload.version)
-                && payload.version > 0
-                && Array.isArray(payload.words)
-                && payload.words.length > 0
-                && payload.words.length <= 10000
-                && payload.words.every((word) => typeof word === "string" && /^[a-z]+(?:-[a-z]+)*$/i.test(word));
         }
 
         function setWordListStatus(languageCode, source) {
@@ -990,7 +1164,7 @@
 
         function loadCachedWordBank(languageCode) {
             const cacheKey = `de-pindot-wordlist-${languageCode}`;
-            const cachedJson = localStorage.getItem(cacheKey);
+            const cachedJson = storage.get(cacheKey);
             if (!cachedJson) return false;
 
             let cachedList;
@@ -998,16 +1172,17 @@
                 cachedList = JSON.parse(cachedJson);
             } catch (error) {
                 console.error(`Cached ${languageCode} word list is invalid JSON:`, error);
-                localStorage.removeItem(cacheKey);
+                storage.remove(cacheKey);
                 return false;
             }
-            if (!isValidWordList(cachedList, languageCode)) {
+            const cleanList = typingCore.sanitizeWordList(cachedList, languageCode);
+            if (!cleanList) {
                 console.error(`Cached ${languageCode} word list has an invalid format.`);
-                localStorage.removeItem(cacheKey);
+                storage.remove(cacheKey);
                 return false;
             }
 
-            wordBanks[languageCode] = [...new Set(cachedList.words)];
+            wordBanks[languageCode] = cleanList.words;
             if (currentLanguage === languageCode) activeWordBank = wordBanks[languageCode];
             setWordListStatus(languageCode, "cached");
             return true;
@@ -1023,15 +1198,19 @@
                 if (!response.ok) {
                     throw new Error(`Word list request failed with HTTP ${response.status}.`);
                 }
-                const wordList = await response.json();
-                if (!isValidWordList(wordList, languageCode)) {
+                const payload = await response.json();
+                const wordList = typingCore.sanitizeWordList(payload, languageCode);
+                if (!wordList) {
                     throw new Error(`The ${languageCode} word list has an invalid format.`);
                 }
+                if (wordList.words.length !== payload.words.length) {
+                    console.warn(`Ignored ${payload.words.length - wordList.words.length} invalid or duplicate words in the ${languageCode} list.`);
+                }
 
-                wordBanks[languageCode] = [...new Set(wordList.words)];
+                wordBanks[languageCode] = wordList.words;
                 if (currentLanguage === languageCode) activeWordBank = wordBanks[languageCode];
                 try {
-                    localStorage.setItem(cacheKey, JSON.stringify({
+                    storage.set(cacheKey, JSON.stringify({
                         language: wordList.language,
                         version: wordList.version,
                         words: wordBanks[languageCode]
@@ -1049,15 +1228,14 @@
         }
 
         function randomWord() {
-            const selected = getSelectedCustomContent();
-            const words = contentMode === "list" && selected
-                ? selected.text.trim().split(/\s+/)
+            const words = contentMode === "list" && getSelectedCustomContent()
+                ? getPracticeWords()
                 : activeWordBank;
             return words[Math.floor(Math.random() * words.length)];
         }
 
         function parseCustomWords(text) {
-            return text.trim().split(/\s+/).filter(Boolean);
+            return typingCore.splitWords(typingCore.normalizeTypable(text));
         }
 
         function isValidCustomContent(item) {
@@ -1076,7 +1254,7 @@
 
         function loadCustomContent() {
             try {
-                const stored = localStorage.getItem(customContentKey);
+                const stored = storage.get(customContentKey);
                 if (!stored) return [];
                 const parsed = JSON.parse(stored);
                 if (!Array.isArray(parsed)) {
@@ -1095,13 +1273,7 @@
         }
 
         function saveCustomContent() {
-            try {
-                localStorage.setItem(customContentKey, JSON.stringify(customContent));
-                return true;
-            } catch (error) {
-                console.error("Could not save custom practice content:", error);
-                return false;
-            }
+            return storage.set(customContentKey, JSON.stringify(customContent));
         }
 
         function updateContentDialogOptions(selectedId = "") {
@@ -1146,7 +1318,7 @@
             event.preventDefault();
             const text = language[currentLanguage];
             const title = contentNameInput.value.trim();
-            const contentText = contentTextInput.value.trim();
+            const contentText = typingCore.normalizeTypable(contentTextInput.value).trim();
             const type = contentTypeInput.value;
             if (!title) {
                 contentEditorStatus.textContent = text.contentNameRequired;
@@ -1190,8 +1362,8 @@
             editingCustomContentId = item.id;
             selectedCustomContentId = item.id;
             contentMode = type;
-            localStorage.setItem("de-pindot-selected-content", item.id);
-            localStorage.setItem("de-pindot-content-mode", contentMode);
+            storage.set("de-pindot-selected-content", item.id);
+            storage.set("de-pindot-content-mode", contentMode);
             updateContentDialogOptions(item.id);
             updateContentControls();
             resetTest();
@@ -1210,12 +1382,12 @@
             }
             if (selectedCustomContentId === editingCustomContentId) {
                 selectedCustomContentId = "";
-                localStorage.removeItem("de-pindot-selected-content");
+                storage.remove("de-pindot-selected-content");
             }
             editingCustomContentId = null;
             if (!customContent.some((item) => item.type === contentMode)) {
                 contentMode = "random";
-                localStorage.setItem("de-pindot-content-mode", contentMode);
+                storage.set("de-pindot-content-mode", contentMode);
             }
             updateContentDialogOptions();
             loadContentIntoEditor("");
@@ -1224,10 +1396,16 @@
             contentEditorStatus.textContent = text.contentDeleted;
         }
 
+        // Parsed once per selected item rather than on every word or keystroke.
+        let practiceWordsCache = { item: null, words: [] };
+
         function getPracticeWords() {
             const selected = getSelectedCustomContent();
             if (!selected) return [];
-            return parseCustomWords(selected.text);
+            if (practiceWordsCache.item !== selected) {
+                practiceWordsCache = { item: selected, words: parseCustomWords(selected.text) };
+            }
+            return practiceWordsCache.words;
         }
 
         function getCoachingTip(session, previousSessions) {
@@ -1279,23 +1457,25 @@
                 && Number.isInteger(session.wordsCompleted)
                 && session.wordsCompleted >= 0
                 && Number.isInteger(session.rawWpm)
-                && session.rawWpm >= 0;
+                && session.rawWpm >= 0
+                && session.metricsVersion === metricsVersion;
         }
 
         function loadSessionHistory() {
             try {
-                const storedHistory = localStorage.getItem(sessionHistoryKey);
+                const storedHistory = storage.get(sessionHistoryKey);
                 if (!storedHistory) return [];
                 const parsedHistory = JSON.parse(storedHistory);
                 if (!Array.isArray(parsedHistory)) {
                     console.error("Saved session history has an invalid format.");
                     return [];
                 }
-                const validSessions = parsedHistory.filter(isValidSession);
+                const validSessions = parsedHistory.filter(isValidSession).slice(0, maxSessionHistory);
                 if (validSessions.length !== parsedHistory.length) {
-                    console.warn("Invalid entries in saved session history were ignored.");
+                    console.warn("Old or invalid entries in saved session history were removed.");
+                    storage.set(sessionHistoryKey, JSON.stringify(validSessions));
                 }
-                return validSessions.slice(0, maxSessionHistory);
+                return validSessions;
             } catch (error) {
                 console.error("Could not load local session history:", error);
                 return [];
@@ -1303,18 +1483,13 @@
         }
 
         function saveSessionHistory() {
-            try {
-                localStorage.setItem(sessionHistoryKey, JSON.stringify(sessionHistory));
-                return true;
-            } catch (error) {
-                console.error("Could not save local session history:", error);
-                return false;
-            }
+            return storage.set(sessionHistoryKey, JSON.stringify(sessionHistory));
         }
 
         function setActivePanel(panelId) {
             const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
-            if (panelId !== "progress-panel" && panelId !== "keyboard-tester-panel") {
+            const wasDictation = activePanelId === "dictation-panel";
+            if (!["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(panelId)) {
                 previousPanelId = panelId;
             }
             activePanelId = panelId;
@@ -1323,6 +1498,14 @@
             resultsPanel.classList.toggle("hidden", panelId !== "results-panel");
             progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
             keyboardTesterPanel.classList.toggle("hidden", panelId !== "keyboard-tester-panel");
+            dictationPanel.classList.toggle("hidden", panelId !== "dictation-panel");
+            if (wasDictation && panelId !== "dictation-panel") {
+                dictation.hide();
+            } else if (!wasDictation && panelId === "dictation-panel") {
+                typingInput.blur();
+                dictation.show();
+            }
+            updateDictationToggle();
             if (wasKeyboardTester && panelId !== "keyboard-tester-panel") {
                 deactivateKeyboardTester();
             } else if (!wasKeyboardTester && panelId === "keyboard-tester-panel") {
@@ -1334,7 +1517,7 @@
         }
 
         function resetAfterWordListLoad() {
-            if (activePanelId === "progress-panel" || activePanelId === "keyboard-tester-panel") {
+            if (["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(activePanelId)) {
                 pendingWordReset = true;
                 return;
             }
@@ -1483,8 +1666,8 @@
 
         function loadKeyboardTesterSettings() {
             try {
-                const storedLayout = localStorage.getItem(keyboardLayoutKey);
-                const storedThreshold = localStorage.getItem(keyboardChatterThresholdKey);
+                const storedLayout = storage.get(keyboardLayoutKey);
+                const storedThreshold = storage.get(keyboardChatterThresholdKey);
                 if (storedLayout !== null && Object.hasOwn(keyboardLayouts, storedLayout)) {
                     keyboardTester.layout = storedLayout;
                 }
@@ -1499,11 +1682,7 @@
         }
 
         function saveKeyboardTesterSetting(key, value) {
-            try {
-                localStorage.setItem(key, value);
-            } catch (error) {
-                console.error("Could not save keyboard tester settings:", error);
-            }
+            storage.set(key, value);
         }
 
         function keyboardEventTime(event) {
@@ -1653,10 +1832,27 @@
             keyboardTesterToggle.setAttribute("aria-expanded", String(isOpen));
         }
 
+        function updateDictationToggle() {
+            const text = language[currentLanguage];
+            const isOpen = activePanelId === "dictation-panel";
+            const label = isOpen ? text.closeDictation : text.openDictation;
+            dictationToggle.setAttribute("aria-label", label);
+            dictationToggle.title = text.dictation;
+            dictationToggle.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        function closeDictation() {
+            setActivePanel(previousPanelId);
+            dictationToggle.focus();
+        }
+
+        // A phone or tablet with no mouse, trackpad or keyboard attached.
+        function isTouchOnlyDevice() {
+            return navigator.maxTouchPoints > 0 && !window.matchMedia("(any-pointer: fine)").matches;
+        }
+
         function updateKeyboardTesterDeviceNote() {
-            const touchOnly = !keyboardTester.physicalKeyboardSeen
-                && navigator.maxTouchPoints > 0
-                && !window.matchMedia("(any-pointer: fine)").matches;
+            const touchOnly = !keyboardTester.physicalKeyboardSeen && isTouchOnlyDevice();
             keyboardTesterMobileNote.classList.toggle("hidden", !touchOnly);
             keyboardTesterContent.classList.toggle("hidden", touchOnly);
             return touchOnly;
@@ -1834,11 +2030,7 @@
         }
 
         function hasSeenTour() {
-            try {
-                return localStorage.getItem(tourSeenKey) === "1";
-            } catch (error) {
-                return true;
-            }
+            return storage.get(tourSeenKey) === "1";
         }
 
         function createTourButton(className, onClick) {
@@ -2053,6 +2245,7 @@
             window.addEventListener("resize", scheduleTourPosition);
             window.addEventListener("scroll", scheduleTourPosition, true);
             typingInput.blur();
+            tourSteps = allTourSteps.filter((step) => !step.when || step.when());
             tour.step = 0;
             showTourStep(chooseLanguage ? -1 : 0);
             void tour.root.offsetWidth;
@@ -2063,7 +2256,7 @@
             if (!tour.active) return;
             tour.active = false;
             try {
-                localStorage.setItem(tourSeenKey, "1");
+                storage.set(tourSeenKey, "1");
             } catch (error) {
                 console.error("Could not save the guide state:", error);
             }
@@ -2129,6 +2322,12 @@
             document.getElementById("results-title").textContent = text.resultsTitle;
             progressToggle.setAttribute("aria-label", text.progress);
             progressToggle.title = text.progress;
+            updateDictationToggle();
+            document.getElementById("dictation-title").textContent = text.dictation;
+            document.getElementById("dictation-description").textContent = text.dictationDescription;
+            dictationClose.setAttribute("aria-label", text.closeDictation);
+            dictationClose.title = text.closeDictation;
+            dictation.updateLanguage();
             document.getElementById("progress-title").textContent = text.progressTitle;
             document.getElementById("progress-description").textContent = text.progressDescription;
             document.getElementById("progress-filter-label").textContent = text.progressFilter;
@@ -2169,7 +2368,8 @@
             updateKeyboardTesterToggle();
             document.getElementById("keyboard-tester-title").textContent = text.keyboardTester;
             document.getElementById("keyboard-tester-description").textContent = text.keyboardTesterDescription;
-            keyboardTesterClose.textContent = text.closeKeyboardTester;
+            keyboardTesterClose.setAttribute("aria-label", text.closeKeyboardTester);
+            keyboardTesterClose.title = text.closeKeyboardTester;
             keyboardTesterMobileNote.textContent = text.keyboardTesterMobile;
             document.getElementById("keyboard-layout-label").textContent = text.keyboardLayout;
             const keyboardLayoutLabels = { full: text.layoutFull, tkl: text.layoutTkl, 75: text.layout75, 65: text.layout65, 60: text.layout60 };
@@ -2261,20 +2461,20 @@
             scrollAnimationFrame = requestAnimationFrame(animateScroll);
         }
 
+        // Only the old and new cursor letters change, so each key press costs
+        // the same however long the test has run.
+        let cursorChar = null;
+
         function updateCursor({ centerCursor = true, smooth = true } = {}) {
             const words = wordDisplay.children;
-            let activeChar = null;
-            for (let w = 0; w < words.length; w++) {
-                const chars = words[w].children;
-                for (let c = 0; c < chars.length; c++) {
-                    chars[c].classList.remove("border-l-2", "border-emerald-400", "bg-zinc-800");
-                    if (w === currentWordIndex && c === currentCharIndex) {
-                        chars[c].classList.add("border-l-2", "border-emerald-400", "bg-zinc-800");
-                        activeChar = chars[c];
-                    }
-                }
+            const nextCursor = words[currentWordIndex]?.children[currentCharIndex] || null;
+            if (cursorChar && cursorChar !== nextCursor) {
+                cursorChar.classList.remove("border-l-2", "border-emerald-400", "bg-zinc-800");
             }
+            nextCursor?.classList.add("border-l-2", "border-emerald-400", "bg-zinc-800");
+            cursorChar = nextCursor;
 
+            let activeChar = nextCursor;
             if (!activeChar && words.length > 0) {
                 activeChar = words[currentWordIndex]?.lastElementChild;
             }
@@ -2299,29 +2499,31 @@
             );
         }
 
+        // performance.now() is monotonic: it isn't affected by the system clock
+        // being changed during a test.
         function elapsedSeconds() {
-            return startTime === null ? 0 : (Date.now() - startTime) / 1000;
+            return startTime === null ? 0 : (performance.now() - startTime) / 1000;
         }
 
         function currentAccuracy() {
-            return totalCharsTyped === 0 ? 100 : Math.round((correctChars / totalCharsTyped) * 100);
+            return typingCore.computeAccuracy(correctChars, totalCharsTyped);
         }
 
         function currentWpm(seconds) {
-            return seconds <= 0 ? 0 : Math.round((correctChars / 5) / (Math.max(seconds, 1) / 60));
+            return typingCore.computeWpm(netCorrectChars, seconds);
         }
 
         function recordSpeedSample(elapsed) {
             const interval = elapsed - lastSpeedSampleTime;
             if (interval < 2) return;
 
-            const intervalCorrectChars = correctChars - lastSpeedSampleChars;
+            const intervalCorrectChars = Math.max(0, netCorrectChars - lastSpeedSampleChars);
             speedSamples.push({
                 time: elapsed,
                 wpm: Math.round((intervalCorrectChars / 5) / (interval / 60))
             });
             lastSpeedSampleTime = elapsed;
-            lastSpeedSampleChars = correctChars;
+            lastSpeedSampleChars = netCorrectChars;
         }
 
         function renderSpeedChart(elapsed, averageWpm, peakWpm) {
@@ -2540,6 +2742,7 @@
             setConfigControlsDisabled(true);
             progressToggle.disabled = true;
             keyboardTesterToggle.disabled = true;
+            dictationToggle.disabled = true;
             const revealWordCount = mode === "words" && wordCountSetting.classList.contains("hidden");
             if (revealWordCount) {
                 wordCountSetting.classList.remove("hidden");
@@ -2548,7 +2751,7 @@
             positionLiveControls();
             if (revealWordCount) wordCountSetting.classList.add("is-revealed");
             document.body.classList.add("is-typing");
-            startTime = Date.now();
+            startTime = performance.now();
             timerInterval = setInterval(updateStats, 100);
             updateStats();
         }
@@ -2581,7 +2784,7 @@
             recordSpeedSample(elapsed);
             const finalWpm = currentWpm(elapsed);
             const finalAccuracy = currentAccuracy();
-            const rawWpm = Math.round((totalCharsTyped / 5) / (elapsed / 60));
+            const rawWpm = typingCore.computeRawWpm(totalCharsTyped, elapsed);
             const peakWpm = speedSamples.length > 0
                 ? Math.max(...speedSamples.map((sample) => sample.wpm))
                 : null;
@@ -2598,7 +2801,8 @@
                 accuracy: finalAccuracy,
                 errors,
                 wordsCompleted: completedWords,
-                rawWpm
+                rawWpm,
+                metricsVersion
             };
             const coachingTip = getCoachingTip(session, sessionHistory);
             sessionHistory.unshift(session);
@@ -2607,7 +2811,9 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
+            dictationToggle.disabled = false;
             document.body.classList.remove("is-typing");
+            document.getElementById("results-announcement").textContent = language[currentLanguage].resultsAnnouncement(finalWpm, finalAccuracy);
             document.getElementById("result-wpm").textContent = finalWpm;
             document.getElementById("result-accuracy").textContent = finalAccuracy;
             document.getElementById("result-errors").textContent = errors;
@@ -2637,6 +2843,7 @@
             currentWordIndex = 0;
             currentCharIndex = 0;
             correctChars = 0;
+            netCorrectChars = 0;
             totalCharsTyped = 0;
             errors = 0;
             completedWords = 0;
@@ -2650,6 +2857,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
+            dictationToggle.disabled = false;
             scrollToPosition(0, false);
             document.body.classList.remove("is-typing");
             wordCountSetting.classList.remove("is-revealed");
@@ -2659,13 +2867,38 @@
             loadWords();
         }
 
+        function isCorrectSpan(span) {
+            return span?.classList.contains("text-emerald-400") === true;
+        }
+
+        function isCurrentWordCorrect(charSpans) {
+            return currentCharIndex === charSpans.length && [...charSpans].every(isCorrectSpan);
+        }
+
+        function deleteTypedCharacter(charSpans) {
+            if (currentCharIndex === 0) return false;
+            currentCharIndex--;
+            const span = charSpans[currentCharIndex];
+            if (span) {
+                if (isCorrectSpan(span)) netCorrectChars--;
+                span.className = "char text-zinc-500";
+            }
+            return true;
+        }
+
         function processTypingKey(key, shouldPlaySound = true) {
             if (isFinished) return;
+            // In a timed test, a key pressed after time is up (before the
+            // next timer tick) ends the test instead of being counted.
+            if (isPlaying && mode === "time" && elapsedSeconds() >= duration) {
+                finishTest();
+                return;
+            }
             const currentWord = wordDisplay.children[currentWordIndex];
             if (!currentWord) return;
             const charSpans = currentWord.children;
 
-            if (shouldPlaySound && (key === " " || key === "Backspace" || key.length === 1)) {
+            if (shouldPlaySound && (key === " " || key === "Backspace" || key === "DeleteWord" || key.length === 1)) {
                 playKeySound();
             }
 
@@ -2675,6 +2908,9 @@
 
             if (key === " ") {
                 if (currentCharIndex >= charSpans.length) {
+                    totalCharsTyped++;
+                    correctChars++;
+                    if (isCurrentWordCorrect(charSpans)) netCorrectChars++;
                     if (mode === "words" && completedWords + 1 >= targetWordCount) {
                         completedWords++;
                         finishTest();
@@ -2685,14 +2921,12 @@
                 return;
             }
 
-            if (key === "Backspace") {
-                if (currentCharIndex > 0) {
-                    currentCharIndex--;
-                    if (charSpans[currentCharIndex]) {
-                        charSpans[currentCharIndex].className = "char text-zinc-500";
-                    }
-                    updateCursor();
+            if (key === "Backspace" || key === "DeleteWord") {
+                let deleted = deleteTypedCharacter(charSpans);
+                while (deleted && key === "DeleteWord" && currentCharIndex > 0) {
+                    deleted = deleteTypedCharacter(charSpans);
                 }
+                updateCursor();
                 return;
             }
 
@@ -2704,6 +2938,7 @@
                 if (key === charSpan.textContent) {
                     charSpan.className = "char text-emerald-400";
                     correctChars++;
+                    netCorrectChars++;
                 } else {
                     charSpan.className = "char bg-rose-500/20 text-rose-500";
                     errors++;
@@ -2726,6 +2961,14 @@
             }
         }
 
+        // Types a string one character at a time, after replacing characters
+        // a keyboard can't produce (such as curly quotes from iOS).
+        function typeText(text, shouldPlaySound = true) {
+            for (const character of typingCore.normalizeTypable(text)) {
+                processTypingKey(character, shouldPlaySound);
+            }
+        }
+
         function resetTypingInput() {
             typingInput.value = typingInputSentinel;
             typingInput.setSelectionRange(typingInputSentinel.length, typingInputSentinel.length);
@@ -2739,28 +2982,46 @@
                 prepareKeySoundAudio(true);
             }
         });
+        // Text that wasn't typed key by key: pasting, dragging, or a keyboard
+        // replacing a word with a suggestion. None of it counts as typing.
+        const ignoredInputTypes = new Set([
+            "insertFromPaste",
+            "insertFromPasteAsQuotation",
+            "insertFromDrop",
+            "insertFromYank",
+            "insertReplacementText",
+            "insertLineBreak",
+            "insertParagraph",
+        ]);
+        typingInput.addEventListener("paste", (event) => event.preventDefault());
+        typingInput.addEventListener("drop", (event) => event.preventDefault());
         typingInput.addEventListener("beforeinput", (event) => {
             if (event.inputType === "deleteContentBackward") {
                 event.preventDefault();
                 processTypingKey("Backspace");
                 resetTypingInput();
-            } else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph") {
+            } else if (event.inputType === "deleteWordBackward") {
+                event.preventDefault();
+                processTypingKey("DeleteWord");
+                resetTypingInput();
+            } else if (ignoredInputTypes.has(event.inputType)) {
                 event.preventDefault();
             }
         });
         typingInput.addEventListener("input", (event) => {
+            // Keyboards that compose text (many Android keyboards, and
+            // keyboards for some languages) are handled on compositionend.
             if (event.isComposing) return;
             const inputType = event.inputType || "";
             const typedText = typingInput.value.replace(typingInputSentinel, "");
             resetTypingInput();
-
-            if (inputType.startsWith("delete")) {
-                return;
-            }
-
-            for (const character of typedText) {
-                processTypingKey(character, inputType !== "insertFromPaste");
-            }
+            if (inputType.startsWith("delete") || ignoredInputTypes.has(inputType)) return;
+            typeText(typedText);
+        });
+        typingInput.addEventListener("compositionend", () => {
+            const typedText = typingInput.value.replace(typingInputSentinel, "");
+            resetTypingInput();
+            typeText(typedText);
         });
 
         window.addEventListener("keydown", (event) => {
@@ -2783,9 +3044,22 @@
             }
             if (activePanelId !== "test-panel") return;
             if (event.target instanceof HTMLElement && ["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(event.target.tagName)) return;
-            if (event.ctrlKey || event.metaKey || event.altKey || isFinished) return;
+            if (isFinished) return;
+            // Ctrl+Backspace (Windows, Linux) or Option+Backspace (Mac) deletes the word.
+            if (event.key === "Backspace" && (event.ctrlKey || event.altKey) && !event.metaKey) {
+                event.preventDefault();
+                processTypingKey("DeleteWord");
+                return;
+            }
+            // AltGr (reported as Ctrl+Alt on Windows) types characters such as @ and € on many layouts.
+            const isAltGraph = event.getModifierState?.("AltGraph") === true;
+            if (!isAltGraph && (event.ctrlKey || event.metaKey || event.altKey)) return;
             if ([" ", "Backspace"].includes(event.key)) event.preventDefault();
-            processTypingKey(event.key);
+            if (event.key.length === 1) {
+                typeText(event.key);
+            } else {
+                processTypingKey(event.key);
+            }
         });
 
         function resetFromControl(event) {
@@ -2797,7 +3071,7 @@
         document.getElementById("results-restart-button").addEventListener("click", resetFromControl);
         keySoundToggle.addEventListener("click", () => {
             keySoundEnabled = !keySoundEnabled;
-            localStorage.setItem("de-pindot-key-sound", String(keySoundEnabled));
+            storage.set("de-pindot-key-sound", String(keySoundEnabled));
             keySoundStatus.textContent = "";
             updateKeySoundToggle();
             if (keySoundEnabled) {
@@ -2848,6 +3122,14 @@
             }
         });
         keyboardTesterClose.addEventListener("click", closeKeyboardTester);
+        dictationToggle.addEventListener("click", () => {
+            if (activePanelId === "dictation-panel") {
+                closeDictation();
+            } else {
+                setActivePanel("dictation-panel");
+            }
+        });
+        dictationClose.addEventListener("click", closeDictation);
         keyboardTesterReset.addEventListener("click", resetKeyboardTesterStats);
         keyboardLayoutSelect.addEventListener("change", () => {
             keyboardTester.layout = Object.hasOwn(keyboardLayouts, keyboardLayoutSelect.value) ? keyboardLayoutSelect.value : "tkl";
@@ -2868,15 +3150,13 @@
         });
         document.getElementById("progress-clear-button").addEventListener("click", () => {
             if (!window.confirm(language[currentLanguage].confirmClearHistory)) return;
-            try {
-                localStorage.removeItem(sessionHistoryKey);
-                sessionHistory = [];
-                renderProgress();
-                document.getElementById("progress-status").textContent = language[currentLanguage].historyCleared;
-            } catch (error) {
-                console.error("Could not clear local session history:", error);
+            if (!storage.remove(sessionHistoryKey)) {
                 document.getElementById("progress-status").textContent = language[currentLanguage].historyClearError;
+                return;
             }
+            sessionHistory = [];
+            renderProgress();
+            document.getElementById("progress-status").textContent = language[currentLanguage].historyCleared;
         });
         window.addEventListener("storage", (event) => {
             if (event.key !== sessionHistoryKey) return;
@@ -2934,7 +3214,7 @@
         });
         async function switchLanguage(nextLanguage) {
             currentLanguage = nextLanguage;
-            localStorage.setItem("de-pindot-language", currentLanguage);
+            storage.set("de-pindot-language", currentLanguage);
             activeWordBank = wordBanks[currentLanguage];
             updateLanguage();
             resetTest();
@@ -2963,12 +3243,17 @@
             targetWordCount = cycleValue(durations, targetWordCount);
             resetFromControl(event);
         });
-        currentLanguage = localStorage.getItem("de-pindot-language") === "en" ? "en" : "fil";
-        setTheme(localStorage.getItem("de-pindot-theme") === "light");
+        const dictation = createDictation({
+            text: () => language[currentLanguage],
+            language: () => currentLanguage,
+            languageName: (code) => language[code].name,
+        });
+        currentLanguage = storage.get("de-pindot-language") === "en" ? "en" : "fil";
+        setTheme(storage.get("de-pindot-theme") === "light");
         loadDisplaySettings();
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];
-        prepareKeySoundAudio();
+        if (keySoundEnabled) prepareKeySoundAudio();
         loadKeyboardTesterSettings();
         updateLanguage();
         resetTest();

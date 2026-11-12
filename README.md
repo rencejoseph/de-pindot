@@ -15,6 +15,19 @@ Each file contains a language code, a list version, and its words. The backend s
 The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 These are project-maintained starter lists, not a complete dictionary or a third-party word corpus. Review Filipino spelling and usage when adding entries.
 
+## How scores are calculated
+
+The formulas live in `public/typing-core.js` and have unit tests.
+
+- **WPM**: correct characters on screen, plus the spaces after correctly typed words, divided by 5, per minute. Letters typed correctly and then deleted don't count, so correcting mistakes can't raise your speed.
+- **Raw WPM**: every character key press, including spaces and mistakes, divided by 5, per minute.
+- **Accuracy**: correct key presses divided by all key presses, rounded down, so any mistake shows below 100%.
+- Times under one second count as one second. Timed tests use the browser's monotonic clock, so changing the system clock mid-test has no effect.
+- Pasted or dragged-in text, and words replaced by a phone keyboard's suggestions, don't count as typing.
+- Curly quotes, long dashes, ellipses and non-breaking spaces in custom passages are converted to the plain characters a keyboard types, so text pasted from Word, Google Docs or a PDF can be typed exactly.
+
+Sessions are saved with a `metricsVersion`. Sessions from before November 2026, when WPM left out spaces and counted deleted letters, are removed when history loads, because their scores aren't comparable.
+
 ## Local session history
 
 Completed typing sessions are saved in the browser's `localStorage` on the current device, with up to 50 recent sessions retained. The progress screen summarizes speed, accuracy, errors, and completed words; it is not tied to an account or synchronized between browsers or devices. Use **Clear history** on the progress screen to remove the locally saved sessions.
@@ -31,7 +44,18 @@ The results page offers a private, rule-based typing tip based on accuracy and, 
 
 ## First-visit guide
 
-On the first visit, the app asks whether to use English or Filipino, then a short guide highlights each control in turn and explains what it does. Use **Next**, **Back**, or the arrow keys to move through it, and **Skip** or **Escape** to close it. It is shown once per browser; **Show guide** in the settings menu replays it.
+On the first visit, the app asks whether to use English or Filipino, then a short guide highlights the controls in turn: the typing area, the test settings, language and restart, dictation, the keyboard tester, and progress and settings. On phones and tablets without a keyboard or mouse, the keyboard tester step is skipped (7 steps on a computer, 6 on a phone). Use **Next**, **Back**, or the arrow keys to move through it, and **Skip** or **Escape** to close it. It is shown once per browser; **Show guide** in the settings menu replays it.
+
+## Dictation
+
+The book button in the header opens dictation practice, for spelling words you hear, like a classroom spelling test.
+
+1. **Make a set.** Name it, choose Filipino or English, and type each word with its correct spelling; that is the answer key. Press **Enter** in a word to move to the next one. Optionally tap the microphone beside a word to record yourself saying it (up to 10 seconds, so a sentence using the word also fits).
+2. **Practice.** For recorded words, the app plays the recording and **Play again** repeats it. For words without a recording, someone reads them aloud in person; the start screen has a collapsed **For the reader** list of the words in order. Shuffling is offered only when every word is recorded, so a live reader's order always matches the screen.
+3. **Check.** The learner types the word and presses **Enter**. Capital letters and extra spaces are ignored; everything else, including ñ and hyphens, must match. A correct answer moves on by itself. A wrong one shows the correct spelling with the missed letters marked, above the answer box so a phone keyboard can't cover it.
+4. **Review.** Results list the missed words, with **Practice missed words** to drill only those. The set keeps its last 20 full-set scores; practicing only missed words doesn't change them.
+
+Sets and recordings are stored in this browser's IndexedDB database (`de-pindot`, store `dictation-sets`). They are never uploaded, and clearing the site's data removes them. A set holds up to 100 words of up to 60 characters each. Recording needs microphone permission; on Vercel the `Permissions-Policy` header allows the microphone for this site only, and the CSP allows `blob:` media so recordings can play. Where recording isn't available, sets still work in read-aloud mode. Dictation can't be opened while a typing test is running.
 
 ## Keyboard tester
 
@@ -60,6 +84,33 @@ python -m http.server 5500 --directory public
 
 Open `http://localhost:5500`. The backend allows cross-origin word-list requests only from `http://localhost:5500` and `http://127.0.0.1:5500` by default during local development. Opening the HTML directly as a `file:` URL is no longer the supported development workflow. The app still works with its built-in word list if the API is offline.
 
+## Testing
+
+The project has two test suites:
+
+- `tests/api` uses pytest to check the word-list API: responses, duplicate or malformed words, security headers and CORS.
+- `tests/unit` uses Node's built-in test runner on `public/typing-core.js`: WPM, raw WPM, accuracy, text normalization and word-list validation.
+- `tests/e2e` uses Playwright to drive the app in Chromium. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, mistakes and backspace, restart, a custom study passage, phone-keyboard input, matching English and Filipino interface strings, dictation (creating, editing and deleting sets, live and recorded practice using Chromium's fake microphone, missed-word practice, phone layout), regression tests for every issue from the November 2026 QA review, and an axe-core WCAG A/AA scan of every screen in both themes.
+
+Activate the virtual environment, then install the test tools once:
+
+```powershell
+backend\venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+npx playwright install chromium
+```
+
+Then, with the environment still active, build the stylesheet and run both suites:
+
+```powershell
+npm run build
+npm test
+```
+
+Playwright starts the frontend and API servers itself. If you already have them running on ports 5500 and 8000, it reuses them instead. It runs the servers with `python` on Windows and `python3` elsewhere; set the `PYTHON` environment variable to use a different interpreter.
+
+GitHub Actions runs the same checks on every push to `master` and every pull request (`.github/workflows/ci.yml`). If the end-to-end tests fail there, the run's **playwright-report** artifact contains screenshots and error details.
+
 ## Security configuration
 
 The score-submission endpoint was removed; scores and custom practice content remain local to the browser. The API has no cross-origin access by default on Vercel because the frontend and API are same-origin. For a separately hosted frontend, set `DEPINDOT_CORS_ORIGINS` on the API deployment to a comma-separated list of exact origins (scheme, hostname, and port), for example `https://typing.example.com`, and add the API's exact HTTPS origin to the frontend's `connect-src` directive in `vercel.json`. Do not use wildcard origins.
@@ -73,10 +124,12 @@ Vercel applies a restrictive Content Security Policy and standard security heade
 The repository is arranged for a single Vercel project:
 
 - `main.py` exposes the FastAPI application as a Vercel Python entrypoint.
-- `requirements.txt` lists the Python runtime dependencies.
+- `requirements.txt` pins the Python runtime dependencies to exact versions.
 - `public\index.html` is served as the static frontend.
 - `public\app.js` and `src\input.css` hold the external frontend script and Tailwind source stylesheet.
-- `npm run build` compiles Tailwind to the ignored `public\styles.css`.
+- `public\typing-core.js` holds the pure scoring and text rules shared by the app and the unit tests.
+- `public\dictation.js` holds the dictation feature; it loads before `app.js`, which creates it.
+- `npm run build` compiles Tailwind to `public\styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src\input.css`, `public\index.html`, `public\app.js` or `public\dictation.js` change. CI fails if it is out of date.
 - `public\vendor\lucide.min.js` is the pinned, self-hosted Lucide script.
 - `public\favicon.svg` is the browser-tab icon.
 - `backend\wordlists` contains the JSON files used by the API.
