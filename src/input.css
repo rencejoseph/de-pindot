@@ -424,7 +424,6 @@
 
         body.focus-mode > div {
             max-width: none;
-            min-height: calc(100dvh - 2rem);
             background-color: inherit;
         }
 
@@ -709,12 +708,13 @@
         }
 
         @media (max-width: 639px) {
+            /* Padding includes the safe areas (notch, Dynamic Island, home
+               bar) so the installed iPhone app's content stays clear of them. */
             body {
-                padding: 1rem !important;
+                padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) !important;
             }
 
             body > div {
-                min-height: calc(100vh - 2rem);
                 justify-content: flex-start !important;
                 gap: 1.5rem;
             }
@@ -2262,6 +2262,19 @@ body.showing-results main {
 /* The word-list status line isn't needed while reading results. */
 body.showing-results footer {
     display: none;
+}
+
+/* ---------- Page height ----------
+   The body is exactly one screen tall (dvh: the visible height, without
+   the browser toolbars that 100vh includes on phones), and its padding,
+   which includes the safe areas, sits inside that height. The page
+   container fills the rest, so the page never scrolls just because of the
+   notch, Dynamic Island or home bar. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 /* ---------- Installed app (PWA) ----------

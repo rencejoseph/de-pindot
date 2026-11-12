@@ -463,3 +463,29 @@ test.describe("results on a small phone @mobile", () => {
     }
   });
 });
+
+test.describe("installed iPhone app @mobile", () => {
+  test("with the Dynamic Island's safe areas, the page fits without scrolling", async ({ browser }) => {
+    // An iPhone 15 running the installed app: 393x852, with 59 px reserved at
+    // the top (Dynamic Island) and 34 px at the bottom (home bar). Headless
+    // Chromium can't produce real safe-area values, so the padding they turn
+    // into is applied directly.
+    const context = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await openApp(page, { language: "fil" });
+    await page.evaluate(() => {
+      for (const [side, size] of [["top", "59px"], ["bottom", "34px"], ["left", "16px"], ["right", "16px"]]) {
+        document.body.style.setProperty(`padding-${side}`, size, "important");
+      }
+    });
+    const layout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollHeight - innerHeight,
+      headerTop: document.querySelector("header").getBoundingClientRect().top,
+      footerBottom: document.querySelector("footer").getBoundingClientRect().bottom,
+    }));
+    expect(layout.overflow).toBeLessThanOrEqual(0);
+    expect(layout.headerTop).toBeGreaterThanOrEqual(59);
+    expect(layout.footerBottom).toBeLessThanOrEqual(852 - 34);
+    await context.close();
+  });
+});
