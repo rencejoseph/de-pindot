@@ -342,7 +342,8 @@
                 studyRecallText: "Type everything you remember about a topic, then see which key terms you got.",
                 studyPassagesHint: "Tip: to type out your own notes word for word, save them as a passage in the practice content menu on the typing screen.",
                 keySoundLabel: "Key sound",
-                darkModeLabel: "Dark mode",
+                switchToLight: "Switch to light mode",
+                switchToDark: "Switch to dark mode",
                 keyboardTesterLabel: "Keyboard tester",
                 tourStudyTitle: "Study tools",
                 tourStudyText: "Learn by typing: Dictation for spelling words you hear, and Recall for typing out what you remember about a topic.",
@@ -355,7 +356,7 @@
                 tourLanguageRestartTitle: "Language and restart",
                 tourLanguageRestartText: "Switch between English and Filipino. Restart gives you new words; while you type, it's the only control left.",
                 tourMoreTitle: "Progress and settings",
-                tourMoreText: "See how your speed changes over time. Settings has the key sound, dark mode, text options, the keyboard tester, and this guide.",
+                tourMoreText: "See how your speed changes over time, and switch between dark and light mode. Settings has the key sound, text options, the keyboard tester, and this guide.",
                 homeLabel: "de-pindot: back to a new typing test",
                 resultsAnnouncement: (wpm, accuracy) => `Test finished: ${wpm} WPM, ${accuracy}% accuracy.`,
                 dictationTapToPlay: "Tap Play again to hear the word.",
@@ -669,7 +670,8 @@
                 studyRecallText: "I-type ang lahat ng naaalala mo tungkol sa isang paksa, saka tingnan kung aling mahahalagang salita ang nakuha mo.",
                 studyPassagesHint: "Payo: para i-type nang buo ang sarili mong mga tala, i-save ang mga ito bilang talata sa menu ng pagpapraktisan sa screen ng pagta-type.",
                 keySoundLabel: "Tunog ng pagta-type",
-                darkModeLabel: "Madilim na tema",
+                switchToLight: "Lumipat sa maliwanag na tema",
+                switchToDark: "Lumipat sa madilim na tema",
                 keyboardTesterLabel: "Tester ng keyboard",
                 tourStudyTitle: "Mga gamit sa pag-aaral",
                 tourStudyText: "Matuto habang nagta-type: Pagdidikta para sa pagbaybay ng mga salitang naririnig mo, at Pag-alala para i-type ang naaalala mo tungkol sa isang paksa.",
@@ -682,7 +684,7 @@
                 tourLanguageRestartTitle: "Wika at pag-ulit",
                 tourLanguageRestartText: "Lumipat sa pagitan ng Filipino at English. Bagong mga salita ang ibibigay ng Ulitin; habang nagta-type ka, ito na lang ang natitirang kontrol.",
                 tourMoreTitle: "Progreso at mga setting",
-                tourMoreText: "Tingnan kung paano nagbabago ang bilis mo. Nasa Mga setting ang tunog ng pagta-type, madilim na tema, mga opsyon sa teksto, ang tester ng keyboard, at ang gabay na ito.",
+                tourMoreText: "Tingnan kung paano nagbabago ang bilis mo, at lumipat sa madilim o maliwanag na tema. Nasa Mga setting ang tunog ng pagta-type, mga opsyon sa teksto, ang tester ng keyboard, at ang gabay na ito.",
                 homeLabel: "de-pindot: bumalik sa bagong pagsusulit sa pagta-type",
                 resultsAnnouncement: (wpm, accuracy) => `Tapos na ang pagsusulit: ${wpm} SKM, ${accuracy}% kawastuhan.`,
                 dictationTapToPlay: "Pindutin ang Pakinggan muli para marinig ang salita.",
@@ -923,7 +925,7 @@
             { id: "Controls", targets: () => [modeToggle, durationSetting, wordCountSetting, practiceContentToggle, focusToggle] },
             { id: "LanguageRestart", targets: () => [languageToggle, document.getElementById("restart-button")] },
             { id: "Study", targets: () => [studyToggle] },
-            { id: "More", targets: () => [progressToggle, settingsToggle] },
+            { id: "More", targets: () => [progressToggle, settingsToggle, themeToggle] },
         ];
         let tourSteps = allTourSteps;
         const tour = {
@@ -1098,8 +1100,8 @@
             document.body.dataset.accent = displaySettings.accent;
             accentSetting.value = displaySettings.accent;
             const text = language[currentLanguage];
-            themeToggle.setAttribute("aria-checked", String(!isLight));
-            document.getElementById("theme-label").textContent = text.darkModeLabel;
+            themeToggle.setAttribute("aria-label", isLight ? text.switchToDark : text.switchToLight);
+            themeToggle.title = isLight ? text.switchToDark : text.switchToLight;
             storage.set("de-pindot-theme", isLight ? "light" : "dark");
         }
 
@@ -1327,10 +1329,23 @@
             return true;
         }
 
+        // Languages whose list was downloaded during this visit; they aren't
+        // fetched again.
+        const downloadedWordLists = new Set();
+
+        function sameWords(a, b) {
+            return a.length === b.length && a.every((word, index) => word === b[index]);
+        }
+
+        // Downloads a language's list. Resolves to true only when the list
+        // differs from the one already in use, so callers redraw the words
+        // only when something actually changed (no flash of new words).
         async function loadWordBank(languageCode) {
+            if (downloadedWordLists.has(languageCode)) return false;
             const cacheKey = `de-pindot-wordlist-${languageCode}`;
             const hasCachedList = loadCachedWordBank(languageCode);
             if (!hasCachedList) setWordListStatus(languageCode, "loading");
+            const previousWords = wordBanks[languageCode];
 
             try {
                 const response = await fetch(`${apiBaseUrl}/api/words/${languageCode}`, { cache: "no-cache" });
@@ -1346,7 +1361,9 @@
                     console.warn(`Ignored ${payload.words.length - wordList.words.length} invalid or duplicate words in the ${languageCode} list.`);
                 }
 
-                wordBanks[languageCode] = wordList.words;
+                downloadedWordLists.add(languageCode);
+                const changed = !sameWords(previousWords, wordList.words);
+                wordBanks[languageCode] = changed ? wordList.words : previousWords;
                 if (currentLanguage === languageCode) activeWordBank = wordBanks[languageCode];
                 try {
                     storage.set(cacheKey, JSON.stringify({
@@ -1358,7 +1375,7 @@
                     console.warn(`Could not cache the ${languageCode} word list:`, error);
                 }
                 setWordListStatus(languageCode, "online");
-                return true;
+                return changed;
             } catch (error) {
                 console.error(`Could not load the ${languageCode} word list:`, error);
                 setWordListStatus(languageCode, hasCachedList ? "cached" : "fallback");
@@ -2478,7 +2495,6 @@
             homeLink.setAttribute("aria-label", text.homeLabel);
             homeLink.title = text.homeLabel;
             document.getElementById("keyboard-tester-label").textContent = text.keyboardTesterLabel;
-            document.getElementById("theme-label").textContent = text.darkModeLabel;
             document.getElementById("study-title").textContent = text.study;
             document.getElementById("study-description").textContent = text.studyDescription;
             document.getElementById("study-close").setAttribute("aria-label", text.closeStudy);
@@ -3392,12 +3408,16 @@
         async function switchLanguage(nextLanguage) {
             currentLanguage = nextLanguage;
             storage.set("de-pindot-language", currentLanguage);
+            // Use the saved copy of the full list for the first draw, rather
+            // than the small built-in list.
+            if (!downloadedWordLists.has(currentLanguage)) loadCachedWordBank(currentLanguage);
             activeWordBank = wordBanks[currentLanguage];
             updateLanguage();
+            if (downloadedWordLists.has(currentLanguage)) setWordListStatus(currentLanguage, "online");
             resetTest();
             const requestedLanguage = currentLanguage;
-            const loaded = await loadWordBank(requestedLanguage);
-            if (loaded && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
+            const changed = await loadWordBank(requestedLanguage);
+            if (changed && currentLanguage === requestedLanguage && !isPlaying && !isFinished) {
                 resetAfterWordListLoad();
             }
         }
@@ -3457,8 +3477,11 @@
         resetTest();
         if (!hasSeenTour()) startTour(null, true);
         const initialLanguage = currentLanguage;
-        loadWordBank(initialLanguage).then((loaded) => {
-            if (loaded && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
+        loadWordBank(initialLanguage).then((changed) => {
+            if (changed && currentLanguage === initialLanguage && !isPlaying && !isFinished) {
                 resetAfterWordListLoad();
             }
+            // Preload the other language so the first switch is instant.
+            const otherLanguage = initialLanguage === "fil" ? "en" : "fil";
+            loadWordBank(otherLanguage);
         });

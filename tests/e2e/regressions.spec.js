@@ -259,9 +259,9 @@ test.describe("touch screens @mobile", () => {
 });
 
 test.describe("header: Study, Progress, Settings", () => {
-  test("the header has three buttons, and Study opens the study hub", async ({ page }) => {
+  test("the header has four buttons, and Study opens the study hub", async ({ page }) => {
     await openApp(page, { language: "en" });
-    await expect(page.locator("#header-actions > button:visible, #header-actions > div > button:visible")).toHaveCount(3);
+    await expect(page.locator("#header-actions > button:visible, #header-actions > div > button:visible")).toHaveCount(4);
 
     const study = page.locator("#study-toggle");
     await expect(study).toHaveAttribute("aria-expanded", "false");
@@ -278,21 +278,23 @@ test.describe("header: Study, Progress, Settings", () => {
     await expect(study).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("Settings has switches for key sound and dark mode", async ({ page }) => {
+  test("Settings has a key sound switch", async ({ page }) => {
     await openApp(page, { language: "en" });
     await page.locator("#settings-toggle").click();
-
     const sound = page.getByRole("switch", { name: "Key sound" });
     await expect(sound).toHaveAttribute("aria-checked", "false");
     await sound.click();
     await expect(sound).toHaveAttribute("aria-checked", "true");
     expect(await page.evaluate(() => localStorage.getItem("de-pindot-key-sound"))).toBe("true");
+  });
 
-    const dark = page.getByRole("switch", { name: "Dark mode" });
-    await expect(dark).toHaveAttribute("aria-checked", "true");
-    await dark.click();
+  test("the theme button in the header switches dark and light mode", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const theme = page.locator("#header-actions > #theme-toggle");
+    await expect(theme).toHaveAccessibleName("Switch to light mode");
+    await theme.click();
     await expect(page.locator("body")).toHaveClass(/light-mode/);
-    await expect(dark).toHaveAttribute("aria-checked", "false");
+    await expect(theme).toHaveAccessibleName("Switch to dark mode");
     expect(await page.evaluate(() => localStorage.getItem("de-pindot-theme"))).toBe("light");
   });
 
@@ -303,5 +305,40 @@ test.describe("header: Study, Progress, Settings", () => {
     await page.locator("#keyboard-tester-close").click();
     await expect(page.locator("#keyboard-tester-panel")).toBeHidden();
     await expect(page.locator("#settings-toggle")).toBeFocused();
+  });
+});
+
+test.describe("word lists don't flash", () => {
+  // Slow down the word-list download so a second redraw would be visible.
+  async function slowWordLists(page) {
+    await page.route("**/api/words/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.continue();
+    });
+  }
+
+  test("reloading keeps the first words shown", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#wordlist-status")).toContainText("Using the English word list");
+    await slowWordLists(page);
+    await page.reload();
+    await expect(page.locator("#word-display .word").first()).toBeVisible();
+    const first = await displayedWords(page);
+    await page.waitForTimeout(1200);
+    expect(await displayedWords(page)).toEqual(first);
+  });
+
+  test("switching language draws the words once", async ({ page }) => {
+    await slowWordLists(page);
+    await openApp(page, { language: "en" });
+    // Let both lists (the current one and the preloaded other one) arrive.
+    await page.waitForTimeout(1600);
+    await page.locator("#language-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fil");
+    const first = await displayedWords(page);
+    await page.waitForTimeout(1200);
+    expect(await displayedWords(page)).toEqual(first);
+    // And they come from the full Filipino list, not the small built-in one.
+    await expect(page.locator("#wordlist-status")).toContainText("1,130");
   });
 });

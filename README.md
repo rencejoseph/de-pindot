@@ -12,12 +12,12 @@ Each file contains a language code, a list version, and its words. The backend s
 - `GET /api/words/en`
 - `GET /api/words/fil`
 
-The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
+The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. The saved copy is used for the first words shown; each list is downloaded once per visit (the other language is preloaded in the background), and the words are redrawn only if the downloaded list differs from the saved one, so switching language or reloading never flashes a second set of words. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 These are project-maintained lists of common everyday words (about 1,550 English and 1,130 Filipino words), not a complete dictionary or a third-party word corpus. Entries must be lowercase letters from any alphabet, optionally joined by hyphens (`araw-araw`); the app drops anything else, and an API test fails on it. Review Filipino spelling and usage when adding entries.
 
 ## Navigation and test settings
 
-The header has three buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, and **Settings**. Settings holds the key sound and dark mode switches, the font, text size and accent color, the **Keyboard tester**, and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
+The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a reveal animation from the button. Settings holds the **Key sound** switch, the font, text size and accent color, the **Keyboard tester**, and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
 
 Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
 
