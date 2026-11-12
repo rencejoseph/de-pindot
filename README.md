@@ -60,6 +60,32 @@ python -m http.server 5500 --directory public
 
 Open `http://localhost:5500`. The backend allows cross-origin word-list requests only from `http://localhost:5500` and `http://127.0.0.1:5500` by default during local development. Opening the HTML directly as a `file:` URL is no longer the supported development workflow. The app still works with its built-in word list if the API is offline.
 
+## Testing
+
+The project has two test suites:
+
+- `tests/api` uses pytest to check the word-list API: responses, duplicate words, security headers and CORS.
+- `tests/e2e` uses Playwright to drive the app in Chromium. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, mistakes and backspace, restart, a custom study passage, phone-keyboard input, and matching English and Filipino interface strings.
+
+Activate the virtual environment, then install the test tools once:
+
+```powershell
+backend\venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+npx playwright install chromium
+```
+
+Then, with the environment still active, build the stylesheet and run both suites:
+
+```powershell
+npm run build
+npm test
+```
+
+Playwright starts the frontend and API servers itself. If you already have them running on ports 5500 and 8000, it reuses them instead. It runs the servers with `python` on Windows and `python3` elsewhere; set the `PYTHON` environment variable to use a different interpreter.
+
+GitHub Actions runs the same checks on every push to `master` and every pull request (`.github/workflows/ci.yml`). If the end-to-end tests fail there, the run's **playwright-report** artifact contains screenshots and error details.
+
 ## Security configuration
 
 The score-submission endpoint was removed; scores and custom practice content remain local to the browser. The API has no cross-origin access by default on Vercel because the frontend and API are same-origin. For a separately hosted frontend, set `DEPINDOT_CORS_ORIGINS` on the API deployment to a comma-separated list of exact origins (scheme, hostname, and port), for example `https://typing.example.com`, and add the API's exact HTTPS origin to the frontend's `connect-src` directive in `vercel.json`. Do not use wildcard origins.
