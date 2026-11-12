@@ -38,6 +38,9 @@ jobs:
       - name: Build stylesheet
         run: npm run build
 
+      - name: Check the committed stylesheet is up to date
+        run: git diff --exit-code -- public/styles.css || (echo "::error::public/styles.css is out of date. Run npm run build and commit it." && exit 1)
+
       - name: API tests
         run: python -m pytest tests/api -q
 
