@@ -10,53 +10,53 @@
 <body class="min-h-screen bg-zinc-900 p-4 font-mono text-zinc-100 sm:p-8">
     <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-4xl flex-col justify-between sm:min-h-[calc(100vh-4rem)]">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h1 class="text-2xl font-bold tracking-wider text-emerald-400">de-pindot</h1>
+            <h1 class="text-2xl font-bold tracking-wider text-emerald-400"><a id="home-link" href="/" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">de-pindot</a></h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
                 <div id="header-actions" class="flex items-center gap-1">
-                    <button id="dictation-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-controls="dictation-panel" aria-expanded="false">
+                    <button id="dictation-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-controls="dictation-panel" aria-expanded="false">
                         <i class="h-5 w-5" data-lucide="book-open" aria-hidden="true"></i>
                     </button>
-                    <button id="keyboard-tester-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Open keyboard tester" title="Keyboard tester" aria-controls="keyboard-tester-panel" aria-expanded="false">
+                    <button id="keyboard-tester-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Open keyboard tester" title="Keyboard tester" aria-controls="keyboard-tester-panel" aria-expanded="false">
                         <i class="h-5 w-5" data-lucide="keyboard" aria-hidden="true"></i>
                     </button>
-                    <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="View progress" title="View progress">
+                    <button id="progress-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="View progress" title="View progress">
                         <i class="h-5 w-5" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
                     </button>
-                    <button id="key-sound-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-pressed="false">
+                    <button id="key-sound-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-pressed="false">
                         <i class="sound-on-icon h-5 w-5" data-lucide="volume-2" aria-hidden="true"></i>
                         <i class="sound-off-icon hidden h-5 w-5" data-lucide="volume-x" aria-hidden="true"></i>
                     </button>
                     <span id="key-sound-status" class="sr-only" aria-live="polite"></span>
                     <span id="results-announcement" class="sr-only" role="status"></span>
                     <div id="settings-container" class="relative">
-                        <button id="settings-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-menu">
+                        <button id="settings-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-menu">
                             <i class="h-5 w-5" data-lucide="settings" aria-hidden="true"></i>
                         </button>
                         <div id="settings-menu" class="hidden absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-zinc-700 bg-zinc-800 p-4 shadow-xl">
                             <h2 id="settings-title" class="mb-4 text-base font-semibold text-zinc-100"></h2>
                             <label for="font-setting" id="font-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
-                            <select id="font-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            <select id="font-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                                 <option value="mono" data-label="fontMono"></option>
                                 <option value="sans" data-label="fontSans"></option>
                                 <option value="serif" data-label="fontSerif"></option>
                             </select>
                             <label for="text-size-setting" id="text-size-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
-                            <select id="text-size-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            <select id="text-size-setting" class="mb-3 w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                                 <option value="small" data-label="sizeSmall"></option>
                                 <option value="medium" data-label="sizeMedium"></option>
                                 <option value="large" data-label="sizeLarge"></option>
                             </select>
                             <label for="accent-setting" id="accent-setting-label" class="mb-1 block text-xs text-zinc-400"></label>
-                            <select id="accent-setting" class="w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            <select id="accent-setting" class="w-full rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                                 <option value="teal" data-label="colorTeal"></option>
                                 <option value="sunflower" data-label="colorSunflower"></option>
                                 <option value="blue" data-label="colorBlue"></option>
                                 <option value="violet" data-label="colorViolet"></option>
                             </select>
-                            <button id="tour-replay" type="button" class="mt-4 w-full rounded-md border border-zinc-600 px-2 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-300"></button>
+                            <button id="tour-replay" type="button" class="mt-4 w-full rounded-md border border-zinc-600 px-2 py-2 text-sm text-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"></button>
                         </div>
                     </div>
-                    <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
+                    <button id="theme-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch to light mode" title="Switch to light mode">
                         <i class="moon-icon h-5 w-5" data-lucide="moon" aria-hidden="true"></i>
                         <i class="sun-icon h-5 w-5" data-lucide="sun" aria-hidden="true"></i>
                     </button>
@@ -67,24 +67,24 @@
         <main class="my-10 w-full">
             <section id="test-panel">
                 <div id="test-controls" class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-700/70 bg-zinc-800/30 px-3 py-2">
-                    <button id="mode-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Switch to word-count mode" title="Timed mode">
+                    <button id="mode-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch to word-count mode" title="Timed mode">
                         <i class="time-mode-icon h-4 w-4" data-lucide="timer" aria-hidden="true"></i>
                         <i class="word-mode-icon hidden h-4 w-4" data-lucide="list-ordered" aria-hidden="true"></i>
                     </button>
-                    <button id="duration-setting" type="button" class="flex items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
+                    <button id="duration-setting" type="button" class="flex items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
                         <span id="duration-value" class="text-sm font-semibold text-zinc-100">30</span>
                     </button>
-                    <button id="word-count-setting" type="button" class="hidden items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Change word count, currently 30 words" title="Change word count">
+                    <button id="word-count-setting" type="button" class="hidden items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Change word count, currently 30 words" title="Change word count">
                         <span id="word-count-value" class="text-sm font-semibold text-zinc-100">30</span>
                     </button>
                     <div id="practice-content-picker" class="relative">
-                        <button id="practice-content-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-haspopup="true" aria-expanded="false" aria-controls="practice-content-menu">
+                        <button id="practice-content-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-haspopup="true" aria-expanded="false" aria-controls="practice-content-menu">
                             <i class="h-4 w-4" data-lucide="library" aria-hidden="true"></i>
                             <span id="practice-content-selection" class="sr-only"></span>
                         </button>
                         <div id="practice-content-menu" class="hidden absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-zinc-700 bg-zinc-800 p-2 shadow-xl" role="group"></div>
                     </div>
-                    <button id="focus-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Enter focus mode" title="Enter focus mode">
+                    <button id="focus-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Enter focus mode" title="Enter focus mode">
                         <i class="h-4 w-4" data-lucide="maximize" aria-hidden="true"></i>
                     </button>
                     <button id="language-toggle" type="button" class="ml-auto flex items-center gap-1 rounded-full p-1 text-xs font-semibold text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch language to English" title="Switch language to English">
@@ -94,14 +94,14 @@
                         <span id="language-fil-full" class="language-full rounded-full px-2 py-1" aria-hidden="true"></span>
                         <span id="language-fil-short" class="language-short rounded-full" aria-hidden="true">FIL</span>
                     </button>
-                    <button id="restart-button" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-600 bg-zinc-700 text-zinc-100 hover:border-emerald-400 hover:bg-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Restart test" title="Restart test">
+                    <button id="restart-button" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-600 bg-zinc-700 text-zinc-100 hover:border-emerald-400 hover:bg-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Restart test" title="Restart test">
                         <i class="h-4 w-4" data-lucide="rotate-ccw" aria-hidden="true"></i>
                     </button>
                 </div>
 
                 <p id="instructions" class="mb-3 text-sm text-zinc-400"></p>
                 <div id="typing-frame">
-                    <div id="typing-viewport" class="h-36 overflow-x-auto overflow-y-hidden rounded-xl border border-zinc-700/50 bg-zinc-800/50 px-6 focus:outline-none focus:ring-2 focus:ring-emerald-500 sm:px-8" aria-label="Words to type" tabindex="0">
+                    <div id="typing-viewport" class="h-36 overflow-x-auto overflow-y-hidden rounded-xl border border-zinc-700/50 bg-zinc-800/50 px-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-8" aria-label="Words to type" tabindex="0">
                         <div id="word-display" class="flex h-full w-max min-w-full flex-nowrap items-center gap-x-6 whitespace-nowrap text-2xl leading-relaxed tracking-wide sm:text-3xl"></div>
                     </div>
                     <textarea id="typing-input" aria-label="Type the displayed words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></textarea>
@@ -115,7 +115,7 @@
                             <h2 id="content-dialog-title" class="text-xl font-bold text-emerald-400"></h2>
                             <p id="content-dialog-description" class="mt-1 text-sm text-zinc-400"></p>
                         </div>
-                        <button id="content-dialog-close" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Close">
+                        <button id="content-dialog-close" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Close">
                             <i class="h-4 w-4" data-lucide="x" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -146,7 +146,7 @@
                     </div>
                 </form>
             </dialog>
-            <button id="focus-exit" type="button" class="hidden rounded-full border border-zinc-600 bg-zinc-800/90 p-3 text-zinc-100 shadow-lg hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Exit focus mode" title="Exit focus mode">
+            <button id="focus-exit" type="button" class="hidden rounded-full border border-zinc-600 bg-zinc-800/90 p-3 text-zinc-100 shadow-lg hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Exit focus mode" title="Exit focus mode">
                 <i class="h-5 w-5" data-lucide="minimize" aria-hidden="true"></i>
             </button>
 
@@ -181,7 +181,7 @@
                 </div>
                 <p class="mt-5 text-zinc-400"><span id="result-time-label"></span>: <span id="result-time" class="text-white"></span></p>
                 <p id="backend-status" class="mt-3 text-sm text-zinc-400" aria-live="polite"></p>
-                <button id="results-restart-button" type="button" class="mt-6 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                <button id="results-restart-button" type="button" class="mt-6 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                     <span id="results-restart-label"></span>
                 </button>
             </section>
@@ -194,7 +194,7 @@
                     </div>
                     <label class="flex items-center gap-2 text-sm text-zinc-400">
                         <span id="progress-filter-label"></span>
-                        <select id="progress-language-filter" class="rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                        <select id="progress-language-filter" class="rounded-md border border-zinc-600 bg-zinc-900 px-2 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                             <option value="all"></option>
                             <option value="en"></option>
                             <option value="fil"></option>
@@ -217,12 +217,12 @@
                 <div>
                     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                         <h3 id="progress-recent-title" class="text-lg font-semibold"></h3>
-                        <button id="progress-clear-button" type="button" class="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-400 hover:border-rose-400 hover:text-rose-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"></button>
+                        <button id="progress-clear-button" type="button" class="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-400 hover:border-rose-400 hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"></button>
                     </div>
                     <p id="progress-status" class="mb-3 text-xs text-zinc-500" aria-live="polite"></p>
                     <div id="progress-session-list" class="space-y-2"></div>
                 </div>
-                <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"></button>
+                <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"></button>
             </section>
 
             <section id="dictation-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="dictation-title">
@@ -250,7 +250,7 @@
                     <div class="mb-6 flex flex-wrap items-end gap-4">
                         <label class="block text-sm text-zinc-400">
                             <span id="keyboard-layout-label" class="mb-1 block"></span>
-                            <select id="keyboard-layout-select" class="rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                            <select id="keyboard-layout-select" class="rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-keyboard-tester-focus>
                                 <option value="full"></option>
                                 <option value="tkl"></option>
                                 <option value="75"></option>
@@ -261,15 +261,15 @@
                         <label class="block min-w-48 text-sm text-zinc-400">
                             <span id="keyboard-chatter-threshold-label" class="mb-1 block"></span>
                             <span class="flex items-center gap-3">
-                                <input id="keyboard-chatter-threshold" type="range" min="5" max="100" step="5" class="w-40 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                                <input id="keyboard-chatter-threshold" type="range" min="5" max="100" step="5" class="w-40 accent-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-keyboard-tester-focus>
                                 <output id="keyboard-chatter-threshold-value" for="keyboard-chatter-threshold"></output>
                             </span>
                         </label>
                         <label class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-zinc-300">
-                            <input id="keyboard-heatmap-toggle" type="checkbox" class="h-4 w-4 accent-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus>
+                            <input id="keyboard-heatmap-toggle" type="checkbox" class="h-4 w-4 accent-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-keyboard-tester-focus>
                             <span id="keyboard-heatmap-label"></span>
                         </label>
-                        <button id="keyboard-tester-reset" type="button" class="rounded-md border border-zinc-600 px-3 py-2 text-sm text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" data-keyboard-tester-focus></button>
+                        <button id="keyboard-tester-reset" type="button" class="rounded-md border border-zinc-600 px-3 py-2 text-sm text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-keyboard-tester-focus></button>
                     </div>
 
                     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -296,7 +296,7 @@
                         </div>
                     </div>
 
-                    <div id="keyboard-capture" class="mb-6 overflow-x-auto rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:p-4" tabindex="0" role="application">
+                    <div id="keyboard-capture" class="mb-6 overflow-x-auto rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:p-4" tabindex="0" role="application">
                         <div id="keyboard-board" class="keyboard-board" aria-hidden="true"></div>
                     </div>
 

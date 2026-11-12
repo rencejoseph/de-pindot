@@ -181,3 +181,79 @@ test.describe("on a phone @mobile", () => {
     await expect(page.locator("body")).toHaveClass(/is-typing/);
   });
 });
+
+test.describe("test controls and navigation", () => {
+  test("changing the length or mode keeps the words; Restart draws new ones", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const before = await displayedWords(page);
+
+    await page.locator("#duration-setting").click(); // 30 -> 60 seconds
+    expect(await displayedWords(page)).toEqual(before);
+
+    await page.locator("#mode-toggle").click(); // timed -> 30 words
+    expect(await displayedWords(page)).toEqual(before.slice(0, 30));
+    await page.locator("#word-count-setting").click(); // 30 -> 60 words
+    const sixty = await displayedWords(page);
+    expect(sixty).toHaveLength(60);
+    expect(sixty.slice(0, 30)).toEqual(before.slice(0, 30));
+
+    await page.locator("#restart-button").click();
+    expect(await displayedWords(page)).not.toEqual(sixty);
+  });
+
+  test("Show guide in Settings asks for the language again", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await page.locator("#settings-toggle").click();
+    await page.locator("#tour-replay").click();
+    await expect(page.locator(".tour-language[data-language='fil']")).toBeVisible();
+    await page.locator(".tour-language[data-language='fil']").click();
+    await expect(page.locator(".tour-count")).toHaveText("1 sa 7");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fil");
+  });
+
+  test("the de-pindot name goes back to a fresh test from any screen", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const home = page.locator("#home-link");
+    await expect(home).toHaveAccessibleName("de-pindot: back to a new typing test");
+
+    await page.locator("#dictation-toggle").click();
+    await home.click();
+    await expect(page.locator("#dictation-panel")).toBeHidden();
+    await expect(page.locator("#test-panel")).toBeVisible();
+
+    const words = await wordMode15(page);
+    await page.keyboard.type(words.join(" "));
+    await expect(page.locator("#results-panel")).toBeVisible();
+    await home.click();
+    await expect(page.locator("#test-panel")).toBeVisible();
+    await expect(page.locator("#word-display .text-emerald-400")).toHaveCount(0);
+
+    await page.locator("#focus-toggle").click();
+    await expect(page.locator("body")).toHaveClass(/focus-mode/);
+    await page.locator("#focus-exit").click();
+    await page.locator("#progress-toggle").click();
+    await home.click();
+    await expect(page.locator("#progress-panel")).toBeHidden();
+  });
+});
+
+test.describe("touch screens @mobile", () => {
+  test("tapped controls don't stay highlighted", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const style = (selector) => page.locator(selector).evaluate((element) => {
+      const computed = getComputedStyle(element);
+      return { background: computed.backgroundColor, shadow: computed.boxShadow };
+    });
+    const untouched = await style("#focus-toggle");
+
+    await page.locator("#practice-content-toggle").tap();
+    await expect(page.locator("#practice-content-menu")).toBeVisible();
+    await page.locator("#practice-content-toggle").tap();
+    await expect(page.locator("#practice-content-menu")).toBeHidden();
+    expect(await style("#practice-content-toggle")).toEqual(untouched);
+
+    await page.locator("#focus-toggle").tap();
+    await page.locator("#focus-exit").tap();
+    expect(await style("#focus-toggle")).toEqual(untouched);
+  });
+});

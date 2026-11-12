@@ -15,6 +15,12 @@ Each file contains a language code, a list version, and its words. The backend s
 The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
 These are project-maintained starter lists, not a complete dictionary or a third-party word corpus. Review Filipino spelling and usage when adding entries.
 
+## Navigation and test settings
+
+Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
+
+On touch screens, buttons don't keep a hover highlight after being tapped, and focus rings appear only when navigating with a keyboard.
+
 ## How scores are calculated
 
 The formulas live in `public/typing-core.js` and have unit tests.
@@ -44,7 +50,7 @@ The results page offers a private, rule-based typing tip based on accuracy and, 
 
 ## First-visit guide
 
-On the first visit, the app asks whether to use English or Filipino, then a short guide highlights the controls in turn: the typing area, the test settings, language and restart, dictation, the keyboard tester, and progress and settings. On phones and tablets without a keyboard or mouse, the keyboard tester step is skipped (7 steps on a computer, 6 on a phone). Use **Next**, **Back**, or the arrow keys to move through it, and **Skip** or **Escape** to close it. It is shown once per browser; **Show guide** in the settings menu replays it.
+On the first visit, the app asks whether to use English or Filipino, then a short guide highlights the controls in turn: the typing area, the test settings, language and restart, dictation, the keyboard tester, and progress and settings. On phones and tablets without a keyboard or mouse, the keyboard tester step is skipped (7 steps on a computer, 6 on a phone). Use **Next**, **Back**, or the arrow keys to move through it, and **Skip** or **Escape** to close it. It is shown once per browser; **Show guide** in the settings menu replays it, starting again with the language choice.
 
 ## Dictation
 

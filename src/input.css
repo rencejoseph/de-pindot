@@ -173,9 +173,11 @@
             color: #52525b;
         }
 
-        .light-mode #language-toggle:hover {
-            background-color: #e4e4e7;
-            color: #18181b;
+        @media (hover: hover) {
+            .light-mode #language-toggle:hover {
+                background-color: #e4e4e7;
+                color: #18181b;
+            }
         }
 
         .language-divider {
@@ -261,11 +263,13 @@
             display: none;
         }
 
-        .light-mode #duration-setting:hover,
-        .light-mode #word-count-setting:hover {
-            border-color: var(--app-accent) !important;
-            background-color: var(--app-accent-soft);
-            color: var(--app-accent);
+        @media (hover: hover) {
+            .light-mode #duration-setting:hover,
+            .light-mode #word-count-setting:hover {
+                border-color: var(--app-accent) !important;
+                background-color: var(--app-accent-soft);
+                color: var(--app-accent);
+            }
         }
 
         .light-mode #duration-value,
@@ -291,8 +295,10 @@
             color: #fff;
         }
 
-        .light-mode #results-restart-button:hover {
-            background-color: var(--app-accent-hover);
+        @media (hover: hover) {
+            .light-mode #results-restart-button:hover {
+                background-color: var(--app-accent-hover);
+            }
         }
 
         .light-mode #instructions,
@@ -365,9 +371,11 @@
             color: var(--app-accent);
         }
 
-        .light-mode #focus-exit:hover {
-            background-color: #e4e4e7;
-            color: var(--app-accent-hover);
+        @media (hover: hover) {
+            .light-mode #focus-exit:hover {
+                background-color: #e4e4e7;
+                color: var(--app-accent-hover);
+            }
         }
 
         .light-mode #practice-content-menu,
@@ -390,8 +398,10 @@
             background-color: #fff;
         }
 
-        .light-mode #practice-content-menu button:hover {
-            background-color: #f4f4f5;
+        @media (hover: hover) {
+            .light-mode #practice-content-menu button:hover {
+                background-color: #f4f4f5;
+            }
         }
 
         .light-mode #practice-content-menu .text-zinc-400,
@@ -577,13 +587,15 @@
             color: #d4d4d8 !important;
         }
 
-        #mode-toggle:hover,
-        #practice-content-toggle:hover,
-        #focus-toggle:hover,
-        #restart-button:hover {
-            border-color: var(--app-accent-soft) !important;
-            background-color: var(--app-accent-soft) !important;
-            color: var(--app-accent-hover) !important;
+        @media (hover: hover) {
+            #mode-toggle:hover,
+            #practice-content-toggle:hover,
+            #focus-toggle:hover,
+            #restart-button:hover {
+                border-color: var(--app-accent-soft) !important;
+                background-color: var(--app-accent-soft) !important;
+                color: var(--app-accent-hover) !important;
+            }
         }
 
         body.light-mode #mode-toggle,
@@ -593,13 +605,15 @@
             color: #52525b !important;
         }
 
-        body.light-mode #mode-toggle:hover,
-        body.light-mode #practice-content-toggle:hover,
-        body.light-mode #focus-toggle:hover,
-        body.light-mode #restart-button:hover {
-            border-color: var(--app-accent-soft) !important;
-            background-color: var(--app-accent-soft) !important;
-            color: var(--app-accent-hover) !important;
+        @media (hover: hover) {
+            body.light-mode #mode-toggle:hover,
+            body.light-mode #practice-content-toggle:hover,
+            body.light-mode #focus-toggle:hover,
+            body.light-mode #restart-button:hover {
+                border-color: var(--app-accent-soft) !important;
+                background-color: var(--app-accent-soft) !important;
+                color: var(--app-accent-hover) !important;
+            }
         }
 
         #header-actions > #dictation-toggle,
@@ -620,20 +634,22 @@
             color: #52525b !important;
         }
 
-        #header-actions > #dictation-toggle:hover,
-        #header-actions > #keyboard-tester-toggle:hover,
-        #header-actions > #progress-toggle:hover,
-        #header-actions > #key-sound-toggle:hover,
-        #header-actions > #settings-container > #settings-toggle:hover,
-        #header-actions > #theme-toggle:hover,
-        body.light-mode #header-actions > #dictation-toggle:hover,
-        body.light-mode #header-actions > #keyboard-tester-toggle:hover,
-        body.light-mode #header-actions > #progress-toggle:hover,
-        body.light-mode #header-actions > #key-sound-toggle:hover,
-        body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
-        body.light-mode #header-actions > #theme-toggle:hover {
-            background-color: var(--app-accent-soft) !important;
-            color: var(--app-accent-hover) !important;
+        @media (hover: hover) {
+            #header-actions > #dictation-toggle:hover,
+            #header-actions > #keyboard-tester-toggle:hover,
+            #header-actions > #progress-toggle:hover,
+            #header-actions > #key-sound-toggle:hover,
+            #header-actions > #settings-container > #settings-toggle:hover,
+            #header-actions > #theme-toggle:hover,
+            body.light-mode #header-actions > #dictation-toggle:hover,
+            body.light-mode #header-actions > #keyboard-tester-toggle:hover,
+            body.light-mode #header-actions > #progress-toggle:hover,
+            body.light-mode #header-actions > #key-sound-toggle:hover,
+            body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
+            body.light-mode #header-actions > #theme-toggle:hover {
+                background-color: var(--app-accent-soft) !important;
+                color: var(--app-accent-hover) !important;
+            }
         }
 
         #theme-toggle:focus,
@@ -657,8 +673,10 @@
             background-color: var(--app-accent) !important;
         }
 
-        #results-restart-button:hover {
-            background-color: var(--app-accent-hover) !important;
+        @media (hover: hover) {
+            #results-restart-button:hover {
+                background-color: var(--app-accent-hover) !important;
+            }
         }
 
         #result-chart-legend .bg-emerald-400 {
@@ -1097,8 +1115,10 @@
             accent-color: var(--app-accent);
         }
 
-        #keyboard-tester-panel button.border-zinc-600:hover {
-            border-color: var(--app-accent);
+        @media (hover: hover) {
+            #keyboard-tester-panel button.border-zinc-600:hover {
+                border-color: var(--app-accent);
+            }
         }
 
         .light-mode #keyboard-tester-panel .bg-zinc-900\/30 {
@@ -1181,9 +1201,11 @@
             }
         }
 
-        #tour-replay:hover {
-            border-color: var(--app-accent);
-            color: var(--app-accent);
+        @media (hover: hover) {
+            #tour-replay:hover {
+                border-color: var(--app-accent);
+                color: var(--app-accent);
+            }
         }
 
         #tour-replay:focus {
@@ -1195,9 +1217,11 @@
             color: #3f3f46;
         }
 
-        .light-mode #tour-replay:hover {
-            border-color: var(--app-accent);
-            color: var(--app-accent);
+        @media (hover: hover) {
+            .light-mode #tour-replay:hover {
+                border-color: var(--app-accent);
+                color: var(--app-accent);
+            }
         }
 
         #tour {
@@ -1293,11 +1317,13 @@
             transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        #tour .tour-actions .tour-language:hover,
-        #tour .tour-actions .tour-language:focus-visible {
-            border-color: var(--app-accent);
-            background: var(--app-accent);
-            color: #18181b;
+        @media (hover: hover) {
+            #tour .tour-actions .tour-language:hover,
+            #tour .tour-actions .tour-language:focus-visible {
+                border-color: var(--app-accent);
+                background: var(--app-accent);
+                color: #18181b;
+            }
         }
 
         .light-mode #tour .tour-actions .tour-language {
@@ -1305,10 +1331,12 @@
             color: #18181b;
         }
 
-        .light-mode #tour .tour-actions .tour-language:hover,
-        .light-mode #tour .tour-actions .tour-language:focus-visible {
-            border-color: var(--app-accent);
-            color: #fff;
+        @media (hover: hover) {
+            .light-mode #tour .tour-actions .tour-language:hover,
+            .light-mode #tour .tour-actions .tour-language:focus-visible {
+                border-color: var(--app-accent);
+                color: #fff;
+            }
         }
 
         @keyframes tour-text-in {
@@ -1373,9 +1401,11 @@
             margin-right: auto;
         }
 
-        #tour .tour-skip:hover,
-        #tour .tour-back:hover {
-            color: #f4f4f5;
+        @media (hover: hover) {
+            #tour .tour-skip:hover,
+            #tour .tour-back:hover {
+                color: #f4f4f5;
+            }
         }
 
         #tour .tour-next {
@@ -1385,8 +1415,10 @@
             font-weight: 600;
         }
 
-        #tour .tour-next:hover {
-            background: var(--app-accent-hover);
+        @media (hover: hover) {
+            #tour .tour-next:hover {
+                background: var(--app-accent-hover);
+            }
         }
 
         .light-mode #tour .tour-spotlight {
@@ -1410,9 +1442,11 @@
             color: #3f3f46;
         }
 
-        .light-mode #tour .tour-skip:hover,
-        .light-mode #tour .tour-back:hover {
-            color: #18181b;
+        @media (hover: hover) {
+            .light-mode #tour .tour-skip:hover,
+            .light-mode #tour .tour-back:hover {
+                color: #18181b;
+            }
         }
 
         .light-mode #tour .tour-next {
@@ -1578,8 +1612,10 @@
     font-weight: 700;
 }
 
-.dictation-primary:hover:not(:disabled) {
-    background-color: var(--app-accent-hover);
+@media (hover: hover) {
+    .dictation-primary:hover:not(:disabled) {
+        background-color: var(--app-accent-hover);
+    }
 }
 
 .light-mode .dictation-primary {
@@ -1591,9 +1627,11 @@
     color: #e4e4e7;
 }
 
-.dictation-secondary:hover:not(:disabled) {
-    border-color: var(--app-accent);
-    color: #fff;
+@media (hover: hover) {
+    .dictation-secondary:hover:not(:disabled) {
+        border-color: var(--app-accent);
+        color: #fff;
+    }
 }
 
 .light-mode .dictation-secondary {
@@ -1601,9 +1639,11 @@
     color: #27272a;
 }
 
-.light-mode .dictation-secondary:hover:not(:disabled) {
-    border-color: var(--app-accent);
-    color: #18181b;
+@media (hover: hover) {
+    .light-mode .dictation-secondary:hover:not(:disabled) {
+        border-color: var(--app-accent);
+        color: #18181b;
+    }
 }
 
 .dictation-danger {
@@ -1612,8 +1652,10 @@
     color: #fb7185;
 }
 
-.dictation-danger:hover {
-    background-color: rgb(244 63 94 / 0.1);
+@media (hover: hover) {
+    .dictation-danger:hover {
+        background-color: rgb(244 63 94 / 0.1);
+    }
 }
 
 .light-mode .dictation-danger {
@@ -1631,9 +1673,11 @@
     color: #d4d4d8;
 }
 
-.dictation-icon-button:hover:not(:disabled) {
-    background-color: var(--app-accent-soft);
-    color: var(--app-accent-hover);
+@media (hover: hover) {
+    .dictation-icon-button:hover:not(:disabled) {
+        background-color: var(--app-accent-soft);
+        color: var(--app-accent-hover);
+    }
 }
 
 .light-mode .dictation-icon-button {
@@ -1719,8 +1763,10 @@
     font-weight: 700;
 }
 
-.dictation-play:hover {
-    outline: 2px solid var(--app-accent);
+@media (hover: hover) {
+    .dictation-play:hover {
+        outline: 2px solid var(--app-accent);
+    }
 }
 
 .light-mode .dictation-play {
@@ -1779,9 +1825,11 @@
     color: #a1a1aa;
 }
 
-.panel-close:hover {
-    background-color: var(--app-accent-soft);
-    color: var(--app-accent-hover);
+@media (hover: hover) {
+    .panel-close:hover {
+        background-color: var(--app-accent-soft);
+        color: var(--app-accent-hover);
+    }
 }
 
 .panel-close:focus-visible {
@@ -1798,4 +1846,22 @@
 #coaching-title,
 #progress-title {
     color: var(--app-accent);
+}
+
+/* The de-pindot name doubles as a home link; it keeps the heading's look. */
+#home-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    #home-link:hover {
+        opacity: 0.8;
+    }
+}
+
+/* Show that the practice-content menu is open, on touch screens too. */
+#practice-content-toggle[aria-expanded="true"] {
+    background-color: var(--app-accent-soft) !important;
+    color: var(--app-accent-hover) !important;
 }
