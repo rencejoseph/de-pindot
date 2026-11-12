@@ -33,6 +33,17 @@ The results page offers a private, rule-based typing tip based on accuracy and, 
 
 On the first visit, the app asks whether to use English or Filipino, then a short guide highlights each control in turn and explains what it does. Use **Next**, **Back**, or the arrow keys to move through it, and **Skip** or **Escape** to close it. It is shown once per browser; **Show guide** in the settings menu replays it.
 
+## Dictation
+
+The book button in the header opens dictation practice, for spelling words you hear, like a classroom spelling test.
+
+1. **Make a set.** Name it, choose Filipino or English, and type each word with its correct spelling; that is the answer key. Press **Enter** in a word to move to the next one. Optionally tap the microphone beside a word to record yourself saying it (up to 10 seconds, so a sentence using the word also fits).
+2. **Practise.** For recorded words, the app plays the recording and **Play again** repeats it. For words without a recording, someone reads them aloud in person; the start screen has a collapsed **For the reader** list of the words in order. Shuffling is offered only when every word is recorded, so a live reader's order always matches the screen.
+3. **Check.** The learner types the word and presses **Enter**. Capital letters and extra spaces are ignored; everything else, including ñ and hyphens, must match. A correct answer moves on by itself. A wrong one shows the correct spelling with the missed letters marked, above the answer box so a phone keyboard can't cover it.
+4. **Review.** Results list the missed words, with **Practise missed words** to drill only those. The set keeps its last 20 full-set scores; practising only missed words doesn't change them.
+
+Sets and recordings are stored in this browser's IndexedDB database (`de-pindot`, store `dictation-sets`). They are never uploaded, and clearing the site's data removes them. A set holds up to 100 words of up to 60 characters each. Recording needs microphone permission; on Vercel the `Permissions-Policy` header allows the microphone for this site only, and the CSP allows `blob:` media so recordings can play. Where recording isn't available, sets still work in read-aloud mode. Dictation can't be opened while a typing test is running.
+
 ## Keyboard tester
 
 The keyboard button in the header opens a tester for checking a physical keyboard. Choose a full-size, TKL, 75%, 65%, or 60% layout, then press keys to see which ones the browser reports, how many are held at once, and how long each press lasts. A key is flagged for possible chatter when it is pressed again within the chosen threshold (40 ms by default) of being released. The tester is unavailable while a test is running. Press **Escape** once to move to the tester controls and twice quickly to close it. Only the layout and threshold choices are saved in this browser; keystrokes are never stored or sent anywhere. Some keys, such as Fn and certain OS shortcuts, cannot be detected by a web page.
@@ -65,7 +76,7 @@ Open `http://localhost:5500`. The backend allows cross-origin word-list requests
 The project has two test suites:
 
 - `tests/api` uses pytest to check the word-list API: responses, duplicate words, security headers and CORS.
-- `tests/e2e` uses Playwright to drive the app in Chromium. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, mistakes and backspace, restart, a custom study passage, phone-keyboard input, and matching English and Filipino interface strings.
+- `tests/e2e` uses Playwright to drive the app in Chromium. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, mistakes and backspace, restart, a custom study passage, phone-keyboard input, matching English and Filipino interface strings, and dictation: creating, editing and deleting sets, live and recorded practice (using Chromium's fake microphone), missed-word practice, and phone layout.
 
 Activate the virtual environment, then install the test tools once:
 
@@ -102,7 +113,8 @@ The repository is arranged for a single Vercel project:
 - `requirements.txt` lists the Python runtime dependencies.
 - `public\index.html` is served as the static frontend.
 - `public\app.js` and `src\input.css` hold the external frontend script and Tailwind source stylesheet.
-- `npm run build` compiles Tailwind to the ignored `public\styles.css`.
+- `public\dictation.js` holds the dictation feature; it loads before `app.js`, which creates it.
+- `npm run build` compiles Tailwind to `public\styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src\input.css`, `public\index.html`, `public\app.js` or `public\dictation.js` change. CI fails if it is out of date.
 - `public\vendor\lucide.min.js` is the pinned, self-hosted Lucide script.
 - `public\favicon.svg` is the browser-tab icon.
 - `backend\wordlists` contains the JSON files used by the API.

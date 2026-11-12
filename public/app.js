@@ -45,6 +45,9 @@
         const progressToggle = document.getElementById("progress-toggle");
         const progressFilter = document.getElementById("progress-language-filter");
         const keyboardTesterPanel = document.getElementById("keyboard-tester-panel");
+        const dictationPanel = document.getElementById("dictation-panel");
+        const dictationToggle = document.getElementById("dictation-toggle");
+        const dictationClose = document.getElementById("dictation-close");
         const keyboardTesterToggle = document.getElementById("keyboard-tester-toggle");
         const keyboardTesterClose = document.getElementById("keyboard-tester-close");
         const keyboardTesterBoard = document.getElementById("keyboard-board");
@@ -254,6 +257,84 @@
                 tourTesterTitle: "Keyboard tester",
                 tourTesterText: "Checks that every key on your keyboard registers, and flags keys that double-press.",
                 tourProgressTitle: "Progress",
+                dictation: "Dictation",
+                openDictation: "Open dictation practice",
+                closeDictation: "Close dictation practice",
+                dictationDescription: "Practise spelling by typing words you hear. Sets and recordings are saved on this device only.",
+                dictationClose: "Close",
+                dictationSetsHeading: "Your sets",
+                dictationNewSet: "New set",
+                dictationLoading: "Loading your sets…",
+                dictationEmpty: "No sets yet. Create one with the words to practise, such as this week's spelling list.",
+                dictationStorageUnavailable: "This browser can't save dictation sets. Private browsing may be blocking it.",
+                dictationWordCount: (count) => (count === 1 ? "1 word" : `${count} words`),
+                dictationMissedCount: (count) => (count === 1 ? "1 word to practise again" : `${count} words to practise again`),
+                dictationAllRecorded: "all recorded",
+                dictationNoneRecorded: "read aloud in person",
+                dictationSomeRecorded: (recorded, total) => `${recorded} of ${total} recorded`,
+                dictationLastScore: (correct, total) => `last score ${correct}/${total}`,
+                dictationEdit: "Edit",
+                dictationEditSet: (title) => `Edit ${title}`,
+                dictationPractise: "Practise",
+                dictationPractiseSet: (title) => `Practise ${title}`,
+                dictationEditorNew: "New dictation set",
+                dictationEditorEdit: "Edit dictation set",
+                dictationTitleLabel: "Set name",
+                dictationTitlePlaceholder: "e.g. Week 5 spelling",
+                dictationLanguageLabel: "Language",
+                dictationWordsLabel: "Words",
+                dictationEditorHelp: "Type each word with its correct spelling. Tap the microphone to record yourself saying it, so the app can say it during practice. Words without a recording are read aloud by someone in person.",
+                dictationEditorHelpNoMic: "Type each word with its correct spelling. During practice, someone reads each word aloud. Recording isn't available in this browser.",
+                dictationWordLabel: (number) => `Word ${number}`,
+                dictationAddWord: "Add word",
+                dictationRecord: "Record word",
+                dictationRecordWord: (word) => `Record ${word}`,
+                dictationStopRecording: "Stop recording",
+                dictationPlayRecording: "Play recording",
+                dictationPlayWord: (word) => `Play recording of ${word}`,
+                dictationRemoveWord: (number) => `Remove word ${number}`,
+                dictationRecordingNow: "Recording… tap the stop button when you're done.",
+                dictationRecorded: (word) => (word ? `Recorded “${word}”.` : "Recorded."),
+                dictationMicDenied: "Microphone access is blocked. Allow it in your browser settings to record words.",
+                dictationMicUnavailable: "Recording isn't available in this browser. Someone can still read the words aloud during practice.",
+                dictationNeedTitle: "Give the set a name.",
+                dictationNeedWords: "Add at least one word.",
+                dictationTooManyWords: (max) => `A set can have up to ${max} words.`,
+                dictationSaveError: "Couldn't save on this device. Try again, or free up some storage.",
+                dictationSaved: (title) => `Saved “${title}”.`,
+                dictationDeleted: "Set deleted.",
+                dictationDeleteConfirm: (title) => `Delete “${title}” and its recordings?`,
+                dictationSave: "Save",
+                dictationCancel: "Cancel",
+                dictationDelete: "Delete set",
+                dictationStartAudio: "The app will say each word. Type what you hear, then press Enter.",
+                dictationStartLive: "Have someone read each word aloud, in order. Type what you hear, then press Enter.",
+                dictationStartMixed: "The app will say the recorded words. For the others, have someone read the word aloud. Type what you hear, then press Enter.",
+                dictationReaderList: "For the reader: words in order",
+                dictationReaderListHelp: "Keep these hidden from the learner.",
+                dictationShuffle: "Shuffle the words",
+                dictationStart: "Start",
+                dictationProgress: (number, total) => `Word ${number} of ${total}`,
+                dictationQuit: "Stop",
+                dictationPlayAgain: "Play again",
+                dictationListenAudio: "Listen, then type the word.",
+                dictationListenLive: (number) => `Listen for word ${number}, then type it.`,
+                dictationAnswerLabel: "Your answer",
+                dictationCheck: "Check",
+                dictationNext: "Next",
+                dictationFinish: "See results",
+                dictationCorrect: "Correct!",
+                dictationIncorrect: "Not quite. The correct spelling is:",
+                dictationYouTyped: (answer) => `You typed: ${answer}`,
+                dictationScore: (correct, total) => `${correct} of ${total} correct`,
+                dictationAllCorrect: "Every word spelled correctly. Great job!",
+                dictationKeepGoing: "Practise the words you missed, then try the whole set again.",
+                dictationMissedHeading: "Words to practise",
+                dictationPractiseMissed: "Practise missed words",
+                dictationPractiseAgain: "Practise the whole set",
+                dictationBackToSets: "Back to sets",
+                tourDictationTitle: "Dictation",
+                tourDictationText: "Practise spelling: type words that the app, or someone beside you, says aloud. Make sets from your own word lists, like a weekly spelling list.",
                 tourProgressText: "Your speed, accuracy, and errors appear after each test. This shows your recent sessions and how your speed is changing. They are saved on this device only.",
                 tourSettingsTitle: "Sound, settings, and theme",
                 tourSettingsText: "Turn the key sound on or off, change the font, text size, and accent color, or switch between dark and light mode. You can replay this guide from Settings.",
@@ -443,6 +524,84 @@
                 tourTesterTitle: "Tester ng keyboard",
                 tourTesterText: "Tinitingnan kung gumagana ang bawat key ng keyboard mo, at minamarkahan ang mga key na dobleng pumipindot.",
                 tourProgressTitle: "Progreso",
+                dictation: "Pagdidikta",
+                openDictation: "Buksan ang pagsasanay sa pagdidikta",
+                closeDictation: "Isara ang pagsasanay sa pagdidikta",
+                dictationDescription: "Magsanay sa pagbaybay sa pamamagitan ng pag-type ng mga salitang naririnig mo. Sa device na ito lang naka-save ang mga set at recording.",
+                dictationClose: "Isara",
+                dictationSetsHeading: "Ang mga set mo",
+                dictationNewSet: "Bagong set",
+                dictationLoading: "Nilo-load ang mga set mo…",
+                dictationEmpty: "Wala pang set. Gumawa ng isa gamit ang mga salitang sasanayin, gaya ng listahan ng mga salita ngayong linggo.",
+                dictationStorageUnavailable: "Hindi makapag-save ng mga set ng pagdidikta ang browser na ito. Maaaring hinaharangan ito ng private browsing.",
+                dictationWordCount: (count) => (count === 1 ? "1 salita" : `${count} salita`),
+                dictationMissedCount: (count) => (count === 1 ? "1 salitang sasanayin muli" : `${count} salitang sasanayin muli`),
+                dictationAllRecorded: "may recording lahat",
+                dictationNoneRecorded: "babasahin nang malakas ng isang tao",
+                dictationSomeRecorded: (recorded, total) => `${recorded} sa ${total} ang may recording`,
+                dictationLastScore: (correct, total) => `huling iskor ${correct}/${total}`,
+                dictationEdit: "I-edit",
+                dictationEditSet: (title) => `I-edit ang ${title}`,
+                dictationPractise: "Magsanay",
+                dictationPractiseSet: (title) => `Magsanay sa ${title}`,
+                dictationEditorNew: "Bagong set ng pagdidikta",
+                dictationEditorEdit: "I-edit ang set ng pagdidikta",
+                dictationTitleLabel: "Pangalan ng set",
+                dictationTitlePlaceholder: "hal. Mga salita sa Linggo 5",
+                dictationLanguageLabel: "Wika",
+                dictationWordsLabel: "Mga salita",
+                dictationEditorHelp: "I-type ang bawat salita nang tama ang baybay. Pindutin ang mikropono para i-record ang sarili mong pagbigkas nito, para masabi ito ng app habang nagsasanay. Ang mga salitang walang recording ay babasahin nang malakas ng isang tao.",
+                dictationEditorHelpNoMic: "I-type ang bawat salita nang tama ang baybay. Habang nagsasanay, may isang taong magbabasa nang malakas ng bawat salita. Hindi puwedeng mag-record sa browser na ito.",
+                dictationWordLabel: (number) => `Salita ${number}`,
+                dictationAddWord: "Magdagdag ng salita",
+                dictationRecord: "I-record ang salita",
+                dictationRecordWord: (word) => `I-record ang ${word}`,
+                dictationStopRecording: "Itigil ang pag-record",
+                dictationPlayRecording: "Pakinggan ang recording",
+                dictationPlayWord: (word) => `Pakinggan ang recording ng ${word}`,
+                dictationRemoveWord: (number) => `Alisin ang salita ${number}`,
+                dictationRecordingNow: "Nagre-record… pindutin ang stop button kapag tapos ka na.",
+                dictationRecorded: (word) => (word ? `Na-record ang “${word}”.` : "Na-record na."),
+                dictationMicDenied: "Naka-block ang mikropono. Payagan ito sa settings ng browser para makapag-record ng mga salita.",
+                dictationMicUnavailable: "Hindi puwedeng mag-record sa browser na ito. Puwede pa ring basahin nang malakas ng isang tao ang mga salita habang nagsasanay.",
+                dictationNeedTitle: "Bigyan ng pangalan ang set.",
+                dictationNeedWords: "Magdagdag ng kahit isang salita.",
+                dictationTooManyWords: (max) => `Hanggang ${max} salita lang ang puwede sa isang set.`,
+                dictationSaveError: "Hindi ma-save sa device na ito. Subukang muli, o magbakante ng storage.",
+                dictationSaved: (title) => `Na-save ang “${title}”.`,
+                dictationDeleted: "Nabura ang set.",
+                dictationDeleteConfirm: (title) => `Burahin ang “${title}” at ang mga recording nito?`,
+                dictationSave: "I-save",
+                dictationCancel: "Kanselahin",
+                dictationDelete: "Burahin ang set",
+                dictationStartAudio: "Sasabihin ng app ang bawat salita. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationStartLive: "Magpabasa sa isang tao ng bawat salita nang malakas, ayon sa pagkakasunod-sunod. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationStartMixed: "Sasabihin ng app ang mga salitang may recording. Para sa iba, magpabasa sa isang tao ng salita nang malakas. I-type ang narinig mo, saka pindutin ang Enter.",
+                dictationReaderList: "Para sa magbabasa: mga salita ayon sa pagkakasunod-sunod",
+                dictationReaderListHelp: "Huwag itong ipakita sa nagsasanay.",
+                dictationShuffle: "Paghaluin ang mga salita",
+                dictationStart: "Simulan",
+                dictationProgress: (number, total) => `Salita ${number} sa ${total}`,
+                dictationQuit: "Itigil",
+                dictationPlayAgain: "Pakinggan muli",
+                dictationListenAudio: "Makinig, saka i-type ang salita.",
+                dictationListenLive: (number) => `Pakinggan ang salita bilang ${number}, saka i-type ito.`,
+                dictationAnswerLabel: "Ang sagot mo",
+                dictationCheck: "Suriin",
+                dictationNext: "Susunod",
+                dictationFinish: "Tingnan ang resulta",
+                dictationCorrect: "Tama!",
+                dictationIncorrect: "Hindi pa tama. Ito ang tamang baybay:",
+                dictationYouTyped: (answer) => `Ang na-type mo: ${answer}`,
+                dictationScore: (correct, total) => `${correct} sa ${total} ang tama`,
+                dictationAllCorrect: "Tama ang baybay ng lahat ng salita. Magaling!",
+                dictationKeepGoing: "Sanayin ang mga salitang namali, saka subukang muli ang buong set.",
+                dictationMissedHeading: "Mga salitang sasanayin pa",
+                dictationPractiseMissed: "Sanayin ang mga namaling salita",
+                dictationPractiseAgain: "Sanayin ang buong set",
+                dictationBackToSets: "Bumalik sa mga set",
+                tourDictationTitle: "Pagdidikta",
+                tourDictationText: "Magsanay sa pagbaybay: i-type ang mga salitang sinasabi nang malakas ng app o ng kasama mo. Gumawa ng mga set mula sa sarili mong listahan ng mga salita, gaya ng lingguhang listahan.",
                 tourProgressText: "Lalabas ang iyong bilis, kawastuhan, at mga mali pagkatapos ng bawat pagsusulit. Ipinapakita rito ang mga huli mong session at ang pagbabago ng iyong bilis. Sa device na ito lang naka-save ang mga ito.",
                 tourSettingsTitle: "Tunog, mga setting, at tema",
                 tourSettingsText: "I-on o i-off ang tunog ng pagta-type, palitan ang font, laki ng teksto, at kulay ng accent, o lumipat sa dark o light mode. Maaari mong ulitin ang gabay na ito mula sa Mga setting.",
@@ -597,6 +756,7 @@
             { id: "Focus", targets: () => [focusToggle] },
             { id: "Language", targets: () => [languageToggle] },
             { id: "Restart", targets: () => [document.getElementById("restart-button")] },
+            { id: "Dictation", targets: () => [dictationToggle] },
             { id: "Tester", targets: () => [keyboardTesterToggle] },
             { id: "Progress", targets: () => [progressToggle] },
             { id: "Settings", targets: () => [keySoundToggle, settingsToggle, themeToggle] },
@@ -1314,7 +1474,8 @@
 
         function setActivePanel(panelId) {
             const wasKeyboardTester = activePanelId === "keyboard-tester-panel";
-            if (panelId !== "progress-panel" && panelId !== "keyboard-tester-panel") {
+            const wasDictation = activePanelId === "dictation-panel";
+            if (!["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(panelId)) {
                 previousPanelId = panelId;
             }
             activePanelId = panelId;
@@ -1323,6 +1484,14 @@
             resultsPanel.classList.toggle("hidden", panelId !== "results-panel");
             progressPanel.classList.toggle("hidden", panelId !== "progress-panel");
             keyboardTesterPanel.classList.toggle("hidden", panelId !== "keyboard-tester-panel");
+            dictationPanel.classList.toggle("hidden", panelId !== "dictation-panel");
+            if (wasDictation && panelId !== "dictation-panel") {
+                dictation.hide();
+            } else if (!wasDictation && panelId === "dictation-panel") {
+                typingInput.blur();
+                dictation.show();
+            }
+            updateDictationToggle();
             if (wasKeyboardTester && panelId !== "keyboard-tester-panel") {
                 deactivateKeyboardTester();
             } else if (!wasKeyboardTester && panelId === "keyboard-tester-panel") {
@@ -1334,7 +1503,7 @@
         }
 
         function resetAfterWordListLoad() {
-            if (activePanelId === "progress-panel" || activePanelId === "keyboard-tester-panel") {
+            if (["progress-panel", "keyboard-tester-panel", "dictation-panel"].includes(activePanelId)) {
                 pendingWordReset = true;
                 return;
             }
@@ -1651,6 +1820,20 @@
             keyboardTesterToggle.setAttribute("aria-label", label);
             keyboardTesterToggle.title = label;
             keyboardTesterToggle.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        function updateDictationToggle() {
+            const text = language[currentLanguage];
+            const isOpen = activePanelId === "dictation-panel";
+            const label = isOpen ? text.closeDictation : text.openDictation;
+            dictationToggle.setAttribute("aria-label", label);
+            dictationToggle.title = text.dictation;
+            dictationToggle.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        function closeDictation() {
+            setActivePanel(previousPanelId);
+            dictationToggle.focus();
         }
 
         function updateKeyboardTesterDeviceNote() {
@@ -2129,6 +2312,11 @@
             document.getElementById("results-title").textContent = text.resultsTitle;
             progressToggle.setAttribute("aria-label", text.progress);
             progressToggle.title = text.progress;
+            updateDictationToggle();
+            document.getElementById("dictation-title").textContent = text.dictation;
+            document.getElementById("dictation-description").textContent = text.dictationDescription;
+            dictationClose.textContent = text.dictationClose;
+            dictation.updateLanguage();
             document.getElementById("progress-title").textContent = text.progressTitle;
             document.getElementById("progress-description").textContent = text.progressDescription;
             document.getElementById("progress-filter-label").textContent = text.progressFilter;
@@ -2540,6 +2728,7 @@
             setConfigControlsDisabled(true);
             progressToggle.disabled = true;
             keyboardTesterToggle.disabled = true;
+            dictationToggle.disabled = true;
             const revealWordCount = mode === "words" && wordCountSetting.classList.contains("hidden");
             if (revealWordCount) {
                 wordCountSetting.classList.remove("hidden");
@@ -2607,6 +2796,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
+            dictationToggle.disabled = false;
             document.body.classList.remove("is-typing");
             document.getElementById("result-wpm").textContent = finalWpm;
             document.getElementById("result-accuracy").textContent = finalAccuracy;
@@ -2650,6 +2840,7 @@
             setConfigControlsDisabled(false);
             progressToggle.disabled = false;
             keyboardTesterToggle.disabled = false;
+            dictationToggle.disabled = false;
             scrollToPosition(0, false);
             document.body.classList.remove("is-typing");
             wordCountSetting.classList.remove("is-revealed");
@@ -2848,6 +3039,14 @@
             }
         });
         keyboardTesterClose.addEventListener("click", closeKeyboardTester);
+        dictationToggle.addEventListener("click", () => {
+            if (activePanelId === "dictation-panel") {
+                closeDictation();
+            } else {
+                setActivePanel("dictation-panel");
+            }
+        });
+        dictationClose.addEventListener("click", closeDictation);
         keyboardTesterReset.addEventListener("click", resetKeyboardTesterStats);
         keyboardLayoutSelect.addEventListener("change", () => {
             keyboardTester.layout = Object.hasOwn(keyboardLayouts, keyboardLayoutSelect.value) ? keyboardLayoutSelect.value : "tkl";
@@ -2962,6 +3161,11 @@
         wordCountSetting.addEventListener("click", (event) => {
             targetWordCount = cycleValue(durations, targetWordCount);
             resetFromControl(event);
+        });
+        const dictation = createDictation({
+            text: () => language[currentLanguage],
+            language: () => currentLanguage,
+            languageName: (code) => language[code].name,
         });
         currentLanguage = localStorage.getItem("de-pindot-language") === "en" ? "en" : "fil";
         setTheme(localStorage.getItem("de-pindot-theme") === "light");

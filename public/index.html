@@ -13,6 +13,9 @@
             <h1 class="text-2xl font-bold tracking-wider text-emerald-400">de-pindot</h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
                 <div id="header-actions" class="flex items-center gap-1">
+                    <button id="dictation-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-controls="dictation-panel" aria-expanded="false">
+                        <i class="h-5 w-5" data-lucide="book-open" aria-hidden="true"></i>
+                    </button>
                     <button id="keyboard-tester-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-300" aria-label="Open keyboard tester" title="Keyboard tester" aria-controls="keyboard-tester-panel" aria-expanded="false">
                         <i class="h-5 w-5" data-lucide="keyboard" aria-hidden="true"></i>
                     </button>
@@ -221,6 +224,18 @@
                 <button id="progress-back-button" type="button" class="mt-7 rounded-md bg-emerald-500 px-4 py-2 font-bold text-zinc-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"></button>
             </section>
 
+            <section id="dictation-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="dictation-title">
+                <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 id="dictation-title" class="text-2xl font-bold text-emerald-400"></h2>
+                        <p id="dictation-description" class="mt-2 text-sm text-zinc-400"></p>
+                    </div>
+                    <button id="dictation-close" type="button" class="dictation-secondary"></button>
+                </div>
+                <p id="dictation-status" class="hidden mb-4 text-sm" role="status" aria-live="polite"></p>
+                <div id="dictation-view"></div>
+            </section>
+
             <section id="keyboard-tester-panel" class="hidden rounded-xl border border-zinc-700 bg-zinc-800/50 p-5 sm:p-8" aria-labelledby="keyboard-tester-title">
                 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -303,6 +318,7 @@
     </div>
 
     <script src="/vendor/lucide.min.js" defer></script>
+    <script src="/dictation.js" defer></script>
     <script src="/app.js" defer></script>
 </body>
 </html>

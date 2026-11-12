@@ -15,6 +15,11 @@ module.exports = defineConfig({
   use: {
     baseURL: "http://localhost:5500",
     trace: "off",
+    // A fake microphone that plays a tone, so recording can be tested.
+    launchOptions: {
+      args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+    },
+    permissions: ["microphone"],
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
