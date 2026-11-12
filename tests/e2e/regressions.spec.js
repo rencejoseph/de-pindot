@@ -491,6 +491,22 @@ test.describe("installed iPhone app @mobile", () => {
     await context.close();
   });
 
+  test("the page is sized from the window's real height, not 100dvh", async ({ page }) => {
+    // iOS 26 installed apps report 100dvh taller than the screen, which made
+    // the page scroll. The body's height comes from window.innerHeight.
+    await openApp(page, { language: "fil" });
+    for (const height of [852, 700]) {
+      await page.setViewportSize({ width: 393, height });
+      await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--app-height"))).toBe(`${height}px`);
+      const layout = await page.evaluate(() => ({
+        bodyMinHeight: getComputedStyle(document.body).minHeight,
+        overflow: document.documentElement.scrollHeight - innerHeight,
+      }));
+      expect(layout.bodyMinHeight).toBe(`${height}px`);
+      expect(layout.overflow).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("on iOS, the installed app keeps the header below the status-bar blur", async ({ page }) => {
     // Chromium can't match the iOS-only @supports rule, so check it is there.
     await openApp(page, { language: "fil" });
