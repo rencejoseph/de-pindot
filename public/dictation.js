@@ -24,6 +24,30 @@ function createDictation(app) {
     const databaseName = "de-pindot";
     const storeName = "dictation-sets";
 
+    // Ready-made sets anyone can practice or copy into their own sets (to
+    // record audio or change words). They live in code, not in storage, so
+    // they are never modified and practicing them saves no score.
+    const sampleSetData = [
+        { id: "fil-katawan", language: "fil", title: "Mga Bahagi ng Katawan", words: ["ulo", "buhok", "mata", "ilong", "tainga", "bibig", "ngipin", "kamay", "daliri", "paa"] },
+        { id: "fil-kulay", language: "fil", title: "Mga Kulay", words: ["pula", "dilaw", "asul", "berde", "puti", "itim", "kahel", "rosas", "lila", "kayumanggi"] },
+        { id: "fil-hayop", language: "fil", title: "Mga Hayop", words: ["aso", "pusa", "ibon", "isda", "manok", "baboy", "kabayo", "kalabaw", "kambing", "unggoy"] },
+        { id: "fil-paaralan", language: "fil", title: "Sa Paaralan", words: ["guro", "aklat", "lapis", "papel", "pisara", "upuan", "mesa", "kuwaderno", "gunting", "pambura"] },
+        { id: "fil-araw", language: "fil", title: "Mga Araw ng Linggo", words: ["Lunes", "Martes", "Miyerkoles", "Huwebes", "Biyernes", "Sabado", "Linggo"] },
+        { id: "en-colors", language: "en", title: "Colors", words: ["red", "blue", "yellow", "green", "orange", "purple", "brown", "black", "white", "pink"] },
+        { id: "en-animals", language: "en", title: "Animals", words: ["elephant", "giraffe", "rabbit", "monkey", "turtle", "tiger", "zebra", "penguin", "dolphin", "butterfly"] },
+        { id: "en-school", language: "en", title: "At School", words: ["teacher", "pencil", "eraser", "notebook", "scissors", "crayon", "ruler", "library", "classroom", "homework"] },
+        { id: "en-tricky", language: "en", title: "Tricky Words", words: ["because", "friend", "said", "there", "their", "where", "which", "people", "could", "would"] },
+        { id: "en-days", language: "en", title: "Days of the Week", words: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
+    ];
+    const sampleSets = sampleSetData.map((sample) => ({
+        id: `sample-${sample.id}`,
+        isSample: true,
+        title: sample.title,
+        language: sample.language,
+        words: sample.words.map((text, index) => ({ id: `sample-${sample.id}-${index}`, text, audio: null })),
+        attempts: [],
+    }));
+
     const panel = document.getElementById("dictation-panel");
     const view = document.getElementById("dictation-view");
     const statusMessage = document.getElementById("dictation-status");
@@ -457,6 +481,32 @@ function createDictation(app) {
         showList(text.dictationDeleted);
     }
 
+    // Copies a sample into the user's sets and opens it in the editor, so
+    // they can record their own voice for each word or change the words.
+    async function addSample(sample) {
+        const text = app.text();
+        const now = Date.now();
+        const set = {
+            id: newId(),
+            title: sample.title,
+            language: sample.language,
+            words: sample.words.map((word) => ({ id: newId(), text: word.text, audio: null })),
+            attempts: [],
+            createdAt: now,
+            updatedAt: now,
+        };
+        try {
+            await saveSet(set);
+        } catch (error) {
+            console.error("Could not add the sample set:", error);
+            setStatus(text.dictationSaveError, true);
+            return;
+        }
+        await loadSets();
+        openEditor(state.sets.find((candidate) => candidate.id === set.id) || set);
+        setStatus(text.dictationSampleAdded(set.title));
+    }
+
     // ---------- Practice ----------
 
     function openPractice(set, words = set.words, isFullSet = true) {
@@ -570,7 +620,7 @@ function createDictation(app) {
         setStatus();
         render();
         view.querySelector("[data-focus='results-primary']")?.focus();
-        if (practice.isFullSet) {
+        if (practice.isFullSet && !practice.set.isSample) {
             const set = practice.set;
             set.attempts = [...set.attempts, { at: Date.now(), correct: correctCount, total: practice.answers.length }]
                 .slice(-maxAttempts);
@@ -634,53 +684,104 @@ function createDictation(app) {
             }, [icon("Plus", "h-4 w-4"), el("span", { text: text.dictationNewSet })]),
         ]);
 
+        let mySets;
         if (!state.loaded) {
-            return el("div", {}, [header, el("p", { className: "dictation-muted text-sm", text: text.dictationLoading })]);
+            mySets = el("p", { className: "dictation-muted text-sm", text: text.dictationLoading });
+        } else if (!state.storageAvailable) {
+            mySets = el("p", { className: "dictation-error text-sm", role: "alert", text: text.dictationStorageUnavailable });
+        } else if (state.sets.length === 0) {
+            mySets = el("p", { className: "dictation-card dictation-muted text-sm", text: text.dictationEmpty });
+        } else {
+            mySets = el("ul", { className: "space-y-3" }, state.sets.map(renderSetItem));
         }
-        if (!state.storageAvailable) {
-            return el("div", {}, [header, el("p", { className: "dictation-error text-sm", role: "alert", text: text.dictationStorageUnavailable })]);
-        }
-        if (state.sets.length === 0) {
-            return el("div", {}, [header, el("p", { className: "dictation-card dictation-muted text-sm", text: text.dictationEmpty })]);
-        }
+        return el("div", {}, [header, mySets, renderSamples()]);
+    }
 
-        const items = state.sets.map((set) => {
-            const recorded = set.words.filter(hasAudio).length;
-            const lastAttempt = set.attempts[set.attempts.length - 1];
-            const details = [
-                app.languageName(set.language),
-                text.dictationWordCount(set.words.length),
-                recorded === set.words.length
-                    ? text.dictationAllRecorded
-                    : recorded === 0
-                        ? text.dictationNoneRecorded
-                        : text.dictationSomeRecorded(recorded, set.words.length),
-            ];
-            if (lastAttempt) details.push(text.dictationLastScore(lastAttempt.correct, lastAttempt.total));
-            return el("li", { className: "dictation-card flex flex-wrap items-center justify-between gap-3", "data-set-id": set.id }, [
-                el("div", { className: "min-w-0" }, [
-                    el("p", { className: "dictation-set-title break-words font-semibold", text: set.title }),
-                    el("p", { className: "dictation-muted mt-1 text-xs", text: details.join(" · ") }),
-                ]),
-                el("div", { className: "flex items-center gap-2" }, [
-                    el("button", {
-                        type: "button",
-                        className: "dictation-secondary",
-                        "data-focus": `edit-${set.id}`,
-                        "aria-label": text.dictationEditSet(set.title),
-                        onClick: () => openEditor(set),
-                    }, [icon("Pencil", "h-4 w-4"), el("span", { text: text.dictationEdit })]),
-                    el("button", {
-                        type: "button",
-                        className: "dictation-primary",
-                        "data-focus": `practice-${set.id}`,
-                        "aria-label": text.dictationPracticeSet(set.title),
-                        onClick: () => openPractice(set),
-                    }, [icon("Play", "h-4 w-4"), el("span", { text: text.dictationPractice })]),
-                ]),
-            ]);
-        });
-        return el("div", {}, [header, el("ul", { className: "space-y-3" }, items)]);
+    function renderSampleItem(sample) {
+        const text = app.text();
+        return el("li", { className: "dictation-card flex items-center justify-between gap-3", "data-sample-id": sample.id }, [
+            el("div", { className: "min-w-0" }, [
+                el("p", { className: "dictation-set-title break-words font-semibold", text: sample.title }),
+                el("p", { className: "dictation-muted mt-1 text-xs", text: text.dictationWordCount(sample.words.length) }),
+            ]),
+            el("div", { className: "flex shrink-0 items-center gap-2" }, [
+                state.storageAvailable && el("button", {
+                    type: "button",
+                    className: "dictation-secondary",
+                    "data-focus": `add-${sample.id}`,
+                    "aria-label": text.dictationAddSampleLabel(sample.title),
+                    title: text.dictationAddSampleLabel(sample.title),
+                    onClick: () => addSample(sample),
+                }, [icon("Plus", "h-4 w-4"), el("span", { text: text.dictationAddSample })]),
+                el("button", {
+                    type: "button",
+                    className: "dictation-secondary",
+                    "data-focus": `practice-${sample.id}`,
+                    "aria-label": text.dictationPracticeSample(sample.title),
+                    title: text.dictationPracticeSample(sample.title),
+                    onClick: () => openPractice(sample),
+                }, icon("Play", "h-4 w-4")),
+            ]),
+        ]);
+    }
+
+    // Samples in the interface language are listed; the other language's
+    // samples are folded away to keep the screen short on phones.
+    function renderSamples() {
+        const text = app.text();
+        const current = app.language();
+        const other = current === "fil" ? "en" : "fil";
+        const otherSamples = sampleSets.filter((sample) => sample.language === other);
+        return el("section", { className: "mt-8", "aria-labelledby": "dictation-samples-heading" }, [
+            el("h3", { id: "dictation-samples-heading", className: "text-lg font-semibold", text: text.dictationSamplesHeading }),
+            el("p", { className: "dictation-muted mb-4 mt-1 text-sm", text: text.dictationSamplesHelp }),
+            el("ul", { className: "space-y-3" }, sampleSets.filter((sample) => sample.language === current).map(renderSampleItem)),
+            el("details", { className: "mt-3", "data-focus": "other-samples" }, [
+                el("summary", {
+                    className: "cursor-pointer py-2 text-sm font-semibold",
+                    text: text.dictationOtherSamples(app.languageName(other), otherSamples.length),
+                }),
+                el("ul", { className: "mt-2 space-y-3" }, otherSamples.map(renderSampleItem)),
+            ]),
+        ]);
+    }
+
+    function renderSetItem(set) {
+        const text = app.text();
+        const recorded = set.words.filter(hasAudio).length;
+        const lastAttempt = set.attempts[set.attempts.length - 1];
+        const details = [
+            app.languageName(set.language),
+            text.dictationWordCount(set.words.length),
+            recorded === set.words.length
+                ? text.dictationAllRecorded
+                : recorded === 0
+                    ? text.dictationNoneRecorded
+                    : text.dictationSomeRecorded(recorded, set.words.length),
+        ];
+        if (lastAttempt) details.push(text.dictationLastScore(lastAttempt.correct, lastAttempt.total));
+        return el("li", { className: "dictation-card flex flex-wrap items-center justify-between gap-3", "data-set-id": set.id }, [
+            el("div", { className: "min-w-0" }, [
+                el("p", { className: "dictation-set-title break-words font-semibold", text: set.title }),
+                el("p", { className: "dictation-muted mt-1 text-xs", text: details.join(" · ") }),
+            ]),
+            el("div", { className: "flex items-center gap-2" }, [
+                el("button", {
+                    type: "button",
+                    className: "dictation-secondary",
+                    "data-focus": `edit-${set.id}`,
+                    "aria-label": text.dictationEditSet(set.title),
+                    onClick: () => openEditor(set),
+                }, [icon("Pencil", "h-4 w-4"), el("span", { text: text.dictationEdit })]),
+                el("button", {
+                    type: "button",
+                    className: "dictation-primary",
+                    "data-focus": `practice-${set.id}`,
+                    "aria-label": text.dictationPracticeSet(set.title),
+                    onClick: () => openPractice(set),
+                }, [icon("Play", "h-4 w-4"), el("span", { text: text.dictationPractice })]),
+            ]),
+        ]);
     }
 
     // Button names include the word ("Record bulaklak") so screen reader users

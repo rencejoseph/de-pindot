@@ -21,7 +21,7 @@ async function createSet(page, title, words, { language } = {}) {
   }
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("#dictation-status")).toContainText(`Saved “${title}”`);
-  await expect(panel(page).getByText(title, { exact: true })).toBeVisible();
+  await expect(panel(page).locator("[data-set-id]").getByText(title, { exact: true })).toBeVisible();
 }
 
 async function answer(page, typed) {
@@ -199,6 +199,52 @@ test.describe("dictation", () => {
     await expect(page.locator("#dictation-title")).toHaveText("Pagdidikta");
     await expect(panel(page)).toContainText("Wala pang set");
     await expect(page.getByRole("button", { name: "Bagong set" })).toBeVisible();
+  });
+});
+
+test.describe("dictation sample sets", () => {
+  test("a sample can be practiced directly without saving anything", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await openDictation(page);
+    // Samples in the interface language are listed; the rest are folded away.
+    await expect(panel(page).locator("[data-sample-id]:visible")).toHaveCount(5);
+    await expect(panel(page).locator("[data-sample-id]:visible").first()).toContainText("Colors");
+    await panel(page).getByText("Samples in Filipino (5)").click();
+    await expect(panel(page).locator("[data-sample-id]:visible")).toHaveCount(10);
+
+    await page.getByRole("button", { name: "Practice the sample set Colors" }).click();
+    await expect(panel(page)).toContainText("Have someone read each word aloud");
+    await page.getByRole("button", { name: "Start" }).click();
+    for (const word of ["red", "blue", "yellow", "green", "orange", "purple", "brown", "black", "white", "pink"]) {
+      await answer(page, word);
+    }
+    await expect(page.locator("#dictation-score")).toHaveText("10 of 10 correct");
+
+    await page.getByRole("button", { name: "Back to sets" }).click();
+    await expect(panel(page)).toContainText("No sets yet");
+    await expect(panel(page)).not.toContainText("last score");
+  });
+
+  test("adding a sample makes an editable copy ready for recording", async ({ page }) => {
+    await openApp(page, { language: "fil" });
+    await page.locator("#dictation-toggle").click();
+    await expect(panel(page).locator("[data-sample-id]:visible").first()).toContainText("Mga Bahagi ng Katawan");
+
+    await page.getByRole("button", { name: "Idagdag ang Mga Kulay sa mga set ko" }).click();
+    await expect(page.locator("#dictation-status")).toContainText("Naidagdag ang “Mga Kulay” sa mga set mo");
+    await expect(page.locator("#dictation-title-input")).toHaveValue("Mga Kulay");
+    await expect(wordInputs(page)).toHaveCount(10);
+    await expect(wordInputs(page).first()).toHaveValue("pula");
+
+    await page.getByRole("button", { name: "I-record ang pula" }).click();
+    await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Itigil ang pag-record" }).click();
+    await expect(page.getByRole("button", { name: "Pakinggan ang recording ng pula" })).toBeEnabled();
+    await page.getByRole("button", { name: "I-save" }).click();
+
+    await expect(panel(page)).toContainText("Filipino · 10 salita · 1 sa 10 ang may recording");
+    // The sample itself is unchanged and can be added again.
+    await expect(page.getByRole("button", { name: "Idagdag ang Mga Kulay sa mga set ko" })).toBeVisible();
   });
 });
 

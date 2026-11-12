@@ -13,7 +13,7 @@ Each file contains a language code, a list version, and its words. The backend s
 - `GET /api/words/fil`
 
 The browser caches fetched lists in `localStorage` and falls back to a smaller built-in list if the API is unavailable. Bump the JSON `version` when publishing list changes so clients can refresh their cache.
-These are project-maintained starter lists, not a complete dictionary or a third-party word corpus. Review Filipino spelling and usage when adding entries.
+These are project-maintained lists of common everyday words (about 1,550 English and 1,130 Filipino words), not a complete dictionary or a third-party word corpus. Entries must be lowercase letters from any alphabet, optionally joined by hyphens (`araw-araw`); the app drops anything else, and an API test fails on it. Review Filipino spelling and usage when adding entries.
 
 ## Navigation and test settings
 
@@ -60,6 +60,8 @@ The book button in the header opens dictation practice, for spelling words you h
 2. **Practice.** For recorded words, the app plays the recording and **Play again** repeats it. For words without a recording, someone reads them aloud in person; the start screen has a collapsed **For the reader** list of the words in order. Shuffling is offered only when every word is recorded, so a live reader's order always matches the screen.
 3. **Check.** The learner types the word and presses **Enter**. Capital letters and extra spaces are ignored; everything else, including ñ and hyphens, must match. A correct answer moves on by itself. A wrong one shows the correct spelling with the missed letters marked, above the answer box so a phone keyboard can't cover it.
 4. **Review.** Results list the missed words, with **Practice missed words** to drill only those. The set keeps its last 20 full-set scores; practicing only missed words doesn't change them.
+
+**Sample sets** are ready to use without any setup: five in Filipino (body parts, colors, animals, school things, days of the week) and five in English (colors, animals, school things, tricky words, days of the week). The samples in the interface language are listed first, and the other language's samples are folded away below them. Practice a sample directly, with someone reading the words aloud, or tap **Add** to copy it into your sets, where you can record your own voice for each word or change the words. Samples themselves never change, and practicing one directly doesn't save a score. They are defined in `sampleSetData` in `public/dictation.js`.
 
 Sets and recordings are stored in this browser's IndexedDB database (`de-pindot`, store `dictation-sets`). They are never uploaded, and clearing the site's data removes them. A set holds up to 100 words of up to 60 characters each. Recording needs microphone permission; on Vercel the `Permissions-Policy` header allows the microphone for this site only, and the CSP allows `blob:` media so recordings can play. Where recording isn't available, sets still work in read-aloud mode. Dictation can't be opened while a typing test is running.
 
