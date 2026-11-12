@@ -124,6 +124,7 @@
                     <div id="typing-viewport" class="h-36 overflow-x-auto overflow-y-hidden rounded-xl border border-zinc-700/50 bg-zinc-800/50 px-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-8" aria-label="Words to type" tabindex="0">
                         <div id="word-display" class="flex h-full w-max min-w-full flex-nowrap items-center gap-x-6 whitespace-nowrap text-2xl leading-relaxed tracking-wide sm:text-3xl"></div>
                     </div>
+                    <p id="pause-notice" class="pause-notice" role="status"></p>
                     <textarea id="typing-input" aria-label="Type the displayed words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"></textarea>
                 </div>
             </section>
@@ -140,21 +141,21 @@
                         </button>
                     </div>
                     <label class="block text-sm text-zinc-400"><span id="content-load-label"></span>
-                        <select id="content-load-select" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"></select>
+                        <select id="content-load-select" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-base text-zinc-100"></select>
                     </label>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <label class="block text-sm text-zinc-400"><span id="content-type-label"></span>
-                            <select id="content-type-input" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
+                            <select id="content-type-input" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-base text-zinc-100">
                                 <option value="list"></option>
                                 <option value="passage"></option>
                             </select>
                         </label>
                         <label class="block text-sm text-zinc-400"><span id="content-name-label"></span>
-                            <input id="content-name-input" type="text" maxlength="60" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
+                            <input id="content-name-input" type="text" maxlength="60" class="mt-1 w-full rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-base text-zinc-100">
                         </label>
                     </div>
                     <label class="block text-sm text-zinc-400"><span id="content-text-label"></span>
-                        <textarea id="content-text-input" rows="8" maxlength="10000" class="mt-1 w-full resize-y rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"></textarea>
+                        <textarea id="content-text-input" rows="8" maxlength="10000" class="mt-1 w-full resize-y rounded-md border border-zinc-600 bg-zinc-900 px-3 py-2 text-base text-zinc-100"></textarea>
                     </label>
                     <p id="content-editor-status" class="min-h-5 text-sm text-rose-400" aria-live="polite"></p>
                     <div class="flex flex-wrap justify-between gap-3">
@@ -376,7 +377,7 @@
         </footer>
     </div>
 
-    <script src="/vendor/lucide.min.js" defer></script>
+    <script src="/vendor/lucide-icons.js" defer></script>
     <script src="/typing-core.js" defer></script>
     <script src="/dictation.js" defer></script>
     <script src="/recall.js" defer></script>

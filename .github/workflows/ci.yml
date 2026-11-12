@@ -51,3 +51,39 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Firefox and WebKit (Safari's engine, desktop and as an iPhone) run a
+  # smoke test of every screen. Reported but not yet required: once it has
+  # been green for a while, remove continue-on-error.
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Firefox and WebKit for Playwright
+        run: npx playwright install --with-deps firefox webkit
+
+      - name: Smoke test in Firefox and WebKit
+        run: npx playwright test --project=firefox --project=webkit --project=webkit-iphone
+        env:
+          CROSS_BROWSER: "1"
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-cross-browser
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
