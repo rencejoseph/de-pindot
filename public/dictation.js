@@ -1206,10 +1206,18 @@ function createDictation(app) {
         const answer = practice.phase === "feedback" ? practice.answers[practice.answers.length - 1] : null;
         const isLast = practice.index === words.length - 1;
 
-        let feedback = el("div", { className: "dictation-feedback min-h-[4.5rem]", "aria-live": "polite" });
+        // The feedback area keeps its height so the answer box doesn't jump
+        // when "Correct!" appears. Until the word is answered, it holds the
+        // hint, so the space is never just empty.
+        let feedback = el("div", { className: "dictation-feedback flex min-h-[3.5rem] items-center justify-center text-center", "aria-live": "polite" }, [
+            el("p", {
+                className: wordHasAudio ? "dictation-muted text-sm" : "text-base",
+                text: wordHasAudio ? text.dictationListenAudio : text.dictationListenLive(practice.index + 1),
+            }),
+        ]);
         if (answer?.correct) {
             const cheers = text.dictationCheers;
-            feedback = el("div", { className: "dictation-feedback dictation-correct flex min-h-[4.5rem] items-center justify-center gap-3", "aria-live": "polite" }, [
+            feedback = el("div", { className: "dictation-feedback dictation-correct flex min-h-[3.5rem] items-center justify-center gap-3", "aria-live": "polite" }, [
                 el("span", { className: "dictation-star-badge", "aria-hidden": "true" }, icon("Star", "h-6 w-6")),
                 el("div", { className: "text-left" }, [
                     el("p", { className: "text-xl font-bold", text: text.dictationCorrect }),
@@ -1217,7 +1225,7 @@ function createDictation(app) {
                 ]),
             ]);
         } else if (answer) {
-            feedback = el("div", { className: "dictation-feedback min-h-[4.5rem] text-center", "aria-live": "polite" }, [
+            feedback = el("div", { className: "dictation-feedback min-h-[3.5rem] text-center", "aria-live": "polite" }, [
                 el("p", { className: "dictation-muted text-sm", text: text.dictationIncorrect }),
                 el("p", { className: "dictation-answer mt-1 text-2xl font-bold", "aria-label": word.text },
                     markLetters(word.text, answer.typed).map(({ letter, ok }) => el("span", {
@@ -1265,11 +1273,9 @@ function createDictation(app) {
                             view.querySelector("[data-focus='answer']")?.focus();
                         },
                     }, [icon("Volume2", "h-8 w-8"), el("span", { text: text.dictationPlayAgain })]),
-                    el("p", { className: "dictation-muted text-sm", text: text.dictationListenAudio }),
                 ]
                 : [
                     el("p", { className: "dictation-word-number", "aria-hidden": "true", text: String(practice.index + 1) }),
-                    el("p", { className: "text-base", text: text.dictationListenLive(practice.index + 1) }),
                 ]),
             // Feedback sits above the answer box so a phone keyboard can't cover it.
             feedback,
