@@ -2583,3 +2583,25 @@ body.is-paused .pause-notice {
         padding: 0.375rem 0.5rem;
     }
 }
+
+/* ---------- Dictation: device voice ----------
+   The note shown when the device has no voice for a set's language, and the
+   Slower button (aria-pressed) under Play again. */
+.dictation-notice {
+    border: 1px solid rgb(251 191 36 / 0.4);
+    border-radius: 0.5rem;
+    background-color: rgb(251 191 36 / 0.08);
+    padding: 0.5rem 0.75rem;
+    color: #fde68a;
+}
+
+.light-mode .dictation-notice {
+    border-color: #f59e0b;
+    background-color: #fffbeb;
+    color: #78350f;
+}
+
+.dictation-slower.is-on {
+    border-color: var(--app-accent);
+    color: var(--app-accent);
+}

@@ -138,7 +138,10 @@ test.describe("dictation", () => {
     await page.locator("#dictation-title-input").fill("Recorded");
     await wordInputs(page).first().fill("sun");
 
-    const playButton = page.getByRole("button", { name: "Play recording of sun" });
+    // Headless Chromium has no speech voices, so before recording there is
+    // nothing to play: the speaker button offers the (missing) device voice.
+    const playButton = page.locator("#dictation-view [data-focus^='play-']").first();
+    await expect(playButton).toHaveAccessibleName("Hear the device voice say sun");
     await expect(playButton).toBeDisabled();
     await page.getByRole("button", { name: "Record sun" }).click();
     const stopButton = page.getByRole("button", { name: "Stop recording" });
@@ -146,6 +149,7 @@ test.describe("dictation", () => {
     await page.waitForTimeout(600);
     await stopButton.click();
     await expect(page.locator("#dictation-status")).toHaveText("Recorded “sun”.");
+    await expect(playButton).toHaveAccessibleName("Play recording of sun");
     await expect(playButton).toBeEnabled();
 
     await page.getByRole("button", { name: "Save" }).click();
