@@ -176,3 +176,69 @@ test.describe("dictation with the device voice", () => {
     await expect(panel(page).locator("[data-set-id]")).toContainText("said by the device voice");
   });
 });
+
+test.describe("dictation for young learners", () => {
+  test("progress dots, a star for each right answer, and stars on the results", async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await installVoices(page, [englishVoice]);
+    await openApp(page, { language: "en" });
+    await openSample(page, "Days of the Week");
+    // The panel introduction is only shown on the list of sets.
+    await expect(page.locator("#dictation-description")).toBeHidden();
+    await expect(panel(page).locator(".dictation-tile")).toHaveCount(1);
+    await page.getByRole("button", { name: "Start" }).click();
+
+    const dots = panel(page).locator(".dictation-dot");
+    await expect(dots).toHaveCount(7);
+    await expect(dots.nth(0)).toHaveClass(/is-current/);
+
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    for (const [index, day] of days.entries()) {
+      const typed = index < 5 ? day : "wrong";
+      await page.locator("#dictation-answer").fill(typed);
+      await page.locator("#dictation-answer").press("Enter");
+      if (typed === day) {
+        await expect(panel(page).locator(".dictation-star-badge")).toBeVisible();
+        await expect(panel(page)).toContainText("Correct!");
+      } else {
+        await expect(dots.nth(index)).toHaveClass(/is-missed/);
+        await page.locator("#dictation-panel button[type=submit]").click();
+      }
+    }
+
+    await expect(page.locator("#dictation-score")).toHaveText("5 of 7 correct");
+    await expect(panel(page).getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(panel(page).locator(".dictation-star.is-earned")).toHaveCount(2);
+    await expect(panel(page).locator(".dictation-headline")).toHaveText("Good work!");
+    expect(errors).toEqual([]);
+  });
+
+  test("a perfect score earns three stars", async ({ page }) => {
+    await installVoices(page, [englishVoice]);
+    await openApp(page, { language: "fil" });
+    await openStudyTool(page, "dictation");
+    await page.getByRole("button", { name: "Magsanay sa halimbawang set na Mga Araw ng Linggo" }).click();
+    await page.getByRole("button", { name: "Simulan" }).click();
+    for (const day of ["Lunes", "Martes", "Miyerkoles", "Huwebes", "Biyernes", "Sabado", "Linggo"]) {
+      await page.locator("#dictation-answer").fill(day);
+      await page.locator("#dictation-answer").press("Enter");
+      await expect(panel(page)).toContainText("Tama!");
+    }
+    await expect(panel(page).getByRole("img", { name: "3 sa 3 bituin" })).toBeVisible();
+    await expect(panel(page).locator(".dictation-headline")).toHaveText("Perpekto!");
+  });
+});
+
+test("@mobile sample cards fit a phone: icon-only Add, full-size buttons", async ({ page }) => {
+  await installVoices(page, [englishVoice]);
+  await openApp(page, { language: "en" });
+  await openStudyTool(page, "dictation", { tap: true });
+  const add = page.getByRole("button", { name: "Add At School to my sets" });
+  await expect(add).toBeVisible();
+  const box = await add.boundingBox();
+  expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
+  expect(Math.round(box.width)).toBeLessThanOrEqual(48);
+  const title = panel(page).locator("[data-sample-id='sample-en-school'] .dictation-set-title");
+  const lineHeight = await title.evaluate((element) => parseFloat(getComputedStyle(element).lineHeight));
+  expect((await title.boundingBox()).height).toBeLessThan(lineHeight * 1.5);
+});

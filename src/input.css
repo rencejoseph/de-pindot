@@ -2613,3 +2613,304 @@ body.is-paused .pause-notice {
     background-color: var(--app-accent-soft);
     color: var(--app-accent-hover);
 }
+
+/* ---------- Panel introductions ----------
+   The introduction sits under the title, below the close button, so it can
+   use the full width of the panel instead of wrapping early beside the X. */
+#progress-description,
+#study-description,
+#recall-description,
+#dictation-description,
+#keyboard-tester-description {
+    margin-right: -3.25rem;
+    max-width: 40rem;
+}
+
+#dictation-panel.is-compact #dictation-description {
+    display: none;
+}
+
+/* ---------- Phones, light theme: controls row ----------
+   The light theme's white backgrounds for the controls bar and the timer
+   button (meant for the bordered bar on larger screens) showed as
+   mismatched white patches in the borderless phone row. */
+@media (max-width: 639px) {
+    .light-mode #test-panel > #test-controls {
+        border-color: transparent;
+        background-color: transparent;
+    }
+
+    .light-mode #duration-setting,
+    .light-mode #word-count-setting {
+        border-color: transparent;
+        background-color: transparent;
+    }
+}
+
+/* ---------- Dictation: friendlier for young learners ---------- */
+
+/* Coloured picture tiles for sets and samples. Decorative (aria-hidden). */
+.dictation-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+}
+
+.dictation-tile-md {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.dictation-tile-lg {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 1rem;
+}
+
+.dictation-tile-1 { background-color: rgb(52 211 153 / 0.16); color: #6ee7b7; }
+.dictation-tile-2 { background-color: rgb(251 191 36 / 0.16); color: #fcd34d; }
+.dictation-tile-3 { background-color: rgb(96 165 250 / 0.16); color: #93c5fd; }
+.dictation-tile-4 { background-color: rgb(244 114 182 / 0.16); color: #f9a8d4; }
+.dictation-tile-5 { background-color: rgb(167 139 250 / 0.16); color: #c4b5fd; }
+
+.light-mode .dictation-tile-1 { background-color: #d1fae5; color: #047857; }
+.light-mode .dictation-tile-2 { background-color: #fef3c7; color: #b45309; }
+.light-mode .dictation-tile-3 { background-color: #dbeafe; color: #1d4ed8; }
+.light-mode .dictation-tile-4 { background-color: #fce7f3; color: #be185d; }
+.light-mode .dictation-tile-5 { background-color: #ede9fe; color: #6d28d9; }
+
+/* The main action on a sample: a square Play button. */
+.dictation-square {
+    width: 2.75rem;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.dictation-card {
+    border-radius: 0.75rem;
+}
+
+/* Start, Try again and other actions: side by side on wider screens, one
+   full-width button per row on phones, so they line up. */
+.dictation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 639px) {
+    .dictation-actions {
+        display: grid;
+    }
+
+    .dictation-actions > button {
+        width: 100%;
+    }
+}
+
+.dictation-big {
+    min-height: 3.25rem;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+    border-radius: 0.75rem;
+    font-size: 1.125rem;
+}
+
+/* Start-screen options (Slower, Shuffle) as roomy, tappable rows. */
+.dictation-option {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    border: 1px solid rgb(63 63 70 / 0.7);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.dictation-option input {
+    accent-color: var(--app-accent);
+}
+
+.light-mode .dictation-option {
+    border-color: #d4d4d8;
+}
+
+/* The big Play again button: rounder and bouncier. */
+.dictation-play {
+    min-width: 10rem;
+    border-radius: 2rem;
+    padding: 1.25rem 2.25rem;
+    transition: transform 0.15s ease;
+}
+
+.dictation-play:active {
+    transform: scale(0.96);
+}
+
+/* Progress: one dot per word. */
+.dictation-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.dictation-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: #3f3f46;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.light-mode .dictation-dot {
+    background-color: #d4d4d8;
+}
+
+.dictation-dot.is-current {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--app-accent);
+    transform: scale(1.2);
+}
+
+.dictation-dot.is-correct {
+    background-color: var(--app-accent);
+}
+
+.dictation-dot.is-missed {
+    background-color: #f59e0b;
+}
+
+.dictation-bar {
+    height: 0.375rem;
+    width: 10rem;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: #3f3f46;
+}
+
+.light-mode .dictation-bar {
+    background-color: #d4d4d8;
+}
+
+.dictation-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--app-accent);
+}
+
+/* Correct answer: a star badge that pops in, with a cheer. */
+.dictation-star-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    background-color: #fbbf24;
+    color: #78350f;
+    animation: dictation-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dictation-star-badge svg {
+    fill: currentColor;
+}
+
+.dictation-cheer {
+    color: #fcd34d;
+}
+
+.light-mode .dictation-cheer {
+    color: #92400e;
+}
+
+@keyframes dictation-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-30deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Results: up to three stars and a headline. */
+.dictation-results-hero {
+    border-radius: 1rem;
+    background-color: rgb(24 24 27 / 0.35);
+    padding: 1.25rem 1rem;
+}
+
+.light-mode .dictation-results-hero {
+    background-color: #fafafa;
+}
+
+.dictation-stars {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.dictation-star {
+    color: #52525b;
+}
+
+.light-mode .dictation-star {
+    color: #d4d4d8;
+}
+
+.dictation-star.is-earned {
+    color: #fbbf24;
+    animation: dictation-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.dictation-star.is-earned svg {
+    fill: currentColor;
+}
+
+.light-mode .dictation-star.is-earned {
+    color: #f59e0b;
+}
+
+.dictation-star:nth-child(2).is-earned {
+    animation-delay: 0.15s;
+}
+
+.dictation-star:nth-child(3).is-earned {
+    animation-delay: 0.3s;
+}
+
+.dictation-headline {
+    color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dictation-star-badge,
+    .dictation-star.is-earned,
+    .dictation-dot,
+    .dictation-play {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* On phones the sample's Add button shows only its + icon (it keeps its
+   "Add <title> to my sets" name), so titles don't wrap. */
+@media (max-width: 639px) {
+    .dictation-square-phone {
+        width: 2.75rem;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+.recall-card {
+    border-radius: 0.75rem;
+}

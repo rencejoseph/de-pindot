@@ -275,14 +275,14 @@ function createRecall(app) {
             el("div", { className: "flex shrink-0 items-center gap-2" }, [
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-secondary dictation-square-phone",
                     "aria-label": text.recallAddSampleLabel(sample.title),
                     title: text.recallAddSampleLabel(sample.title),
                     onClick: () => addSample(sample),
-                }, [icon("Plus"), el("span", { text: text.dictationAddSample })]),
+                }, [icon("Plus"), el("span", { className: "hidden sm:inline", text: text.dictationAddSample })]),
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-primary dictation-square",
                     "aria-label": text.recallPracticeSample(sample.title),
                     title: text.recallPracticeSample(sample.title),
                     onClick: () => openPractice(sample),

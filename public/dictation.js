@@ -44,14 +44,44 @@ function createDictation(app) {
         { id: "en-tricky", language: "en", title: "Tricky Words", words: ["because", "friend", "said", "there", "their", "where", "which", "people", "could", "would"] },
         { id: "en-days", language: "en", title: "Days of the Week", words: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
     ];
-    const sampleSets = sampleSetData.map((sample) => ({
+    // A picture for each sample, shown on a coloured tile so younger learners
+    // can find "the one with the paw" without reading every title.
+    const sampleIcons = {
+        "fil-katawan": "Hand",
+        "fil-kulay": "Palette",
+        "fil-hayop": "PawPrint",
+        "fil-paaralan": "Backpack",
+        "fil-araw": "CalendarDays",
+        "en-colors": "Palette",
+        "en-animals": "PawPrint",
+        "en-school": "Backpack",
+        "en-tricky": "Sparkles",
+        "en-days": "CalendarDays",
+    };
+    const tileClasses = ["dictation-tile-1", "dictation-tile-2", "dictation-tile-3", "dictation-tile-4", "dictation-tile-5"];
+    const sampleSets = sampleSetData.map((sample, index) => ({
         id: `sample-${sample.id}`,
         isSample: true,
         title: sample.title,
         language: sample.language,
-        words: sample.words.map((text, index) => ({ id: `sample-${sample.id}-${index}`, text, audio: null })),
+        words: sample.words.map((text, wordIndex) => ({ id: `sample-${sample.id}-${wordIndex}`, text, audio: null })),
         attempts: [],
+        icon: sampleIcons[sample.id] || "BookOpen",
+        tile: tileClasses[index % tileClasses.length],
     }));
+
+    // A set's tile: the sample's picture, or a book for the user's own sets,
+    // coloured by its title so each set keeps its colour.
+    function setTile(set, size = "md") {
+        let tile = set.tile;
+        if (!tile) {
+            let hash = 0;
+            for (const character of set.title || "") hash = (hash * 31 + character.codePointAt(0)) >>> 0;
+            tile = tileClasses[hash % tileClasses.length];
+        }
+        return el("span", { className: `dictation-tile dictation-tile-${size} ${tile}`, "aria-hidden": "true" },
+            icon(set.icon || "BookOpen", size === "lg" ? "h-7 w-7" : "h-5 w-5"));
+    }
 
     const panel = document.getElementById("dictation-panel");
     const view = document.getElementById("dictation-view");
@@ -773,6 +803,8 @@ function createDictation(app) {
         lastRenderedScreen = state.screen;
         view.replaceChildren(content);
         panel.classList.toggle("is-practicing", state.screen === "practice" && state.practice?.phase !== "start");
+        // The panel's introduction is only needed on the list of sets.
+        panel.classList.toggle("is-compact", state.screen !== "list");
 
         if (focusKey) {
             const next = view.querySelector(`[data-focus='${focusKey}']`);
@@ -817,23 +849,24 @@ function createDictation(app) {
 
     function renderSampleItem(sample) {
         const text = app.text();
-        return el("li", { className: "dictation-card flex items-center justify-between gap-3", "data-sample-id": sample.id }, [
-            el("div", { className: "min-w-0" }, [
+        return el("li", { className: "dictation-card flex items-center gap-3", "data-sample-id": sample.id }, [
+            setTile(sample),
+            el("div", { className: "min-w-0 flex-1" }, [
                 el("p", { className: "dictation-set-title break-words font-semibold", text: sample.title }),
                 el("p", { className: "dictation-muted mt-1 text-xs", text: text.dictationWordCount(sample.words.length) }),
             ]),
             el("div", { className: "flex shrink-0 items-center gap-2" }, [
                 state.storageAvailable && el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-secondary dictation-square-phone",
                     "data-focus": `add-${sample.id}`,
                     "aria-label": text.dictationAddSampleLabel(sample.title),
                     title: text.dictationAddSampleLabel(sample.title),
                     onClick: () => addSample(sample),
-                }, [icon("Plus", "h-4 w-4"), el("span", { text: text.dictationAddSample })]),
+                }, [icon("Plus", "h-4 w-4"), el("span", { className: "hidden sm:inline", text: text.dictationAddSample })]),
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-primary dictation-square",
                     "data-focus": `practice-${sample.id}`,
                     "aria-label": text.dictationPracticeSample(sample.title),
                     title: text.dictationPracticeSample(sample.title),
@@ -878,8 +911,9 @@ function createDictation(app) {
                     : text.dictationSomeRecorded(recorded, set.words.length),
         ];
         if (lastAttempt) details.push(text.dictationLastScore(lastAttempt.correct, lastAttempt.total));
-        return el("li", { className: "dictation-card flex flex-wrap items-center justify-between gap-3", "data-set-id": set.id }, [
-            el("div", { className: "min-w-0" }, [
+        return el("li", { className: "dictation-card flex flex-wrap items-center gap-3", "data-set-id": set.id }, [
+            setTile(set),
+            el("div", { className: "min-w-0 flex-1" }, [
                 el("p", { className: "dictation-set-title break-words font-semibold", text: set.title }),
                 el("p", { className: "dictation-muted mt-1 text-xs", text: details.join(" · ") }),
             ]),
@@ -1084,7 +1118,7 @@ function createDictation(app) {
     // at 0.6x instead of 0.9x, and recordings play at 3/4 speed.
     function renderSlowerSwitch() {
         const text = app.text();
-        return el("label", { className: "flex items-center gap-2 text-sm" }, [
+        return el("label", { className: "dictation-option" }, [
             el("input", {
                 type: "checkbox",
                 className: "h-4 w-4",
@@ -1095,6 +1129,24 @@ function createDictation(app) {
             icon("Snail", "h-4 w-4"),
             el("span", { text: text.dictationSlowerLabel }),
         ]);
+    }
+
+    // One dot per word: green when spelled right, amber when missed, an
+    // outlined dot for the current word. Long sets get a plain bar instead.
+    function renderProgressDots(practice) {
+        const { words, answers, index } = practice;
+        if (words.length > 30) {
+            return el("div", { className: "dictation-bar mt-2", "aria-hidden": "true" }, [
+                el("span", { className: "dictation-bar-fill", style: `width: ${Math.round((index / words.length) * 100)}%` }),
+            ]);
+        }
+        return el("ol", { className: "dictation-dots mt-2", "aria-hidden": "true" }, words.map((word, wordIndex) => {
+            const answer = answers[wordIndex];
+            let dotState = "";
+            if (answer) dotState = answer.correct ? " is-correct" : " is-missed";
+            else if (wordIndex === index) dotState = " is-current";
+            return el("li", { className: `dictation-dot${dotState}` });
+        }));
     }
 
     function renderPractice() {
@@ -1112,20 +1164,23 @@ function createDictation(app) {
             const noVoice = live > 0 && speech !== null;
             const noVoiceText = set.isSample ? text.dictationNoVoice : text.dictationNoVoiceSet;
             return el("div", { className: "space-y-5" }, [
-                el("div", {}, [
-                    el("h3", { className: "break-words text-lg font-semibold", text: set.title }),
-                    el("p", {
-                        className: "dictation-muted mt-1 text-sm",
-                        text: practice.isFullSet
-                            ? text.dictationWordCount(words.length)
-                            : text.dictationMissedCount(words.length),
-                    }),
+                el("div", { className: "flex items-center gap-4" }, [
+                    setTile(set, "lg"),
+                    el("div", { className: "min-w-0" }, [
+                        el("h3", { className: "break-words text-xl font-bold", text: set.title }),
+                        el("p", {
+                            className: "dictation-muted mt-1 text-sm",
+                            text: practice.isFullSet
+                                ? text.dictationWordCount(words.length)
+                                : text.dictationMissedCount(words.length),
+                        }),
+                    ]),
                 ]),
                 noVoice && el("p", { className: "dictation-notice text-sm", "data-dictation-no-voice": "", text: noVoiceText(app.languageName(set.language)) }),
                 el("p", { className: "text-base", text: instructions }),
                 !allSpoken && renderReaderList(words),
                 live < words.length && renderSlowerSwitch(),
-                allSpoken && words.length > 1 && el("label", { className: "flex items-center gap-2 text-sm" }, [
+                allSpoken && words.length > 1 && el("label", { className: "dictation-option" }, [
                     el("input", {
                         type: "checkbox",
                         className: "h-4 w-4",
@@ -1137,9 +1192,9 @@ function createDictation(app) {
                     }),
                     el("span", { text: text.dictationShuffle }),
                 ]),
-                el("div", { className: "flex flex-wrap gap-2" }, [
-                    el("button", { type: "button", className: "dictation-primary", "data-focus": "start", onClick: startPractice }, [
-                        icon("Play", "h-4 w-4"), el("span", { text: text.dictationStart }),
+                el("div", { className: "dictation-actions" }, [
+                    el("button", { type: "button", className: "dictation-primary dictation-big", "data-focus": "start", onClick: startPractice }, [
+                        icon("Play", "h-5 w-5"), el("span", { text: text.dictationStart }),
                     ]),
                     el("button", { type: "button", className: "dictation-secondary", "data-focus": "back", onClick: quitPractice, text: text.dictationBackToSets }),
                 ]),
@@ -1153,8 +1208,13 @@ function createDictation(app) {
 
         let feedback = el("div", { className: "dictation-feedback min-h-[4.5rem]", "aria-live": "polite" });
         if (answer?.correct) {
-            feedback = el("div", { className: "dictation-feedback dictation-correct flex min-h-[4.5rem] items-center justify-center gap-2 text-lg font-bold", "aria-live": "polite" }, [
-                icon("Check"), el("span", { text: text.dictationCorrect }),
+            const cheers = text.dictationCheers;
+            feedback = el("div", { className: "dictation-feedback dictation-correct flex min-h-[4.5rem] items-center justify-center gap-3", "aria-live": "polite" }, [
+                el("span", { className: "dictation-star-badge", "aria-hidden": "true" }, icon("Star", "h-6 w-6")),
+                el("div", { className: "text-left" }, [
+                    el("p", { className: "text-xl font-bold", text: text.dictationCorrect }),
+                    el("p", { className: "dictation-cheer text-sm font-semibold", text: cheers[practice.index % cheers.length] }),
+                ]),
             ]);
         } else if (answer) {
             feedback = el("div", { className: "dictation-feedback min-h-[4.5rem] text-center", "aria-live": "polite" }, [
@@ -1170,7 +1230,10 @@ function createDictation(app) {
 
         return el("div", { className: "space-y-5" }, [
             el("div", { className: "flex items-center justify-between gap-3" }, [
-                el("p", { className: "dictation-muted text-sm", id: "dictation-progress", text: text.dictationProgress(practice.index + 1, words.length) }),
+                el("div", { className: "min-w-0" }, [
+                    el("p", { className: "dictation-muted text-sm", id: "dictation-progress", text: text.dictationProgress(practice.index + 1, words.length) }),
+                    renderProgressDots(practice),
+                ]),
                 el("div", { className: "flex items-center gap-2" }, [
                     // Slower: an icon-only toggle (a snail) beside Quit, so it
                     // doesn't compete with Play again.
@@ -1249,11 +1312,16 @@ function createDictation(app) {
         const text = app.text();
         const { set, answers, correctCount } = state.results;
         const missed = answers.filter((answer) => !answer.correct);
+        const ratio = answers.length ? correctCount / answers.length : 0;
+        const stars = correctCount === 0 ? 0 : ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
         return el("div", { className: "space-y-5" }, [
-            el("div", {}, [
-                el("h3", { className: "break-words text-lg font-semibold", text: set.title }),
-                el("p", { className: "dictation-score mt-2 text-3xl font-bold", id: "dictation-score", text: text.dictationScore(correctCount, answers.length) }),
-                el("p", { className: "dictation-muted mt-1 text-sm", text: missed.length === 0 ? text.dictationAllCorrect : text.dictationKeepGoing }),
+            el("div", { className: "dictation-results-hero text-center" }, [
+                el("div", { className: "dictation-stars", role: "img", "aria-label": text.dictationStars(stars) },
+                    [0, 1, 2].map((star) => el("span", { className: `dictation-star${star < stars ? " is-earned" : ""}` }, icon("Star", "h-9 w-9")))),
+                el("p", { className: "dictation-headline mt-3 text-2xl font-bold", text: text.dictationHeadline(correctCount, answers.length) }),
+                el("p", { className: "dictation-score mt-1 text-lg font-semibold", id: "dictation-score", text: text.dictationScore(correctCount, answers.length) }),
+                el("p", { className: "dictation-muted mt-1 text-sm", text: set.title }),
+                el("p", { className: "dictation-muted mt-3 text-sm", text: missed.length === 0 ? text.dictationAllCorrect : text.dictationKeepGoing }),
             ]),
             missed.length > 0 && el("div", {}, [
                 el("h4", { className: "mb-2 text-sm font-semibold", text: text.dictationMissedHeading }),
@@ -1262,7 +1330,7 @@ function createDictation(app) {
                     el("p", { className: "dictation-muted text-xs", text: text.dictationYouTyped(answer.typed) }),
                 ]))),
             ]),
-            el("div", { className: "flex flex-wrap gap-2" }, [
+            el("div", { className: "dictation-actions" }, [
                 missed.length > 0 && el("button", {
                     type: "button",
                     className: "dictation-primary",

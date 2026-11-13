@@ -27,6 +27,8 @@ test("every icon used in index.html and the scripts is in the icon file", () => 
         const source = fs.readFileSync(path.join(root, "public", file), "utf8");
         for (const match of source.matchAll(/icon\([^)]*?"([A-Z][A-Za-z0-9]+)"/g)) used.add(match[1]);
         for (const match of source.matchAll(/:\s*"([A-Z][A-Za-z0-9]+)"\)/g)) used.add(match[1]);
+        for (const match of source.matchAll(/"[a-z]+-[a-z-]+":\s*"([A-Z][A-Za-z0-9]+)"/g)) used.add(match[1]);
+        for (const match of source.matchAll(/\|\|\s*"([A-Z][A-Za-z0-9]+)"/g)) used.add(match[1]);
     }
     assert.ok(used.size > 20);
     for (const name of used) assert.ok(icons[name], `${name} is missing: run npm run build:icons`);
