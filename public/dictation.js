@@ -1171,7 +1171,25 @@ function createDictation(app) {
         return el("div", { className: "space-y-5" }, [
             el("div", { className: "flex items-center justify-between gap-3" }, [
                 el("p", { className: "dictation-muted text-sm", id: "dictation-progress", text: text.dictationProgress(practice.index + 1, words.length) }),
-                el("button", { type: "button", className: "dictation-secondary", "data-focus": "quit", onClick: quitPractice, text: text.dictationQuit }),
+                el("div", { className: "flex items-center gap-2" }, [
+                    // Slower: an icon-only toggle (a snail) beside Quit, so it
+                    // doesn't compete with Play again.
+                    wordHasAudio && el("button", {
+                        type: "button",
+                        className: `dictation-icon-button dictation-slower${slowSpeech ? " is-on" : ""}`,
+                        "aria-pressed": String(slowSpeech),
+                        "aria-label": text.dictationSlowerLabel,
+                        title: text.dictationSlowerLabel,
+                        "data-focus": "slower",
+                        onClick: () => {
+                            setSlowSpeech(!slowSpeech);
+                            render();
+                            playCurrentWord();
+                            view.querySelector("[data-focus='answer']")?.focus();
+                        },
+                    }, icon("Snail")),
+                    el("button", { type: "button", className: "dictation-secondary", "data-focus": "quit", onClick: quitPractice, text: text.dictationQuit }),
+                ]),
             ]),
             el("div", { className: "flex flex-col items-center gap-3 text-center" }, wordHasAudio
                 ? [
@@ -1184,20 +1202,6 @@ function createDictation(app) {
                             view.querySelector("[data-focus='answer']")?.focus();
                         },
                     }, [icon("Volume2", "h-8 w-8"), el("span", { text: text.dictationPlayAgain })]),
-                    el("button", {
-                        type: "button",
-                        className: `dictation-secondary dictation-slower${slowSpeech ? " is-on" : ""}`,
-                        "aria-pressed": String(slowSpeech),
-                        "aria-label": text.dictationSlowerLabel,
-                        title: text.dictationSlowerLabel,
-                        "data-focus": "slower",
-                        onClick: () => {
-                            setSlowSpeech(!slowSpeech);
-                            render();
-                            playCurrentWord();
-                            view.querySelector("[data-focus='answer']")?.focus();
-                        },
-                    }, [icon("Snail", "h-4 w-4"), el("span", { text: text.dictationSlower })]),
                     el("p", { className: "dictation-muted text-sm", text: text.dictationListenAudio }),
                 ]
                 : [

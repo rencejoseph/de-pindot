@@ -2404,8 +2404,10 @@ body.is-paused .pause-notice {
         min-height: 2.75rem;
     }
 
-    .panel-close {
+    .panel-close,
+    .dictation-icon-button {
         min-width: 2.75rem;
+        min-height: 2.75rem;
     }
 }
 
@@ -2601,7 +2603,13 @@ body.is-paused .pause-notice {
     color: #78350f;
 }
 
-.dictation-slower.is-on {
+.dictation-slower {
+    border: 1px solid transparent;
+}
+
+.dictation-slower.is-on,
+.light-mode .dictation-slower.is-on {
     border-color: var(--app-accent);
-    color: var(--app-accent);
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
 }
