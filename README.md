@@ -23,7 +23,17 @@ On a phone held sideways, the instructions and word-list line are hidden and the
 
 A running test **pauses** when you switch to another app or tab or lock the screen, and on touch screens when the keyboard is closed by tapping elsewhere: the clock stops and a "Paused" note appears over the words. Tap the words or keep typing to continue; time spent paused isn't counted, so a test is never finished (and saved) while nobody is typing.
 
-Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
+Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. The app also has playful, app-like touches:
+- buttons press in under a finger;
+- lists and cards slide in one after another, and cards lift under the mouse;
+- the settings gear turns as its menu opens, and the sun or moon spins in when the theme changes;
+- each correctly typed word gives a tiny bounce;
+- typing results pop in one number at a time;
+- in Dictation, Play again pulses while a word is being said, and a wrong answer shakes the answer box.
+
+Confetti celebrates a **new personal best**: a faster speed than every earlier test of the same kind (language, timed or word count, same length, random words) with at least 80% accuracy, shown with a "New personal best!" badge. It also celebrates every right Dictation answer (a small burst) and a perfect Dictation set (a full burst).
+
+All of it, and the other motion in the app, is turned off when the system's "reduce motion" setting is on.
 
 When a test ends, the results screen puts **Try again** at the top, next to the title, and press **Enter** to start a new test (Space doesn't, so a reflexive space after the last word won't skip your results). The whole results screen fits a laptop window (1280×720 and up), and phones held upright down to iPhone SE size, without scrolling; the on-screen keyboard closes when results appear.
 

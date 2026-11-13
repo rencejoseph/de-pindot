@@ -2914,3 +2914,286 @@ body.is-paused .pause-notice {
 .recall-card {
     border-radius: 0.75rem;
 }
+
+/* ======================================================================
+   Playful motion
+   App-like feedback everywhere: buttons press in, lists and cards slide in
+   one after another, results pop, celebrations get confetti. Everything
+   here only runs when the system allows motion (no "reduce motion").
+   ====================================================================== */
+
+/* Confetti pieces (app.js celebrate()): burst out from a point, then fall
+   and fade. */
+.confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti > span {
+    position: absolute;
+    top: var(--y0);
+    left: var(--x0);
+    width: 0.5rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background-color: var(--color);
+    opacity: 0;
+    animation: confetti-burst var(--duration) cubic-bezier(0.15, 0.6, 0.35, 1) var(--delay) forwards;
+}
+
+.confetti > span.is-round {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+}
+
+@keyframes confetti-burst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6) rotate(0);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--spin));
+    }
+}
+
+/* New personal best badge on the typing results. */
+.result-best {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 9999px;
+    background-color: #fbbf24;
+    padding: 0.375rem 0.875rem;
+    color: #451a03;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.result-best.hidden {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Buttons, cards and toggles press in under a finger or click. */
+    button:not(:disabled):active,
+    summary:active,
+    .dictation-option:active {
+        transform: scale(0.95);
+    }
+
+    /* Header: the settings gear turns as its menu opens; Study and
+       Progress icons bounce when their screen opens. */
+    #settings-toggle svg {
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #settings-toggle[aria-expanded="true"] svg {
+        transform: rotate(90deg);
+    }
+
+    #study-toggle.is-active svg,
+    #progress-toggle[aria-expanded="true"] svg {
+        animation: icon-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* The sun or moon spins in when the theme changes. */
+    #theme-toggle .sun-icon,
+    .light-mode #theme-toggle .moon-icon {
+        animation: icon-spin-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Typing: each word typed correctly gives a tiny bounce. */
+    #word-display .word-pop {
+        animation: word-pop 0.28s ease-out;
+    }
+
+    /* Lists and cards slide in one after another when a screen opens. */
+    .screen-enter .stagger > *,
+    #study-cards > *,
+    #progress-session-list > * {
+        animation: enter-rise 0.35s cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    .screen-enter .stagger > :nth-child(2),
+    #study-cards > :nth-child(2),
+    #progress-session-list > :nth-child(2) { animation-delay: 50ms; }
+
+    .screen-enter .stagger > :nth-child(3),
+    #progress-session-list > :nth-child(3) { animation-delay: 100ms; }
+
+    .screen-enter .stagger > :nth-child(4),
+    #progress-session-list > :nth-child(4) { animation-delay: 150ms; }
+
+    .screen-enter .stagger > :nth-child(5),
+    #progress-session-list > :nth-child(5) { animation-delay: 200ms; }
+
+    .screen-enter .stagger > :nth-child(n + 6),
+    #progress-session-list > :nth-child(n + 6) { animation-delay: 250ms; }
+
+    /* Cards lift a little under the pointer; their picture wiggles. */
+    .study-card,
+    .dictation-card,
+    .recall-card {
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (hover: hover) {
+        .study-card:hover,
+        .dictation-card:hover,
+        .recall-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+        }
+
+        .study-card:hover .study-card-icon,
+        .dictation-card:hover .dictation-tile {
+            animation: icon-wiggle 0.5s ease;
+        }
+    }
+
+    /* Typing results: the badge and each number pop in, one after another. */
+    .result-best {
+        animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+    }
+
+    .result-best svg {
+        animation: icon-wiggle 0.6s ease 0.6s;
+    }
+
+    #result-stats > div {
+        animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    #result-stats > div:nth-child(2) { animation-delay: 70ms; }
+    #result-stats > div:nth-child(3) { animation-delay: 140ms; }
+    #result-stats > div:nth-child(4) { animation-delay: 210ms; }
+
+    #results-panel > aside {
+        animation: enter-rise 0.4s cubic-bezier(0.2, 0, 0, 1) 0.3s both;
+    }
+
+    /* Dictation: Play again pulses while the word is being said. */
+    .dictation-play.is-speaking {
+        animation: speaking-pulse 1s ease-out infinite;
+    }
+
+    .dictation-play.is-speaking svg {
+        animation: icon-bounce 0.6s ease-in-out infinite;
+    }
+
+    /* A wrong answer gives the answer box a gentle shake. */
+    .dictation-answer-input.is-incorrect {
+        animation: shake 0.4s ease;
+    }
+
+    .dictation-answer-input.is-correct {
+        animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* The progress dot for the word just answered pops as it fills. */
+    .dictation-dot.is-new {
+        animation: dot-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dictation-feedback > * {
+        animation: enter-rise 0.25s ease-out;
+    }
+
+    /* Recall: found terms pop in like chips. */
+    .screen-enter #recall-found > * {
+        animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes word-pop {
+    40% {
+        transform: scale(1.12);
+    }
+}
+
+@keyframes icon-bounce {
+    30% {
+        transform: translateY(-3px) scale(1.12);
+    }
+
+    60% {
+        transform: translateY(1px) scale(0.96);
+    }
+}
+
+@keyframes icon-spin-in {
+    from {
+        opacity: 0;
+        transform: rotate(-120deg) scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes icon-wiggle {
+    25% {
+        transform: rotate(-10deg) scale(1.08);
+    }
+
+    50% {
+        transform: rotate(8deg) scale(1.08);
+    }
+
+    75% {
+        transform: rotate(-4deg);
+    }
+}
+
+@keyframes shake {
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes dot-pop {
+    50% {
+        transform: scale(1.7);
+    }
+}
+
+@keyframes speaking-pulse {
+    from {
+        box-shadow: 0 0 0 0 rgb(52 211 153 / 0.45);
+    }
+
+    to {
+        box-shadow: 0 0 0 18px rgb(52 211 153 / 0);
+    }
+}

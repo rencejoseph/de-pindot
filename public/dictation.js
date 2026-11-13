@@ -15,6 +15,7 @@
 //   app.language()         current interface language code ("en" or "fil")
 //   app.languageName(code) display name of a language
 //   app.storage            app.js's localStorage wrapper (for the Slower setting)
+//   app.celebrate(options) confetti (skipped with reduced motion)
 // It returns show(), hide() and updateLanguage(), which app.js calls when the
 // panel opens or closes and when the interface language changes.
 
@@ -150,6 +151,14 @@ function createDictation(app) {
             || matching.slice().sort((a, b) => byPreference(a) - byPreference(b))[0];
     }
 
+    // The Play again button pulses while the word is being said.
+    function setSpeaking(speaking) {
+        view.querySelector("[data-focus='play-again']")?.classList.toggle("is-speaking", speaking);
+    }
+
+    player.addEventListener("playing", () => setSpeaking(true));
+    for (const type of ["pause", "ended", "error"]) player.addEventListener(type, () => setSpeaking(false));
+
     function stopSpeech() {
         try {
             speech?.cancel();
@@ -166,7 +175,10 @@ function createDictation(app) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
         utterance.rate = slowSpeech ? slowSpeechRate : normalSpeechRate;
+        utterance.onstart = () => setSpeaking(true);
+        utterance.onend = () => setSpeaking(false);
         utterance.onerror = (event) => {
+            setSpeaking(false);
             // iPhone Safari only speaks after a tap; Play again always works.
             if (event.error === "not-allowed") setStatus(app.text().dictationTapToPlay);
         };
@@ -731,6 +743,8 @@ function createDictation(app) {
         render();
         view.querySelector("[data-focus='answer']")?.focus();
         if (correct) {
+            // A small burst of confetti from the star.
+            app.celebrate?.({ from: view.querySelector(".dictation-star-badge"), pieces: 18 });
             advanceTimer = setTimeout(nextWord, correctAdvanceMs);
         }
     }
@@ -764,6 +778,8 @@ function createDictation(app) {
         state.screen = "results";
         setStatus();
         render();
+        // Every word right: a full confetti celebration.
+        if (correctCount === practice.answers.length && correctCount > 0) setTimeout(() => app.celebrate?.(), 350);
         view.querySelector("[data-focus='results-primary']")?.focus();
         if (practice.isFullSet && !practice.set.isSample) {
             const set = practice.set;
@@ -842,7 +858,7 @@ function createDictation(app) {
         } else if (state.sets.length === 0) {
             mySets = el("p", { className: "dictation-card dictation-muted text-sm", text: text.dictationEmpty });
         } else {
-            mySets = el("ul", { className: "space-y-3" }, state.sets.map(renderSetItem));
+            mySets = el("ul", { className: "space-y-3 stagger" }, state.sets.map(renderSetItem));
         }
         return el("div", {}, [header, mySets, renderSamples()]);
     }
@@ -886,13 +902,13 @@ function createDictation(app) {
         return el("section", { className: "mt-8", "aria-labelledby": "dictation-samples-heading" }, [
             el("h3", { id: "dictation-samples-heading", className: "text-lg font-semibold", text: text.dictationSamplesHeading }),
             el("p", { className: "dictation-muted mb-4 mt-1 text-sm", text: text.dictationSamplesHelp }),
-            el("ul", { className: "space-y-3" }, sampleSets.filter((sample) => sample.language === current).map(renderSampleItem)),
+            el("ul", { className: "space-y-3 stagger" }, sampleSets.filter((sample) => sample.language === current).map(renderSampleItem)),
             el("details", { className: "mt-3", "data-focus": "other-samples" }, [
                 el("summary", {
                     className: "cursor-pointer py-2 text-sm font-semibold",
                     text: text.dictationOtherSamples(app.languageName(other), otherSamples.length),
                 }),
-                el("ul", { className: "mt-2 space-y-3" }, otherSamples.map(renderSampleItem)),
+                el("ul", { className: "mt-2 space-y-3 stagger" }, otherSamples.map(renderSampleItem)),
             ]),
         ]);
     }
@@ -1144,6 +1160,8 @@ function createDictation(app) {
             const answer = answers[wordIndex];
             let dotState = "";
             if (answer) dotState = answer.correct ? " is-correct" : " is-missed";
+            // The dot for the word just answered pops as it fills in.
+            if (answer && wordIndex === answers.length - 1 && practice.phase === "feedback") dotState += " is-new";
             else if (wordIndex === index) dotState = " is-current";
             return el("li", { className: `dictation-dot${dotState}` });
         }));
@@ -1331,7 +1349,7 @@ function createDictation(app) {
             ]),
             missed.length > 0 && el("div", {}, [
                 el("h4", { className: "mb-2 text-sm font-semibold", text: text.dictationMissedHeading }),
-                el("ul", { className: "space-y-2", id: "dictation-missed-list" }, missed.map((answer) => el("li", { className: "dictation-card" }, [
+                el("ul", { className: "space-y-2 stagger", id: "dictation-missed-list" }, missed.map((answer) => el("li", { className: "dictation-card" }, [
                     el("p", { className: "font-semibold", text: answer.word.text }),
                     el("p", { className: "dictation-muted text-xs", text: text.dictationYouTyped(answer.typed) }),
                 ]))),

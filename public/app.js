@@ -1,5 +1,42 @@
         lucide.createIcons();
 
+        // Celebration confetti: coloured pieces burst from a point (an
+        // element's centre, or the top middle of the screen) and fall away.
+        // Skipped when the system asks for reduced motion. Pieces are
+        // decorative and removed once their animation ends.
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function celebrate({ from = null, pieces = 60 } = {}) {
+            if (reducedMotion.matches) return;
+            const colors = ["#34d399", "#fbbf24", "#60a5fa", "#f472b6", "#a78bfa", "#f87171"];
+            let x = window.innerWidth / 2;
+            let y = window.innerHeight * 0.25;
+            if (from) {
+                const box = from.getBoundingClientRect();
+                x = box.left + box.width / 2;
+                y = box.top + box.height / 2;
+            }
+            const layer = document.createElement("div");
+            layer.className = "confetti";
+            layer.setAttribute("aria-hidden", "true");
+            for (let i = 0; i < pieces; i++) {
+                const piece = document.createElement("span");
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 60 + Math.random() * (from ? 90 : 220);
+                piece.style.setProperty("--x0", `${x}px`);
+                piece.style.setProperty("--y0", `${y}px`);
+                piece.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+                piece.style.setProperty("--dy", `${Math.sin(angle) * distance * 0.6 + 140 + Math.random() * 160}px`);
+                piece.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`);
+                piece.style.setProperty("--color", colors[i % colors.length]);
+                piece.style.setProperty("--delay", `${Math.round(Math.random() * 120)}ms`);
+                piece.style.setProperty("--duration", `${900 + Math.round(Math.random() * 600)}ms`);
+                if (i % 3 === 0) piece.classList.add("is-round");
+                layer.appendChild(piece);
+            }
+            document.body.appendChild(layer);
+            setTimeout(() => layer.remove(), 1900);
+        }
+
         // The page is exactly one window tall (body min-height in input.css).
         // In an installed iPhone app with the "default" status bar, iOS 26
         // sizes 100vh and 100dvh as if the page also covered the status bar,
@@ -376,6 +413,7 @@
                 tourMoreText: "See how your speed changes over time, and switch between dark and light mode. Settings has the key sound, text options, the keyboard tester, and this guide.",
                 homeLabel: "de-pindot: back to a new typing test",
                 resultsAnnouncement: (wpm, accuracy) => `Test finished: ${wpm} WPM, ${accuracy}% accuracy.`,
+                resultsNewBest: (previous) => `New personal best! Up from ${previous} WPM.`,
                 dictationTapToPlay: "Tap Play again to hear the word.",
                 dictation: "Dictation",
                 closeDictation: "Close dictation practice",
@@ -717,6 +755,7 @@
                 tourMoreText: "Tingnan kung paano nagbabago ang bilis mo, at lumipat sa madilim o maliwanag na tema. Nasa Mga setting ang tunog ng pagta-type, mga opsyon sa teksto, ang tester ng keyboard, at ang gabay na ito.",
                 homeLabel: "de-pindot: bumalik sa bagong pagsusulit sa pagta-type",
                 resultsAnnouncement: (wpm, accuracy) => `Tapos na ang pagsusulit: ${wpm} SKM, ${accuracy}% kawastuhan.`,
+                resultsNewBest: (previous) => `Bagong record mo! Mula ${previous} SKM.`,
                 dictationTapToPlay: "Pindutin ang Pakinggan muli para marinig ang salita.",
                 dictation: "Pagdidikta",
                 closeDictation: "Isara ang pagsasanay sa pagdidikta",
@@ -3160,6 +3199,14 @@
                 metricsVersion
             };
             const coachingTip = getCoachingTip(session, sessionHistory);
+            // A new personal best: faster than every earlier test of the same
+            // kind (language, timed or word count, same length, random words).
+            const comparable = sessionHistory.filter((previous) => previous.language === session.language
+                && previous.mode === session.mode
+                && (previous.contentMode || "random") === "random"
+                && (session.mode === "time" ? previous.duration === session.duration : previous.targetWordCount === session.targetWordCount));
+            const previousBest = comparable.length > 0 ? Math.max(...comparable.map((previous) => previous.wpm)) : null;
+            const isNewBest = contentMode === "random" && previousBest !== null && finalWpm > previousBest && finalAccuracy >= 80;
             sessionHistory.unshift(session);
             sessionHistory = sessionHistory.slice(0, maxSessionHistory);
             const sessionSaved = saveSessionHistory();
@@ -3171,6 +3218,9 @@
             document.getElementById("results-announcement").textContent = language[currentLanguage].resultsAnnouncement(finalWpm, finalAccuracy);
             document.getElementById("result-wpm").textContent = finalWpm;
             document.getElementById("result-accuracy").textContent = finalAccuracy;
+            const bestBadge = document.getElementById("result-best");
+            bestBadge.classList.toggle("hidden", !isNewBest);
+            document.getElementById("result-best-text").textContent = isNewBest ? language[currentLanguage].resultsNewBest(previousBest) : "";
             document.getElementById("result-errors").textContent = errors;
             document.getElementById("result-words").textContent = completedWords;
             document.getElementById("result-raw-wpm").textContent = rawWpm;
@@ -3196,6 +3246,7 @@
             typingInput.blur();
             if (resultsPanel.getBoundingClientRect().top < 0) resultsPanel.scrollIntoView({ block: "start" });
             renderProgress();
+            if (isNewBest) setTimeout(() => celebrate(), 250);
         }
 
         function resetTest({ keepWords = false } = {}) {
@@ -3274,7 +3325,11 @@
                 if (currentCharIndex >= charSpans.length) {
                     totalCharsTyped++;
                     correctChars++;
-                    if (isCurrentWordCorrect(charSpans)) netCorrectChars++;
+                    if (isCurrentWordCorrect(charSpans)) {
+                        netCorrectChars++;
+                        // A tiny bounce for each word typed correctly.
+                        if (!reducedMotion.matches) currentWord.classList.add("word-pop");
+                    }
                     if (mode === "words" && completedWords + 1 >= targetWordCount) {
                         completedWords++;
                         finishTest();
@@ -3695,6 +3750,7 @@
             commonWords: () => new Set([...wordBanks.en, ...wordBanks.fil].map((word) => typingCore.foldText(word))),
         });
         const dictation = createDictation({
+            celebrate,
             text: () => language[currentLanguage],
             language: () => currentLanguage,
             languageName: (code) => language[code].name,
