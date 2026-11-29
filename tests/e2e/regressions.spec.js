@@ -533,3 +533,44 @@ test.describe("installed iPhone app @mobile", () => {
     }
   });
 });
+
+test.describe("interface polish (Apple design review)", () => {
+  test("the theme button stays usable while the theme animates, and a second tap reverses it", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const theme = page.locator("#theme-toggle");
+    await theme.click();
+    await expect(theme).toBeEnabled();
+    await theme.click();
+    await expect(page.locator("body")).not.toHaveClass(/light-mode/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme-transition", /.+/);
+    expect(await page.evaluate(() => localStorage.getItem("de-pindot-theme"))).toBe("dark");
+  });
+
+  test("the interface uses the system font; the typed words keep the chosen font", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const family = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(await family("#instructions")).toMatch(/system-ui|ui-sans-serif/);
+    expect(await family("#word-display")).toMatch(/monospace/);
+  });
+
+  test("the practice content button shows what is being practised", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#practice-content-selection")).toBeVisible();
+    await expect(page.locator("#practice-content-selection")).toHaveText("Random words");
+  });
+
+  test("the typing screen sits in the upper part of a desktop window", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openApp(page, { language: "en" });
+    const box = await page.locator("#test-controls").boundingBox();
+    expect(box.y).toBeLessThan(800 * 0.3);
+  });
+});
+
+test.describe("interface polish on a phone @mobile", () => {
+  test("the instructions are left-aligned, not stretched to fill the line", async ({ page }) => {
+    await openApp(page, { language: "fil" });
+    const align = await page.locator("#instructions").evaluate((element) => getComputedStyle(element).textAlign);
+    expect(align).not.toBe("justify");
+  });
+});

@@ -275,14 +275,14 @@ function createRecall(app) {
             el("div", { className: "flex shrink-0 items-center gap-2" }, [
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-secondary dictation-square-phone",
                     "aria-label": text.recallAddSampleLabel(sample.title),
                     title: text.recallAddSampleLabel(sample.title),
                     onClick: () => addSample(sample),
-                }, [icon("Plus"), el("span", { text: text.dictationAddSample })]),
+                }, [icon("Plus"), el("span", { className: "hidden sm:inline", text: text.dictationAddSample })]),
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "dictation-primary dictation-square",
                     "aria-label": text.recallPracticeSample(sample.title),
                     title: text.recallPracticeSample(sample.title),
                     onClick: () => openPractice(sample),
@@ -308,14 +308,14 @@ function createRecall(app) {
             ]),
             state.topics.length === 0
                 ? el("p", { className: "recall-card recall-muted text-sm", text: text.recallEmpty })
-                : el("ul", { className: "space-y-3" }, state.topics.map(renderTopicItem)),
+                : el("ul", { className: "space-y-3 stagger" }, state.topics.map(renderTopicItem)),
             el("section", { className: "mt-8", "aria-labelledby": "recall-samples-heading" }, [
                 el("h3", { id: "recall-samples-heading", className: "text-lg font-semibold", text: text.recallSamplesHeading }),
                 el("p", { className: "recall-muted mb-4 mt-1 text-sm", text: text.recallSamplesHelp }),
-                el("ul", { className: "space-y-3" }, sampleTopics.filter((sample) => sample.language === current).map(renderSampleItem)),
+                el("ul", { className: "space-y-3 stagger" }, sampleTopics.filter((sample) => sample.language === current).map(renderSampleItem)),
                 el("details", { className: "mt-3" }, [
                     el("summary", { className: "cursor-pointer py-2 text-sm font-semibold", text: text.recallOtherSamples(app.languageName(other), otherSamples.length) }),
-                    el("ul", { className: "mt-2 space-y-3" }, otherSamples.map(renderSampleItem)),
+                    el("ul", { className: "mt-2 space-y-3 stagger" }, otherSamples.map(renderSampleItem)),
                 ]),
             ]),
         ]);
@@ -778,13 +778,13 @@ function createRecall(app) {
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallFoundHeading }),
                     recalled.length === 0
                         ? el("p", { className: "recall-muted text-sm", text: "—" })
-                        : el("ul", { id: "recall-found", className: "flex flex-wrap gap-2" }, recalled.map((term) => el("li", { className: "recall-chip is-found" }, [icon("Check", "h-3.5 w-3.5"), el("span", { text: term })]))),
+                        : el("ul", { id: "recall-found", className: "flex flex-wrap gap-2 stagger" }, recalled.map((term) => el("li", { className: "recall-chip is-found" }, [icon("Check", "h-3.5 w-3.5"), el("span", { text: term })]))),
                 ]),
                 el("div", {}, [
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallMissedHeading }),
                     missed.length === 0
                         ? el("p", { className: "recall-muted text-sm", text: "—" })
-                        : el("ul", { id: "recall-missed", className: "space-y-2" }, missed.map((term, index) => el("li", { className: "flex flex-wrap items-center justify-between gap-2" }, [
+                        : el("ul", { id: "recall-missed", className: "space-y-2 stagger" }, missed.map((term, index) => el("li", { className: "flex flex-wrap items-center justify-between gap-2" }, [
                             el("span", { className: "recall-chip is-missed", text: term }),
                             el("button", {
                                 type: "button",

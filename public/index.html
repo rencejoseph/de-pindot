@@ -16,10 +16,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="stylesheet" href="/styles.css">
 </head>
-<body class="min-h-screen bg-zinc-900 font-mono text-zinc-100">
-    <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-between">
+<body class="min-h-screen bg-zinc-900 font-sans text-zinc-100">
+    <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-between sm:justify-start">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h1 class="text-2xl font-bold tracking-wider text-emerald-400"><a id="home-link" href="/" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">de-pindot</a></h1>
+            <h1 class="font-mono text-2xl font-bold tracking-tight text-emerald-400"><a id="home-link" href="/" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">de-pindot</a></h1>
             <div class="flex items-center justify-between gap-4 sm:justify-end">
                 <div id="header-actions" class="flex items-center gap-1">
                     <button id="study-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-controls="study-panel" aria-expanded="false">
@@ -84,7 +84,7 @@
             </div>
         </header>
 
-        <main class="my-10 w-full">
+        <main class="my-10 w-full sm:mt-[12vh]">
             <section id="test-panel">
                 <div id="test-controls" class="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-700/70 bg-zinc-800/30 px-3 py-2">
                     <button id="mode-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-emerald-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Switch to word-count mode" title="Timed mode">
@@ -92,15 +92,15 @@
                         <i class="word-mode-icon hidden h-4 w-4" data-lucide="list-ordered" aria-hidden="true"></i>
                     </button>
                     <button id="duration-setting" type="button" class="flex items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Change duration, currently 30 seconds" title="Change duration">
-                        <span id="duration-value" class="text-sm font-semibold text-zinc-100">30</span>
+                        <span id="duration-value" class="text-sm font-semibold tabular-nums text-zinc-100">30</span>
                     </button>
                     <button id="word-count-setting" type="button" class="hidden items-center justify-center gap-2 rounded-md px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label="Change word count, currently 30 words" title="Change word count">
-                        <span id="word-count-value" class="text-sm font-semibold text-zinc-100">30</span>
+                        <span id="word-count-value" class="text-sm font-semibold tabular-nums text-zinc-100">30</span>
                     </button>
                     <div id="practice-content-picker" class="relative">
-                        <button id="practice-content-toggle" type="button" class="rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-haspopup="true" aria-expanded="false" aria-controls="practice-content-menu">
-                            <i class="h-4 w-4" data-lucide="library" aria-hidden="true"></i>
-                            <span id="practice-content-selection" class="sr-only"></span>
+                        <button id="practice-content-toggle" type="button" class="flex items-center gap-2 rounded-md p-2 text-zinc-300 hover:bg-zinc-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-haspopup="true" aria-expanded="false" aria-controls="practice-content-menu">
+                            <i class="h-4 w-4 shrink-0" data-lucide="book-open-text" aria-hidden="true"></i>
+                            <span id="practice-content-selection" class="sr-only text-xs sm:not-sr-only sm:max-w-[10rem] sm:truncate"></span>
                         </button>
                         <div id="practice-content-menu" class="hidden absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-zinc-700 bg-zinc-800 p-2 shadow-xl" role="group"></div>
                     </div>
@@ -179,7 +179,8 @@
                         <span id="results-restart-label"></span>
                     </button>
                 </div>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-2 min-[420px]:grid-cols-4 sm:gap-5">
+                <p id="result-best" class="result-best hidden" role="status"><i class="h-4 w-4" data-lucide="trophy" aria-hidden="true"></i><span id="result-best-text"></span></p>
+                <div id="result-stats" class="grid grid-cols-2 gap-x-4 gap-y-2 min-[420px]:grid-cols-4 sm:gap-5">
                     <div><p id="result-wpm-label" class="text-xs text-zinc-400 sm:text-sm"></p><p id="result-wpm" class="text-2xl font-bold sm:text-3xl"></p></div>
                     <div><p id="result-accuracy-label" class="text-xs text-zinc-400 sm:text-sm"></p><p class="text-2xl font-bold sm:text-3xl"><span id="result-accuracy"></span>%</p></div>
                     <div><p id="result-errors-label" class="text-xs text-zinc-400 sm:text-sm"></p><p id="result-errors" class="text-2xl font-bold sm:text-3xl"></p></div>
@@ -372,7 +373,7 @@
             </section>
         </main>
 
-        <footer class="text-center text-sm text-zinc-400">
+        <footer class="text-center text-sm text-zinc-400 sm:mt-auto">
             <p id="wordlist-status" aria-live="polite">A local word list keeps the test fast and available offline.</p>
         </footer>
     </div>

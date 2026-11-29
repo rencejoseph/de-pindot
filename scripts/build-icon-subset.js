@@ -33,6 +33,10 @@ function usedIconNames() {
     for (const file of ["app.js", "dictation.js", "recall.js"]) {
         const source = fs.readFileSync(path.join(root, "public", file), "utf8");
         for (const match of source.matchAll(/icon\("([A-Za-z0-9]+)"/g)) names.add(match[1]);
+        // Icon names kept in data, such as sampleIcons ("en-colors": "Palette")
+        // or a fallback (set.icon || "BookOpen").
+        for (const match of source.matchAll(/"[a-z]+-[a-z-]+":\s*"([A-Z][A-Za-z0-9]+)"/g)) names.add(match[1]);
+        for (const match of source.matchAll(/\|\|\s*"([A-Z][A-Za-z0-9]+)"/g)) names.add(match[1]);
         // Icons chosen at run time, such as icon(isRecording ? "Square" : "Mic").
         for (const match of source.matchAll(/icon\([^)]*\?\s*"([A-Za-z0-9]+)"\s*:\s*"([A-Za-z0-9]+)"\)/g)) {
             names.add(match[1]);
