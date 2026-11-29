@@ -60,7 +60,13 @@ async function networkFirst(request) {
   try {
     const response = await fetchWithTimeout(request);
     if (response.ok && response.type === "basic") {
-      await cache.put(key, response.clone());
+      // Saving the copy can fail (for example, storage full of dictation
+      // recordings); the fresh response is still good, so serve it anyway.
+      try {
+        await cache.put(key, response.clone());
+      } catch (saveError) {
+        console.warn("Could not save an offline copy:", saveError);
+      }
     }
     return response;
   } catch (error) {
