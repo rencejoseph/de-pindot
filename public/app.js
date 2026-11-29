@@ -163,6 +163,7 @@
         const customContentKey = "de-pindot-custom-content";
         const maxCustomContentChars = 10000;
         const maxCustomListWords = 2000;
+        const wordListTimeoutMs = 8000;
         const language = {
             en: {
                 name: "English",
@@ -1567,7 +1568,13 @@
             try {
                 // Static files next to the page; "no-cache" revalidates with
                 // the server (a cheap 304 when the list hasn't changed).
-                const response = await fetch(`/wordlists/${languageCode}.json`, { cache: "no-cache" });
+                // A hung request (bad network, before the service worker is
+                // active) would leave "loading" up indefinitely; give up after
+                // a few seconds and use the saved or built-in words instead.
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), wordListTimeoutMs);
+                const response = await fetch(`/wordlists/${languageCode}.json`, { cache: "no-cache", signal: controller.signal })
+                    .finally(() => clearTimeout(timer));
                 if (!response.ok) {
                     throw new Error(`Word list request failed with HTTP ${response.status}.`);
                 }

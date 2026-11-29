@@ -130,6 +130,14 @@ test.describe("robustness", () => {
     const words = new Set(await displayedWords(page));
     expect([...words].every((word) => ["cat", "niño", "dog"].includes(word))).toBe(true);
   });
+
+  test("FUNC-003: a word list request that never answers falls back to the built-in words", async ({ page }) => {
+    // Never fulfil the request, like a network that hangs.
+    await page.route("**/wordlists/**", () => {});
+    await openApp(page, { language: "en" });
+    await expect(page.locator("#wordlist-status")).toContainText("offline English word list", { timeout: 12000 });
+    await expect(page.locator("#word-display .word").first()).toBeVisible();
+  });
 });
 
 test.describe("guide and panels", () => {
