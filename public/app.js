@@ -112,6 +112,7 @@
         const practiceContentMenu = document.getElementById("practice-content-menu");
         const practiceContentSelection = document.getElementById("practice-content-selection");
         const contentDialog = document.getElementById("content-dialog");
+        const privacyDialog = document.getElementById("privacy-dialog");
         const contentLoadSelect = document.getElementById("content-load-select");
         const contentTypeInput = document.getElementById("content-type-input");
         const contentNameInput = document.getElementById("content-name-input");
@@ -182,6 +183,17 @@
                 noSavedContent: "No saved content",
                 passageInstructions: "Type the passage in order, preserving punctuation and capitalization. It ends when you finish the last word.",
                 manageContent: "Manage custom content",
+                // TODO(human): privacy wording awaits maintainer approval before launch (RA 10173 transparency).
+                privacy: "Privacy",
+                privacyTitle: "Your data stays on this device",
+                privacyClose: "Close",
+                privacyStoredHeading: "What is stored",
+                privacyStoredText: "Your typing history, settings, custom word lists and passages, Recall topics, and Dictation sets and voice recordings are saved only in this browser, on this device. They are never uploaded. There are no accounts, no analytics, no ads and no third-party requests, and your typing is never sent to an AI service.",
+                privacyChildrenHeading: "Dictation and children",
+                privacyChildrenText: "Dictation is meant for children practising spelling. A voice recording is made only when someone taps the microphone, and it stays on this device. The voice that reads words aloud is a voice already on the device.",
+                privacyDeleteHeading: "How to delete your data",
+                privacyDeleteText: "Use Clear history on the Progress screen. Use the delete buttons for custom word lists and passages, Dictation sets and Recall topics. To remove everything at once, clear this site's data in your browser's settings.",
+                privacyDeleteIos: "On iPhone and iPad, an app added to the Home Screen keeps its own data, separate from Safari.",
                 contentDialogTitle: "Custom practice content",
                 contentDialogDescription: "Your lists and passages stay in this browser.",
                 loadContent: "Load saved content",
@@ -524,6 +536,17 @@
                 noSavedContent: "Walang naka-save na teksto",
                 passageInstructions: "I-type ang talata ayon sa pagkakasunod-sunod at panatilihin ang bantas at malaki/maliit na letra. Matatapos ito sa huling salita.",
                 manageContent: "Ayusin ang sariling teksto",
+                // TODO(human): privacy wording awaits maintainer approval before launch (RA 10173 transparency).
+                privacy: "Privacy",
+                privacyTitle: "Nasa device mo lang ang iyong data",
+                privacyClose: "Isara",
+                privacyStoredHeading: "Ano ang sine-save",
+                privacyStoredText: "Ang iyong kasaysayan ng pag-type, mga setting, sariling listahan ng salita at talata, mga paksa sa Recall, at mga set at voice recording sa Dictation ay sine-save lang sa browser na ito, sa device na ito. Hindi ito kailanman ina-upload. Walang account, walang analytics, walang ads at walang koneksyon sa ibang website, at hindi kailanman ipinapadala sa AI ang iyong pag-type.",
+                privacyChildrenHeading: "Dictation at mga bata",
+                privacyChildrenText: "Ang Dictation ay para sa mga batang nagsasanay ng baybay. May voice recording lang kapag may pumindot sa mikropono, at nananatili ito sa device na ito. Ang boses na bumabasa ng mga salita ay boses na nasa device na mismo.",
+                privacyDeleteHeading: "Paano burahin ang iyong data",
+                privacyDeleteText: "Pindutin ang Burahin ang kasaysayan sa screen ng Progress. Gamitin ang mga button ng pagbura para sa sariling listahan ng salita at talata, mga set sa Dictation at mga paksa sa Recall. Para mabura ang lahat nang sabay, i-clear ang data ng site na ito sa settings ng iyong browser.",
+                privacyDeleteIos: "Sa iPhone at iPad, may sariling data ang app na idinagdag sa Home Screen, hiwalay sa Safari.",
                 contentDialogTitle: "Sariling teksto para sa ensayo",
                 contentDialogDescription: "Sa browser na ito lang mananatili ang iyong mga listahan at talata.",
                 loadContent: "Magbukas ng naka-save na teksto",
@@ -2304,7 +2327,7 @@
         }
 
         function handleKeyboardTesterKeydown(event) {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (event.isComposing || event.keyCode === 229 || privacyDialog.open) return;
             if (event.key === "Escape" && !settingsMenu.classList.contains("hidden")) return;
             if (!keyboardTester.physicalKeyboardSeen && event.code && event.code !== "Unidentified" && event.key !== "Unidentified") {
                 keyboardTester.physicalKeyboardSeen = true;
@@ -2724,6 +2747,12 @@
             homeLink.setAttribute("aria-label", text.homeLabel);
             homeLink.title = text.homeLabel;
             document.getElementById("keyboard-tester-label").textContent = text.keyboardTesterLabel;
+            document.getElementById("privacy-label").textContent = text.privacy;
+            document.getElementById("privacy-title").textContent = text.privacyTitle;
+            document.getElementById("privacy-close").setAttribute("aria-label", text.privacyClose);
+            for (const key of ["privacyStoredHeading", "privacyStoredText", "privacyChildrenHeading", "privacyChildrenText", "privacyDeleteHeading", "privacyDeleteText", "privacyDeleteIos"]) {
+                document.getElementById(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)).textContent = text[key];
+            }
             document.getElementById("install-app-label").textContent = text.installApp;
             document.getElementById("install-help").textContent = text.installIosHelp;
             document.getElementById("study-title").textContent = text.study;
@@ -3559,6 +3588,7 @@
 
         window.addEventListener("keydown", (event) => {
             if (contentDialog.open && event.key === "Escape") return;
+            if (privacyDialog.open) return;
             if (event.key === "Escape" && !practiceContentMenu.classList.contains("hidden")) {
                 practiceContentMenu.classList.add("hidden");
                 practiceContentToggle.setAttribute("aria-expanded", "false");
@@ -3659,6 +3689,16 @@
             setActivePanel("keyboard-tester-panel");
         });
         keyboardTesterClose.addEventListener("click", closeKeyboardTester);
+        document.getElementById("privacy-open").addEventListener("click", () => {
+            closeSettingsMenu();
+            privacyDialog.showModal();
+        });
+        document.getElementById("privacy-close").addEventListener("click", () => privacyDialog.close());
+        privacyDialog.addEventListener("click", (event) => {
+            if (event.target === privacyDialog) privacyDialog.close();
+        });
+        // The Privacy row is hidden once the menu closes, so focus goes back to the Settings button.
+        privacyDialog.addEventListener("close", () => settingsToggle.focus());
         studyToggle.addEventListener("click", () => {
             if (studyPanelIds.includes(activePanelId)) {
                 closeStudyPanel();

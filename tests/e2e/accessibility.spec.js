@@ -38,8 +38,13 @@ for (const theme of ["dark", "light"]) {
         await page.locator("#settings-toggle").click();
         await expect(page.locator("#settings-menu")).toBeVisible();
       },
+      privacy: async () => {
+        await page.locator("#privacy-open").click();
+        await expect(page.locator("#privacy-dialog")).toBeVisible();
+      },
       study: async () => {
         await page.keyboard.press("Escape");
+        await expect(page.locator("#privacy-dialog")).toBeHidden();
         await page.locator("#study-toggle").click();
         await expect(page.locator("#study-panel")).toBeVisible();
       },
