@@ -1375,11 +1375,17 @@ function createDictation(app) {
 
     // ---------- Public interface ----------
 
+    // Saved sets are read once when the app starts, not when Dictation is
+    // first opened. Opening it then draws the list once, instead of showing
+    // "Loading your sets…" and redrawing the whole list a moment later.
+    // loadSets catches its own errors, so this never breaks startup.
+    const initialLoad = loadSets();
+
     return {
         async show() {
             render();
             if (!state.loaded) {
-                await loadSets();
+                await initialLoad;
                 render();
             }
         },
