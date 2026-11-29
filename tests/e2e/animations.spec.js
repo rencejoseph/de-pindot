@@ -129,3 +129,25 @@ test.describe("session-length controls", () => {
     await expect(timer).toHaveCSS("opacity", "0");
   });
 });
+
+test.describe("instructions", () => {
+  async function instructionAnimations(page) {
+    return page.locator("#instructions").evaluate((element) => element.getAnimations().length);
+  }
+
+  test("fade in when switching between timed and word-count tests, not when only the count changes", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const instructions = page.locator("#instructions");
+    await expect(instructions).toContainText("The timer starts");
+    expect(await instructionAnimations(page)).toBe(0);
+
+    await page.locator("#mode-toggle").click();
+    await expect(instructions).toContainText("Type all 30 words");
+    expect(await instructionAnimations(page)).toBe(1);
+    await expect.poll(() => instructionAnimations(page)).toBe(0);
+
+    await page.locator("#word-count-setting").click();
+    await expect(instructions).toContainText("Type all 60 words");
+    expect(await instructionAnimations(page)).toBe(0);
+  });
+});

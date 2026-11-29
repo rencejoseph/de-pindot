@@ -1149,6 +1149,24 @@
             resetTest();
         }
 
+        // The instructions fade in with a slight rise when their meaning
+        // changes: switching between timed and word-count tests, or between
+        // kinds of practice content. A new word count or a language change
+        // swaps the text instantly, since the meaning stays the same.
+        let instructionsKind = "";
+
+        function revealInstructions(element) {
+            if (typeof element.animate !== "function") return;
+            for (const animation of element.getAnimations()) animation.cancel();
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            element.animate(reduceMotion
+                ? [{ opacity: 0 }, { opacity: 1 }]
+                : [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], {
+                duration: reduceMotion ? 120 : 200,
+                easing: "cubic-bezier(0.2, 0, 0, 1)",
+            });
+        }
+
         function updatePracticeInstructions() {
             const text = language[currentLanguage];
             const selected = getSelectedCustomContent();
@@ -1159,7 +1177,14 @@
                     : contentMode === "passage"
                         ? text.passageInstructions
                         : (mode === "time" ? text.instructionsTime : text.instructionsWords(targetWordCount));
-            document.getElementById("instructions").textContent = instructions;
+            const element = document.getElementById("instructions");
+            const kind = `${currentLanguage}|${contentMode}|${mode}|${Boolean(selected)}`;
+            const meaningChanged = instructionsKind !== ""
+                && instructionsKind.split("|")[0] === currentLanguage
+                && instructionsKind !== kind;
+            instructionsKind = kind;
+            element.textContent = instructions;
+            if (meaningChanged) revealInstructions(element);
         }
 
         function setConfigControlsDisabled(disabled) {
