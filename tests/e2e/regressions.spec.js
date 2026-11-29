@@ -553,10 +553,14 @@ test.describe("interface polish (Apple design review)", () => {
     expect(await family("#word-display")).toMatch(/monospace/);
   });
 
-  test("the practice content button shows what is being practised", async ({ page }) => {
+  test("the practice content button is icon-only and names the selection in its label and tooltip", async ({ page }) => {
     await openApp(page, { language: "en" });
-    await expect(page.locator("#practice-content-selection")).toBeVisible();
-    await expect(page.locator("#practice-content-selection")).toHaveText("Random words");
+    const toggle = page.locator("#practice-content-toggle");
+    await expect(toggle).toHaveAccessibleName("Practice content: Random words");
+    await expect(toggle).toHaveAttribute("title", "Practice content: Random words");
+    await expect(page.locator("#practice-content-selection")).toHaveClass(/sr-only/);
+    const box = await toggle.boundingBox();
+    expect(box.width).toBeLessThan(48);
   });
 
   test("the typing screen sits in the upper part of a desktop window", async ({ page }) => {

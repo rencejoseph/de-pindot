@@ -23,7 +23,7 @@ On a phone held sideways, the instructions and word-list line are hidden and the
 
 A running test **pauses** when you switch to another app or tab or lock the screen, and on touch screens when the keyboard is closed by tapping elsewhere: the clock stops and a "Paused" note appears over the words. Tap the words or keep typing to continue; time spent paused isn't counted, so a test is never finished (and saved) while nobody is typing.
 
-The interface text uses the device's system font; the words you type use the font chosen in Settings (monospace by default). On computers, the practice content button shows what you're practising (for example "Random words"), and the typing area sits in the upper part of the window. When the system asks for more contrast, the control bar, typing box, cards and menus get clearer borders.
+The interface text uses the device's system font; the words you type use the font chosen in Settings (monospace by default). On computers, the typing area sits in the upper part of the window. When the system asks for more contrast, the control bar, typing box, cards and menus get clearer borders.
 
 Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; Study and Progress grow out of the top-right corner, where their buttons are. Only opacity and transform are animated. Bounce is kept for celebrations (a new personal best, a right Dictation answer); everything else settles without overshoot. The app also has app-like touches:
 - buttons press in slightly under a finger and ease back out;
