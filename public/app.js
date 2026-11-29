@@ -1012,6 +1012,32 @@
             if (event.target === tour.card && event.propertyName === "height") tour.card.style.height = "";
         };
 
+        // Set only by the duration and word-count buttons, so their number
+        // rolls to the new value. Restart, a language change or a reset
+        // update it instantly; Restart is used too often to animate.
+        let rollNextSettingValue = false;
+
+        // Shows a setting's number, rolling in only the digits that changed:
+        // up from below when the value grew, down from above when it wrapped
+        // back to the smallest value.
+        function setSettingValue(element, value) {
+            const previous = element.textContent;
+            const text = String(value);
+            if (!rollNextSettingValue || previous === text) {
+                element.textContent = text;
+                return;
+            }
+            const direction = Number(text) > Number(previous) ? "from-below" : "from-above";
+            const offset = previous.length - text.length;
+            element.replaceChildren(...[...text].map((digit, index) => {
+                const digitElement = document.createElement("span");
+                digitElement.className = "setting-digit";
+                digitElement.textContent = digit;
+                if (previous[index + offset] !== digit) digitElement.classList.add("is-changed", direction);
+                return digitElement;
+            }));
+        }
+
         function cycleValue(values, currentValue) {
             return values[(values.indexOf(currentValue) + 1) % values.length];
         }
@@ -1024,10 +1050,11 @@
             modeToggle.setAttribute("aria-label", isWordMode ? text.switchToTime : text.switchToWords);
             modeToggle.title = modeLabel;
             modeToggle.setAttribute("aria-pressed", String(isWordMode));
-            modeToggle.querySelector(".time-mode-icon").classList.toggle("hidden", isWordMode);
-            modeToggle.querySelector(".word-mode-icon").classList.toggle("hidden", !isWordMode);
-            document.getElementById("duration-value").textContent = String(duration);
-            document.getElementById("word-count-value").textContent = String(targetWordCount);
+            modeToggle.querySelector(".time-mode-icon").classList.toggle("is-inactive", isWordMode);
+            modeToggle.querySelector(".word-mode-icon").classList.toggle("is-inactive", !isWordMode);
+            setSettingValue(document.getElementById("duration-value"), duration);
+            setSettingValue(document.getElementById("word-count-value"), targetWordCount);
+            rollNextSettingValue = false;
             durationSetting.setAttribute("aria-label", text.changeDuration(duration));
             durationSetting.title = text.changeDuration(duration);
             wordCountSetting.setAttribute("aria-label", text.changeWordCount(targetWordCount));
@@ -3746,10 +3773,12 @@
         });
         durationSetting.addEventListener("click", (event) => {
             duration = cycleValue(durations, duration);
+            rollNextSettingValue = true;
             resetFromControl(event, { keepWords: true });
         });
         wordCountSetting.addEventListener("click", (event) => {
             targetWordCount = cycleValue(durations, targetWordCount);
+            rollNextSettingValue = true;
             resetFromControl(event, { keepWords: true });
         });
         const recall = createRecall({

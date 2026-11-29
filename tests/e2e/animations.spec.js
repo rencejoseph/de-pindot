@@ -99,3 +99,33 @@ test("dictation: Play again pulses while speaking, a wrong answer shakes, a perf
   await expect(page.locator("#dictation-score")).toHaveText("7 of 7 correct");
   await expect(page.locator(".confetti").first()).toBeAttached();
 });
+
+test.describe("session-length controls", () => {
+  test("changing the duration rolls only the digits that changed; Restart updates instantly", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const value = page.locator("#duration-value");
+    await page.locator("#duration-setting").click(); // 30 -> 60
+    await expect(value).toHaveText("60");
+    await expect(value.locator(".setting-digit.is-changed.from-below")).toHaveCount(1);
+    await page.locator("#duration-setting").click(); // 60 -> 120
+    await expect(value).toHaveText("120");
+    await page.locator("#duration-setting").click(); // 120 wraps to 15
+    await expect(value).toHaveText("15");
+    await expect(value.locator(".setting-digit.is-changed.from-above")).toHaveCount(2);
+    await page.locator("#restart-button").click();
+    await expect(value).toHaveText("15");
+    await expect(value.locator(".setting-digit")).toHaveCount(0);
+  });
+
+  test("the mode button cross-fades its icon in place", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const timer = page.locator("#mode-toggle .time-mode-icon");
+    const list = page.locator("#mode-toggle .word-mode-icon");
+    await expect(list).toHaveClass(/is-inactive/);
+    await page.locator("#mode-toggle").click();
+    await expect(timer).toHaveClass(/is-inactive/);
+    await expect(list).not.toHaveClass(/is-inactive/);
+    await expect(list).toHaveCSS("opacity", "1");
+    await expect(timer).toHaveCSS("opacity", "0");
+  });
+});
