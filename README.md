@@ -27,7 +27,7 @@ The interface text uses the device's system font; the words you type use the fon
 
 Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; Study and Progress grow out of the top-right corner, where their buttons are. Only opacity and transform are animated. Bounce is kept for celebrations (a new personal best, a right Dictation answer); everything else settles without overshoot. The app also has app-like touches:
 - buttons press in slightly under a finger and ease back out;
-- changing the test length rolls the number to its new value (up for longer, down when it wraps back to 15), the timed/word-count icon cross-fades, and toolbar icons fade to their hover colour under a mouse;
+- changing the test length rolls the number to its new value (up for longer, down when it wraps back to 15), the timed/word-count icon cross-fades and the instructions below the controls fade in with the new wording, and toolbar icons fade to their hover colour under a mouse;
 - lists and cards slide in one after another, and cards lift under the mouse;
 - the settings gear turns as its menu opens, and the sun or moon spins in when the theme changes;
 - each correctly typed word gives a tiny bounce;
