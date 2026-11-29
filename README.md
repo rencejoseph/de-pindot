@@ -13,7 +13,7 @@ These are project-maintained lists of common everyday words (about 1,550 English
 
 ## Navigation and test settings
 
-The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a reveal animation from the button. Settings holds the **Key sound** switch, the font, text size and accent color, the **Keyboard tester**, and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
+The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a short reveal animation from the button (tapping it again mid-animation switches straight back). Settings holds the **Key sound** switch, the font, text size and accent color, the **Keyboard tester**, and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
 
 Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
 
@@ -23,12 +23,14 @@ On a phone held sideways, the instructions and word-list line are hidden and the
 
 A running test **pauses** when you switch to another app or tab or lock the screen, and on touch screens when the keyboard is closed by tapping elsewhere: the clock stops and a "Paused" note appears over the words. Tap the words or keep typing to continue; time spent paused isn't counted, so a test is never finished (and saved) while nobody is typing.
 
-Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; only opacity and transform are animated. The app also has playful, app-like touches:
-- buttons press in under a finger;
+The interface text uses the device's system font; the words you type use the font chosen in Settings (monospace by default). On computers, the practice content button shows what you're practising (for example "Random words"), and the typing area sits in the upper part of the window. When the system asks for more contrast, the control bar, typing box, cards and menus get clearer borders.
+
+Panels, menus, study screens and new words fade in with a slight rise (about 0.2 s) instead of snapping; Study and Progress grow out of the top-right corner, where their buttons are. Only opacity and transform are animated. Bounce is kept for celebrations (a new personal best, a right Dictation answer); everything else settles without overshoot. The app also has app-like touches:
+- buttons press in slightly under a finger and ease back out;
 - lists and cards slide in one after another, and cards lift under the mouse;
 - the settings gear turns as its menu opens, and the sun or moon spins in when the theme changes;
 - each correctly typed word gives a tiny bounce;
-- typing results pop in one number at a time;
+- typing results rise in one number at a time;
 - in Dictation, Play again pulses while a word is being said, and a wrong answer shakes the answer box.
 
 Confetti celebrates a **new personal best**: a faster speed than every earlier test of the same kind (language, timed or word count, same length, random words) with at least 80% accuracy, shown with a "New personal best!" badge. It also celebrates every right Dictation answer (a small burst) and a perfect Dictation set (a full burst).

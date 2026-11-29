@@ -1190,8 +1190,15 @@
             storage.set("de-pindot-theme", isLight ? "light" : "dark");
         }
 
+        // The theme change animates as a circle growing from the theme button.
+        // The button stays usable while it runs: a second tap skips the running
+        // animation and starts the next one, so the switch never locks the user out.
+        let themeTransition = null;
+        let themeTransitionTarget = null;
+
         function transitionTheme(isLight) {
             const startViewTransition = document.startViewTransition;
+            if (themeTransition) themeTransition.skipTransition();
             if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 delete document.documentElement.dataset.themeTransition;
                 setTheme(isLight);
@@ -1212,19 +1219,20 @@
             document.documentElement.style.setProperty("--theme-reveal-radius", `${radius}px`);
             document.documentElement.dataset.themeTransition = isLight ? "to-light" : "to-dark";
 
+            themeTransitionTarget = isLight;
             const transition = startViewTransition.call(document, () => {
                 setTheme(isLight);
                 applyDisplaySettings();
                 renderProgress();
             });
-            themeToggle.disabled = true;
-            transition.finished.then(() => {
-                themeToggle.disabled = false;
+            themeTransition = transition;
+            const finish = () => {
+                if (themeTransition !== transition) return;
+                themeTransition = null;
+                themeTransitionTarget = null;
                 delete document.documentElement.dataset.themeTransition;
-            }, () => {
-                themeToggle.disabled = false;
-                delete document.documentElement.dataset.themeTransition;
-            });
+            };
+            transition.finished.then(finish, finish);
         }
 
         function applyDisplaySettings(save = false) {
@@ -3653,7 +3661,9 @@
             renderProgress();
         });
         themeToggle.addEventListener("click", () => {
-            transitionTheme(!document.body.classList.contains("light-mode"));
+            // Mid-animation, toggle away from the theme being switched to.
+            const isLight = themeTransitionTarget ?? document.body.classList.contains("light-mode");
+            transitionTheme(!isLight);
         });
         settingsToggle.addEventListener("click", () => {
             const isOpening = settingsMenu.classList.contains("hidden");

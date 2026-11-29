@@ -10,7 +10,7 @@
 
         @media (prefers-reduced-motion: no-preference) {
             ::view-transition-group(root) {
-                animation-duration: 1200ms;
+                animation-duration: 500ms;
             }
 
             ::view-transition-image-pair(root) {
@@ -23,12 +23,12 @@
             }
 
             ::view-transition-new(root) {
-                animation: theme-circle-reveal 1200ms ease-in-out both;
+                animation: theme-circle-reveal 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
                 z-index: 2;
             }
 
             html[data-theme-transition="to-dark"]::view-transition-old(root) {
-                animation: theme-circle-close 1200ms ease-in-out both;
+                animation: theme-circle-close 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
                 z-index: 2;
             }
 
@@ -732,11 +732,6 @@
             header h1 {
                 font-size: 1.25rem !important;
                 line-height: 1.75rem;
-            }
-
-            #instructions {
-                text-align: justify;
-                text-align-last: left;
             }
 
             #header-actions {
@@ -2224,6 +2219,21 @@ body.focus-mode #typing-frame {
     transform-origin: top left;
 }
 
+/* Study and Progress are opened from their buttons at the top right of the
+   header, so they grow out of that corner rather than rising from nowhere. */
+#study-panel,
+#progress-panel {
+    transform-origin: top right;
+    animation-name: panel-from-header;
+}
+
+@keyframes panel-from-header {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     #results-panel,
     #progress-panel,
@@ -2985,17 +2995,25 @@ body.is-paused .pause-notice {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    /* Buttons, cards and toggles press in under a finger or click. */
+    /* Buttons, cards and toggles press in under a finger or click: a
+       small, quick squeeze on press, eased back out on release. */
+    /* :where() keeps this at zero specificity, so a control's own
+       transition (colours, the restart button's slide) still wins. */
+    :where(button:not(:disabled), summary, .dictation-option) {
+        transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
     button:not(:disabled):active,
     summary:active,
     .dictation-option:active {
-        transform: scale(0.95);
+        transform: scale(0.97);
+        transition-duration: 80ms;
     }
 
     /* Header: the settings gear turns as its menu opens; Study and
        Progress icons bounce when their screen opens. */
     #settings-toggle svg {
-        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
     }
 
     #settings-toggle[aria-expanded="true"] svg {
@@ -3004,13 +3022,13 @@ body.is-paused .pause-notice {
 
     #study-toggle.is-active svg,
     #progress-toggle[aria-expanded="true"] svg {
-        animation: icon-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: icon-bounce 0.4s cubic-bezier(0.2, 0, 0, 1);
     }
 
     /* The sun or moon spins in when the theme changes. */
     #theme-toggle .sun-icon,
     .light-mode #theme-toggle .moon-icon {
-        animation: icon-spin-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: icon-spin-in 0.4s cubic-bezier(0.2, 0, 0, 1);
     }
 
     /* Typing: each word typed correctly gives a tiny bounce. */
@@ -3055,14 +3073,10 @@ body.is-paused .pause-notice {
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
         }
-
-        .study-card:hover .study-card-icon,
-        .dictation-card:hover .dictation-tile {
-            animation: icon-wiggle 0.5s ease;
-        }
     }
 
-    /* Typing results: the badge and each number pop in, one after another. */
+    /* Typing results: each number rises in, one after another. Only the
+       new-best badge bounces, because it is the one real celebration here. */
     .result-best {
         animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
     }
@@ -3072,7 +3086,7 @@ body.is-paused .pause-notice {
     }
 
     #result-stats > div {
-        animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation: enter-rise 0.35s cubic-bezier(0.2, 0, 0, 1) both;
     }
 
     #result-stats > div:nth-child(2) { animation-delay: 70ms; }
@@ -3103,16 +3117,16 @@ body.is-paused .pause-notice {
 
     /* The progress dot for the word just answered pops as it fills. */
     .dictation-dot.is-new {
-        animation: dot-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: dot-pop 0.3s cubic-bezier(0.2, 0, 0, 1);
     }
 
     .dictation-feedback > * {
         animation: enter-rise 0.25s ease-out;
     }
 
-    /* Recall: found terms pop in like chips. */
+    /* Recall: found terms fade in like chips. */
     .screen-enter #recall-found > * {
-        animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation: pop-in 0.3s cubic-bezier(0.2, 0, 0, 1) both;
     }
 }
 
@@ -3135,12 +3149,8 @@ body.is-paused .pause-notice {
 }
 
 @keyframes icon-bounce {
-    30% {
-        transform: translateY(-3px) scale(1.12);
-    }
-
-    60% {
-        transform: translateY(1px) scale(0.96);
+    40% {
+        transform: translateY(-2px) scale(1.08);
     }
 }
 
@@ -3184,7 +3194,7 @@ body.is-paused .pause-notice {
 
 @keyframes dot-pop {
     50% {
-        transform: scale(1.7);
+        transform: scale(1.35);
     }
 }
 
@@ -3195,5 +3205,42 @@ body.is-paused .pause-notice {
 
     to {
         box-shadow: 0 0 0 18px rgb(52 211 153 / 0);
+    }
+}
+
+/* ---------- Increased contrast ----------
+   When the system asks for more contrast, outlines that are normally faint
+   (the control bar, the typing box, cards and menus) get a clear border. */
+@media (prefers-contrast: more) {
+    #test-controls,
+    #typing-viewport,
+    #settings-menu,
+    #practice-content-menu,
+    #study-panel,
+    #progress-panel,
+    .study-card,
+    .dictation-card,
+    .recall-card {
+        border-color: #a1a1aa !important;
+    }
+
+    .light-mode #test-controls,
+    .light-mode #typing-viewport,
+    .light-mode #settings-menu,
+    .light-mode #practice-content-menu,
+    .light-mode #study-panel,
+    .light-mode #progress-panel,
+    .light-mode .study-card,
+    .light-mode .dictation-card,
+    .light-mode .recall-card {
+        border-color: #52525b !important;
+    }
+
+    #instructions {
+        color: #d4d4d8;
+    }
+
+    .light-mode #instructions {
+        color: #3f3f46;
     }
 }
