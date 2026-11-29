@@ -233,6 +233,8 @@ test("@mobile sample cards fit a phone: icon-only Add, full-size buttons", async
   await installVoices(page, [englishVoice]);
   await openApp(page, { language: "en" });
   await openStudyTool(page, "dictation", { tap: true });
+  // Measure only once the saved sets have loaded and the list is final.
+  await expect(panel(page)).not.toContainText("Loading your sets");
   const add = page.getByRole("button", { name: "Add At School to my sets" });
   await expect(add).toBeVisible();
   const box = await add.boundingBox();
