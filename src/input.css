@@ -3208,6 +3208,108 @@ body.is-paused .pause-notice {
     }
 }
 
+/* ---------- Session-length controls ----------
+   Changing the test length rolls the number to its new value: the digits
+   that changed rise from below (a longer test) or drop from above (wrapping
+   back to the shortest). Each click inserts new digit elements, so
+   @starting-style gives them their first frame and rapid clicks never stack.
+   The timer/list icon in the mode button cross-fades in place, and the
+   duration or word-count button fades in when the mode brings it back. */
+.setting-digit {
+    display: inline-block;
+}
+
+#mode-toggle > svg {
+    grid-area: 1 / 1;
+}
+
+#mode-toggle > svg.is-inactive {
+    opacity: 0;
+    transform: scale(0.8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .setting-digit.is-changed {
+        transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @starting-style {
+        .setting-digit.is-changed.from-below {
+            opacity: 0.35;
+            transform: translateY(0.35em);
+        }
+
+        .setting-digit.is-changed.from-above {
+            opacity: 0.35;
+            transform: translateY(-0.35em);
+        }
+    }
+
+    #mode-toggle > svg {
+        transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1), transform 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    #duration-setting,
+    #word-count-setting {
+        transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @starting-style {
+        #duration-setting,
+        #word-count-setting {
+            opacity: 0;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #mode-toggle > svg.is-inactive {
+        transform: none;
+    }
+
+    .setting-digit.is-changed,
+    #mode-toggle > svg {
+        transition: opacity 120ms ease;
+    }
+
+    @starting-style {
+        .setting-digit.is-changed {
+            opacity: 0.35;
+        }
+    }
+}
+
+/* ---------- Hover ----------
+   Icon buttons in the header and the controls row fade to their hover
+   colours. The transition is declared on :hover only, so the colour fades in
+   as the pointer arrives and clears at once when it leaves, leaving no trail
+   across a row of buttons. The press transform is repeated so a hovered
+   button still eases when pressed. The restart button and the language
+   switch keep their own transitions and are left out. */
+@media (hover: hover) and (pointer: fine) {
+    #header-actions > button:hover,
+    #settings-toggle:hover,
+    #mode-toggle:hover,
+    #duration-setting:hover,
+    #word-count-setting:hover,
+    #practice-content-toggle:hover,
+    #focus-toggle:hover {
+        transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+    #header-actions > button:hover,
+    #settings-toggle:hover,
+    #mode-toggle:hover,
+    #duration-setting:hover,
+    #word-count-setting:hover,
+    #practice-content-toggle:hover,
+    #focus-toggle:hover {
+        transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+}
+
 /* ---------- Increased contrast ----------
    When the system asks for more contrast, outlines that are normally faint
    (the control bar, the typing box, cards and menus) get a clear border. */
