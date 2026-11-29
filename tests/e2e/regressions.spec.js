@@ -568,6 +568,19 @@ test.describe("interface polish (Apple design review)", () => {
 });
 
 test.describe("interface polish on a phone @mobile", () => {
+  test("the language switch is a slim track with a pill-shaped knob, and still 44 px tall to tap", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const toggle = page.locator("#language-toggle");
+    const box = await toggle.boundingBox();
+    expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
+    const knob = await toggle.evaluate((element) => {
+      const style = getComputedStyle(element, "::before");
+      return { width: parseFloat(style.width), height: parseFloat(style.height) };
+    });
+    expect(knob.width).toBeGreaterThan(knob.height);
+    expect(knob.height).toBeLessThanOrEqual(28);
+  });
+
   test("the instructions are left-aligned, not stretched to fill the line", async ({ page }) => {
     await openApp(page, { language: "fil" });
     const align = await page.locator("#instructions").evaluate((element) => getComputedStyle(element).textAlign);
