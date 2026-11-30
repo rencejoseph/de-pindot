@@ -9,6 +9,8 @@ A typing trainer and study tool in Filipino and English. It works offline, insta
 
 ![de-pindot on a computer, mid-way through a Filipino typing test with one mistake marked in red, and on a phone showing the Study tools: Dictation and Recall](docs/screenshots/hero.png)
 
+![A 15-word Filipino typing test: letters turn green as they are typed, one mistake shows in red, then the results show 130 WPM, 99% accuracy and a new personal best](docs/screenshots/typing-demo.gif)
+
 *Pindot* is Filipino for "press" or "tap". Most typing trainers are English-only, so I built one where Filipino is the default and studying is part of the app: you can type out your notes, practise recalling them from memory, or give a child a spelling test on a phone.
 
 ## Highlights
