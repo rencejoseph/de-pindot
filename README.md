@@ -7,10 +7,7 @@ A typing trainer and study tool in Filipino and English. It works offline, insta
 
 **Try it: [de-pindot.vercel.app](https://de-pindot.vercel.app)**
 
-<p>
-  <img src="docs/screenshots/desktop.png" alt="Typing test in Filipino, with typed words in green and a mistake marked in red" width="640">
-  <img src="docs/screenshots/phone-dictation.png" alt="Dictation screen on a phone, with Filipino sample spelling sets" width="200">
-</p>
+![de-pindot on a computer, mid-way through a Filipino typing test with one mistake marked in red, and on a phone showing the Study tools: Dictation and Recall](docs/screenshots/hero.png)
 
 *Pindot* is Filipino for "press" or "tap". Most typing trainers are English-only, so I built one where Filipino is the default and studying is part of the app: you can type out your notes, practise recalling them from memory, or give a child a spelling test on a phone.
 
