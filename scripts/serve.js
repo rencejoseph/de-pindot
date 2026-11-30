@@ -42,7 +42,14 @@ http.createServer((request, response) => {
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
   fs.readFile(file, (error, data) => {
     if (error) {
-      response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...productionHeaders }).end("Not found");
+      // Like Vercel, answer a missing file with public/404.html and status 404.
+      fs.readFile(path.join(root, "404.html"), (pageError, page) => {
+        if (pageError) {
+          response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...productionHeaders }).end("Not found");
+          return;
+        }
+        response.writeHead(404, { "Content-Type": types[".html"], ...productionHeaders }).end(request.method === "HEAD" ? undefined : page);
+      });
       return;
     }
     response.writeHead(200, {

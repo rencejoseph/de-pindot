@@ -134,6 +134,18 @@
             color: var(--app-accent);
         }
 
+        .light-mode .not-found-page p:not(.font-mono).text-zinc-400 {
+            color: #52525b;
+        }
+
+        .light-mode .not-found-page .text-emerald-400 {
+            color: var(--app-accent);
+        }
+
+        .light-mode .not-found-page a:focus-visible {
+            --tw-ring-color: var(--app-accent-ring);
+        }
+
         .light-mode #result-time {
             color: #18181b;
         }

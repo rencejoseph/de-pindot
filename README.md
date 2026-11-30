@@ -190,7 +190,7 @@ There is no server-side code: scores, custom content, dictation sets and Recall 
 The site is static files in `public/`, deployed as a single Vercel project:
 
 - `public/index.html` is the page; `public/app.js`, `public/typing-core.js`, `public/dictation.js` and `public/recall.js` are its scripts, and `src/input.css` is the Tailwind source.
-- `npm run build` compiles Tailwind to `public/styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src/input.css`, `public/index.html`, `public/app.js`, `public/dictation.js` or `public/recall.js` change. CI fails if it is out of date.
+- `npm run build` compiles Tailwind to `public/styles.css`. The compiled file is committed so the deployment always has it; rebuild and commit it whenever `src/input.css`, `public/index.html`, `public/404.html`, `public/app.js`, `public/dictation.js` or `public/recall.js` change. CI fails if it is out of date.
 - `public/wordlists/` holds the word lists, `public/vendor/lucide-icons.js` the self-hosted icons (only the ~30 Lucide icons the app uses, 12 KB instead of the full 358 KB library; regenerate it with `npm run build:icons` after adding an icon, which a unit test checks), and `public/icons/`, `public/manifest.webmanifest` and `public/sw.js` the installable app.
 
 To deploy, import this GitHub repository into Vercel and keep the project root at the repository root. Vercel builds the stylesheet with `npm run build`, serves `public/`, and applies the headers in `vercel.json`. Pushes to the production branch create production deployments; other branches and pull requests get preview deployments.
