@@ -1,5 +1,37 @@
 # de-pindot
 
+[![CI](https://github.com/rencejoseph/de-pindot/actions/workflows/ci.yml/badge.svg)](https://github.com/rencejoseph/de-pindot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A typing trainer and study tool in Filipino and English. It works offline, installs like an app, and keeps everything on your device.
+
+**Try it: [de-pindot.vercel.app](https://de-pindot.vercel.app)**
+
+<p>
+  <img src="docs/screenshots/desktop.png" alt="Typing test in Filipino, with typed words in green and a mistake marked in red" width="640">
+  <img src="docs/screenshots/phone-dictation.png" alt="Dictation screen on a phone, with Filipino sample spelling sets" width="200">
+</p>
+
+*Pindot* is Filipino for "press" or "tap". Most typing trainers are English-only, so I built one where Filipino is the default and studying is part of the app: you can type out your notes, practise recalling them from memory, or give a child a spelling test on a phone.
+
+## Highlights
+
+- **Typing tests** in Filipino or English (timed or by word count), on random words, your own word lists or passages, with local progress history and personal bests.
+- **Study tools:** Dictation (spelling practice with the device voice or your own recordings) and Recall (type what you remember about a topic, then see which key terms you got and which you missed).
+- **Works on phones:** Android keyboards that compose whole words are scored letter by letter, touch targets are at least 44 px, and the layout survives 200% text and landscape mode.
+- **Accessible:** every screen passes an automated WCAG 2.1 AA scan (axe-core) in both light and dark themes, works fully by keyboard, and respects reduced motion.
+- **Private and secure:** no backend, no accounts, no analytics. A strict Content Security Policy blocks inline and third-party scripts, and all assets are self-hosted.
+- **Offline-ready:** an installable app with a network-first service worker.
+- **Tested:** Node unit tests for scoring and matching, Playwright end-to-end tests (including one regression test per past bug), and CI on every push, with a cross-browser smoke test in Firefox and WebKit.
+
+## Tech and decisions
+
+Plain JavaScript with no framework or bundler, Tailwind CSS, and static JSON word lists, deployed on Vercel. Scoring and text rules are pure functions in [`public/typing-core.js`](public/typing-core.js), so they can be unit-tested without a browser. [DECISIONS.md](DECISIONS.md) explains the main trade-offs (for example, why the original FastAPI backend was dropped in favour of static files), and [SPEC.md](SPEC.md) describes every screen.
+
+---
+
+# Details
+
 ## Word lists
 
 English and Filipino vocabulary lives in versioned JSON files, served as ordinary static files next to the page:

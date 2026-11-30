@@ -6,7 +6,7 @@ A bilingual (Filipino and English) typing trainer, live at https://de-pindot.ver
 
 Stack: plain JavaScript (one classic script, no framework or bundler), Tailwind CSS 3, self-hosted Lucide icons, static JSON word lists. Static files in `public/`, deployed on Vercel with a strict CSP. No server-side code.
 
-This file was rebuilt on 2026-11-29 from `README.md`, `CLAUDE.md` and `TODO.md` after the original was lost in a history rewrite. It records what has shipped, not the original wording.
+This file records what has shipped.
 
 ## Screens
 

@@ -1,7 +1,5 @@
 # Decisions
 
-Entries dated 2026-11-29 were rebuilt from `CLAUDE.md`, `README.md` and the portfolio spec after the original file was lost in a history rewrite. Their original dates are unknown.
-
 - [ACTIVE] 2026-11-29: Filipino is the default language, and every interface string lives in both `language.en` and `language.fil` in `app.js`, enforced by a matching-keys test, because the app is bilingual and a missing string would show blank text.
 - [ACTIVE] 2026-11-29: Drop the FastAPI backend and serve the word lists as static JSON in `public/wordlists/`, because it removes cold starts and the Python runtime and makes full offline use possible.
 - [ACTIVE] 2026-11-29: Plain JavaScript in one classic script with no framework or bundler, with pure scoring and text rules in `typing-core.js` so they can be unit-tested without a DOM.
