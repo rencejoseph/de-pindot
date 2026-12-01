@@ -26,6 +26,22 @@ test.describe("installable app", () => {
     }
   });
 
+  test("the link preview image is 1200x630 and matches its tags", async ({ page }) => {
+    await openApp(page, { language: "en" });
+    const meta = (selector) => page.locator(selector).getAttribute("content");
+    expect(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
+    const image = await meta('meta[property="og:image"]');
+    expect(await meta('meta[name="twitter:image"]')).toBe(image);
+    expect([await meta('meta[property="og:image:width"]'), await meta('meta[property="og:image:height"]')]).toEqual(["1200", "630"]);
+    const size = await page.evaluate(async (url) => {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }, new URL(image).pathname);
+    expect(size).toEqual([1200, 630]);
+  });
+
   test("works offline once it has been opened", async ({ page, context }) => {
     await openApp(page, { language: "en" });
     await page.evaluate(() => navigator.serviceWorker.ready);
