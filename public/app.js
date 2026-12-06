@@ -183,7 +183,6 @@
                 noSavedContent: "No saved content",
                 passageInstructions: "Type the passage in order, preserving punctuation and capitalization. It ends when you finish the last word.",
                 manageContent: "Manage custom content",
-                // TODO(human): privacy wording awaits maintainer approval before launch (RA 10173 transparency).
                 privacy: "Privacy",
                 privacyTitle: "Your data stays on this device",
                 privacyClose: "Close",
@@ -194,6 +193,9 @@
                 privacyDeleteHeading: "How to delete your data",
                 privacyDeleteText: "Use Clear history on the Progress screen. Use the delete buttons for custom word lists and passages, Dictation sets and Recall topics. To remove everything at once, clear this site's data in your browser's settings.",
                 privacyDeleteIos: "On iPhone and iPad, an app added to the Home Screen keeps its own data, separate from Safari.",
+                privacyContactHeading: "Who runs de-pindot",
+                privacyContactText: "de-pindot is made and run by Rence Joseph Cadsawan. For questions about your privacy or your data, send an email or open an issue on GitHub.",
+                privacyContactIssues: "GitHub issues",
                 contentDialogTitle: "Custom practice content",
                 contentDialogDescription: "Your lists and passages stay in this browser.",
                 loadContent: "Load saved content",
@@ -536,7 +538,6 @@
                 noSavedContent: "Walang naka-save na teksto",
                 passageInstructions: "I-type ang talata ayon sa pagkakasunod-sunod at panatilihin ang bantas at malaki/maliit na letra. Matatapos ito sa huling salita.",
                 manageContent: "Ayusin ang sariling teksto",
-                // TODO(human): privacy wording awaits maintainer approval before launch (RA 10173 transparency).
                 privacy: "Privacy",
                 privacyTitle: "Nasa device mo lang ang iyong data",
                 privacyClose: "Isara",
@@ -547,6 +548,9 @@
                 privacyDeleteHeading: "Paano burahin ang iyong data",
                 privacyDeleteText: "Pindutin ang Burahin ang kasaysayan sa screen ng Progress. Gamitin ang mga button ng pagbura para sa sariling listahan ng salita at talata, mga set sa Dictation at mga paksa sa Recall. Para mabura ang lahat nang sabay, i-clear ang data ng site na ito sa settings ng iyong browser.",
                 privacyDeleteIos: "Sa iPhone at iPad, may sariling data ang app na idinagdag sa Home Screen, hiwalay sa Safari.",
+                privacyContactHeading: "Sino ang nagpapatakbo ng de-pindot",
+                privacyContactText: "Ang de-pindot ay ginawa at pinapatakbo ni Rence Joseph Cadsawan. Para sa mga tanong tungkol sa iyong privacy o data, mag-email o magbukas ng issue sa GitHub.",
+                privacyContactIssues: "Mga issue sa GitHub",
                 contentDialogTitle: "Sariling teksto para sa ensayo",
                 contentDialogDescription: "Sa browser na ito lang mananatili ang iyong mga listahan at talata.",
                 loadContent: "Magbukas ng naka-save na teksto",
@@ -2750,7 +2754,7 @@
             document.getElementById("privacy-label").textContent = text.privacy;
             document.getElementById("privacy-title").textContent = text.privacyTitle;
             document.getElementById("privacy-close").setAttribute("aria-label", text.privacyClose);
-            for (const key of ["privacyStoredHeading", "privacyStoredText", "privacyChildrenHeading", "privacyChildrenText", "privacyDeleteHeading", "privacyDeleteText", "privacyDeleteIos"]) {
+            for (const key of ["privacyStoredHeading", "privacyStoredText", "privacyChildrenHeading", "privacyChildrenText", "privacyDeleteHeading", "privacyDeleteText", "privacyDeleteIos", "privacyContactHeading", "privacyContactText", "privacyContactIssues"]) {
                 document.getElementById(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)).textContent = text[key];
             }
             document.getElementById("install-app-label").textContent = text.installApp;

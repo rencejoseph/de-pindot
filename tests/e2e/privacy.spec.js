@@ -47,3 +47,19 @@ test("privacy close button is a 44 px touch target inside a phone screen @mobile
   expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
   expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
 });
+
+test("privacy notice names who runs de-pindot and how to reach them", async ({ page }) => {
+  await openApp(page, { language: "en" });
+  await openPrivacy(page);
+  await expect(page.locator("#privacy-contact-text")).toContainText("Rence Joseph Cadsawan");
+  await expect(page.locator("#privacy-contact-email")).toHaveAttribute("href", "mailto:rencejosephcadsawan@gmail.com");
+  await expect(page.locator("#privacy-contact-issues")).toHaveText("GitHub issues");
+  await expect(page.locator("#privacy-contact-issues")).toHaveAttribute("href", "https://github.com/rencejoseph/de-pindot/issues");
+});
+
+test("privacy contact section is in Filipino", async ({ page }) => {
+  await openApp(page, { language: "fil" });
+  await openPrivacy(page);
+  await expect(page.locator("#privacy-contact-heading")).toHaveText("Sino ang nagpapatakbo ng de-pindot");
+  await expect(page.locator("#privacy-contact-issues")).toHaveText("Mga issue sa GitHub");
+});

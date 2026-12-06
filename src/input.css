@@ -2449,6 +2449,11 @@ body.is-paused .pause-notice {
         min-height: 2.75rem;
     }
 
+    #privacy-contact-email,
+    #privacy-contact-issues {
+        min-height: 2.75rem;
+    }
+
     .panel-close,
     #privacy-close,
     .dictation-icon-button {
