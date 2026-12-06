@@ -4,6 +4,14 @@ const { openApp, trackPageErrors, openStudyTool } = require("./helpers");
 const panel = (page) => page.locator("#dictation-panel");
 const wordInputs = (page) => page.locator(".dictation-word-input");
 
+// Headless Chromium on Linux (CI) has no speech voices, but Windows and macOS
+// do. The tests assume none, so hide them to behave the same everywhere.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window.speechSynthesis) window.speechSynthesis.getVoices = () => [];
+  });
+});
+
 async function openDictation(page) {
   await openStudyTool(page, "dictation");
   await expect(page.getByRole("button", { name: "New set" })).toBeEnabled();
