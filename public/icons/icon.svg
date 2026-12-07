@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#0e6b52"/>
-  <rect x="52" y="40" width="408" height="400" rx="88" fill="#34d399" stroke="#5ee4b2" stroke-width="2"/>
-  
-  <g fill="none" stroke="#0f0f12" stroke-width="31.28" stroke-linecap="round">
-    <circle cx="202.64" cy="269.348" r="53.36"/>
-    <line x1="256" y1="122.24" x2="256" y2="269.348"/>
+  <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#047857"/>
+  <g clip-path="url(#tile)"><g transform="translate(256 256) scale(1.05) translate(-256 -262)"><g stroke="#ffffff" stroke-width="14" stroke-linecap="round"><path d="M177.7 205.1 L148.7 191.6"/><path d="M192.2 188.5 L174.8 161.6"/><path d="M213.3 182.0 L212.7 150.0"/></g>
+  <g stroke="#0f2a3d" stroke-width="12" stroke-linejoin="round">
+    <path d="M140 266 L244 324 L244 412 L100 332 Z" fill="#a7f3d0"/>
+    <path d="M244 324 L352 264 L392 330 L244 412 Z" fill="#6ee7b7"/>
+    <path d="M140 266 L250 206 L352 264 L244 324 Z" fill="#ffffff"/>
   </g>
-  <g fill="none" stroke="#ffffff" stroke-width="31.28" stroke-linecap="round">
-    <circle cx="309.36" cy="210.652" r="53.36"/>
-    <line x1="256" y1="210.652" x2="256" y2="357.76"/>
-  </g></svg>
+  <g transform="translate(248 266) rotate(40)" stroke="#0f2a3d" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M-23 -23 A23 23 0 0 0 23 -23 L23 -100 L135 -100 L135 -150 C160 -200 160 -260 145 -300 L150 -460 L10 -460 L10 -300 C-15 -240 -28 -180 -23 -120 Z"/>
+    <path d="M23 -140 L23 -82 A20 20 0 0 0 63 -82 L63 -140" fill="#d1fae5"/><path d="M63 -140 L63 -99 A19 19 0 0 0 101 -99 L101 -140" fill="#d1fae5"/><path d="M101 -140 L101 -117 A17 17 0 0 0 135 -117 L135 -140" fill="#d1fae5"/>
+  </g></g></g></svg>
