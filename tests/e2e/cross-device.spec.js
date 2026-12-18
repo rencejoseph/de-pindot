@@ -35,7 +35,7 @@ test.describe("Android keyboards that compose words @mobile", () => {
     // Gboard-style: the word is built up before it is committed with Space.
     for (const text of ["h", "he", "hel"]) await compose(text);
     await expect(page.locator("body")).toHaveClass(/is-typing/);
-    await expect(page.locator("#word-display .word").first().locator(".char.text-emerald-400")).toHaveCount(3);
+    await expect(page.locator("#word-display .word").first().locator(".char.is-correct")).toHaveCount(3);
 
     // A typo ("helo"), then deleted and fixed before Space.
     await compose("helo");
@@ -43,7 +43,7 @@ test.describe("Android keyboards that compose words @mobile", () => {
     await compose("hell");
     await compose("hello");
     await cdp.send("Input.insertText", { text: "hello" });
-    await expect(page.locator("#word-display .word").first().locator(".char.text-emerald-400")).toHaveCount(5);
+    await expect(page.locator("#word-display .word").first().locator(".char.is-correct")).toHaveCount(5);
 
     for (const word of [" ", "world ", "again ", "and ", "again"]) await cdp.send("Input.insertText", { text: word });
     await expect(page.locator("#results-panel")).toBeVisible();

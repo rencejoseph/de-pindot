@@ -234,7 +234,7 @@
                 sizeSmall: "Small",
                 sizeMedium: "Medium",
                 sizeLarge: "Large",
-                colorTeal: "Teal",
+                colorEmerald: "Emerald",
                 colorSunflower: "Sunflower",
                 colorBlue: "Blue",
                 colorViolet: "Violet",
@@ -258,6 +258,7 @@
                 secondsShort: "s",
                 accuracy: "Accuracy",
                 wordsToType: "Words to type",
+                typingInputLabel: "Type the displayed words",
                 timedMode: "Timed mode",
                 wordMode: "Word-count mode",
                 switchToTime: "Switch to timed mode",
@@ -589,7 +590,7 @@
                 sizeSmall: "Maliit",
                 sizeMedium: "Katamtaman",
                 sizeLarge: "Malaki",
-                colorTeal: "Teal",
+                colorEmerald: "Esmeralda",
                 colorSunflower: "Sunflower",
                 colorBlue: "Asul",
                 colorViolet: "Lila",
@@ -613,6 +614,7 @@
                 secondsShort: "s",
                 accuracy: "Kawastuhan",
                 wordsToType: "Mga salitang ita-type",
+                typingInputLabel: "I-type ang mga salitang nakikita",
                 timedMode: "May takdang oras",
                 wordMode: "Bilang ng salita",
                 switchToTime: "Lumipat sa mode na may oras",
@@ -915,9 +917,9 @@
         let speedSamples = [];
         let lastSpeedSampleTime = 0;
         let lastSpeedSampleChars = 0;
-        const displaySettings = { font: "mono", textSize: "medium", accent: "teal" };
-        const accentOptions = ["teal", "sunflower", "blue", "violet"];
-        const defaultThemeAccents = { dark: "teal", light: "sunflower" };
+        const displaySettings = { font: "mono", textSize: "medium", accent: "emerald" };
+        const accentOptions = ["emerald", "sunflower", "blue", "violet"];
+        const defaultThemeAccents = { dark: "emerald", light: "emerald" };
         const themeAccents = { ...defaultThemeAccents };
         let keySoundEnabled = storage.get("de-pindot-key-sound") === "true";
         const keySoundPlayers = [];
@@ -1123,27 +1125,27 @@
             practiceContentMenu.replaceChildren();
             const randomButton = document.createElement("button");
             randomButton.type = "button";
-            randomButton.className = "w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
+            randomButton.className = "menu-row w-full px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
             randomButton.textContent = text.randomContent;
             randomButton.addEventListener("click", () => selectPracticeContent("random"));
             practiceContentMenu.appendChild(randomButton);
 
             for (const type of ["list", "passage"]) {
                 const heading = document.createElement("p");
-                heading.className = "px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-zinc-400";
+                heading.className = "px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted";
                 heading.textContent = type === "list" ? text.customList : text.customPassage;
                 practiceContentMenu.appendChild(heading);
                 const items = customContent.filter((item) => item.type === type);
                 if (items.length === 0) {
                     const empty = document.createElement("p");
-                    empty.className = "px-3 py-2 text-sm text-zinc-500";
+                    empty.className = "px-3 py-2 text-sm text-muted";
                     empty.textContent = text.noSavedContent;
                     practiceContentMenu.appendChild(empty);
                 }
                 for (const item of items) {
                     const button = document.createElement("button");
                     button.type = "button";
-                    button.className = "w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
+                    button.className = "menu-row w-full truncate px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
                     button.textContent = item.title;
                     button.setAttribute("aria-pressed", String(contentMode === type && selectedCustomContentId === item.id));
                     button.addEventListener("click", () => {
@@ -1157,7 +1159,7 @@
 
             const manageButton = document.createElement("button");
             manageButton.type = "button";
-            manageButton.className = "mt-2 flex w-full items-center gap-2 rounded-md border-t border-zinc-700 px-3 py-3 text-left text-sm text-emerald-300 hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
+            manageButton.className = "menu-row mt-2 flex w-full items-center gap-2 border-t border-line px-3 py-3 text-left text-sm text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring";
             manageButton.textContent = text.manageContent;
             manageButton.addEventListener("click", () => {
                 practiceContentMenu.classList.add("hidden");
@@ -1260,14 +1262,13 @@
 
         function setTheme(isLight) {
             document.body.classList.toggle("light-mode", isLight);
-            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#f4f4f5" : "#18181b");
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor("--color-canvas"));
             displaySettings.accent = themeAccents[isLight ? "light" : "dark"];
             document.body.dataset.accent = displaySettings.accent;
             accentSetting.value = displaySettings.accent;
             const text = language[currentLanguage];
             themeToggle.setAttribute("aria-label", isLight ? text.switchToDark : text.switchToLight);
             themeToggle.title = isLight ? text.switchToDark : text.switchToLight;
-            storage.set("de-pindot-theme", isLight ? "light" : "dark");
         }
 
         // The theme change animates as a circle growing from the theme button.
@@ -1349,8 +1350,10 @@
             const legacyAccent = storage.get("de-pindot-accent");
             displaySettings.font = ["mono", "sans", "serif"].includes(font) ? font : "mono";
             displaySettings.textSize = ["small", "medium", "large"].includes(textSize) ? textSize : "medium";
+            // "teal" is the old name of emerald.
+            const rename = (accent) => (accent === "teal" ? "emerald" : accent);
             for (const theme of ["dark", "light"]) {
-                const accent = storage.get(`de-pindot-accent-${theme}`);
+                const accent = rename(storage.get(`de-pindot-accent-${theme}`));
                 themeAccents[theme] = accentOptions.includes(accent)
                     ? accent
                     : accentOptions.includes(legacyAccent) && legacyAccent !== "teal"
@@ -1977,8 +1980,8 @@
             const plotWidth = chartWidth - left - right;
             const plotHeight = chartHeight - top - bottom;
             const maxSpeed = Math.max(10, Math.ceil(Math.max(...oldestFirst.map((session) => session.wpm)) / 10) * 10);
-            const textColor = document.body.classList.contains("light-mode") ? "#71717a" : "#a1a1aa";
-            const gridColor = document.body.classList.contains("light-mode") ? "#e4e4e7" : "#3f3f46";
+            const textColor = themeColor("--color-muted");
+            const gridColor = themeColor("--color-line");
 
             for (const tick of [0, maxSpeed / 2, maxSpeed]) {
                 const y = top + plotHeight * (1 - tick / maxSpeed);
@@ -2011,7 +2014,7 @@
 
             for (const { x, y, session } of points) {
                 const point = createSvgElement("circle", {
-                    cx: x, cy: y, r: 4, fill: "var(--app-accent)", stroke: document.body.classList.contains("light-mode") ? "#fff" : "#18181b", "stroke-width": 2
+                    cx: x, cy: y, r: 4, fill: "var(--app-accent)", stroke: themeColor("--color-surface-solid"), "stroke-width": 2
                 });
                 point.appendChild(createSvgElement("title"));
                 point.firstChild.textContent = `${session.wpm} ${language[session.language].wpm} · ${session.accuracy}%`;
@@ -2041,7 +2044,7 @@
 
             for (const session of sessions.slice(0, 10)) {
                 const row = document.createElement("article");
-                row.className = "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-700/70 bg-zinc-900/30 p-3";
+                row.className = "flex flex-wrap items-center justify-between gap-3 rounded-tile border border-line-subtle bg-surface-sunken p-3";
 
                 const description = document.createElement("div");
                 description.className = "min-w-0";
@@ -2049,7 +2052,7 @@
                 date.className = "text-sm font-semibold";
                 date.textContent = dateFormatter.format(new Date(session.timestamp));
                 const details = document.createElement("p");
-                details.className = "mt-1 text-xs text-zinc-400";
+                details.className = "mt-1 text-xs text-muted";
                 details.textContent = `${language[session.language].name} · ${language[session.language].sessionMode(session)} · ${language[currentLanguage].errors}: ${session.errors} · ${language[currentLanguage].wordsCompleted}: ${session.wordsCompleted}`;
                 description.append(date, details);
 
@@ -2191,14 +2194,14 @@
             keyboardChatterList.replaceChildren();
             if (keyboardTester.chatter.size === 0) {
                 const empty = document.createElement("li");
-                empty.className = "text-zinc-400";
+                empty.className = "text-muted";
                 empty.textContent = text.chatterNone;
                 keyboardChatterList.appendChild(empty);
                 return;
             }
             for (const [code, record] of keyboardTester.chatter) {
                 const item = document.createElement("li");
-                item.className = "rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1";
+                item.className = "notice px-2 py-1";
                 item.textContent = text.chatterFlag(code, record.count, formatKeyboardMs(record.shortestGap));
                 keyboardChatterList.appendChild(item);
             }
@@ -2813,6 +2816,7 @@
             document.getElementById("results-restart-button").setAttribute("aria-label", text.tryAgain);
             document.getElementById("results-restart-button").title = text.tryAgainShortcut;
             document.getElementById("typing-viewport").setAttribute("aria-label", text.wordsToType);
+            typingInput.setAttribute("aria-label", text.typingInputLabel);
             document.getElementById("wordlist-status").textContent = text.footer;
             updateKeyboardTesterToggle();
             document.getElementById("keyboard-tester-title").textContent = text.keyboardTester;
@@ -2851,7 +2855,7 @@
             wordSpan.className = "word inline-block whitespace-nowrap";
             for (const char of word) {
                 const charSpan = document.createElement("span");
-                charSpan.className = "char text-zinc-500";
+                charSpan.className = "char";
                 charSpan.textContent = char;
                 wordSpan.appendChild(charSpan);
             }
@@ -2935,9 +2939,9 @@
             const words = wordDisplay.children;
             const nextCursor = words[currentWordIndex]?.children[currentCharIndex] || null;
             if (cursorChar && cursorChar !== nextCursor) {
-                cursorChar.classList.remove("border-l-2", "border-emerald-400", "bg-zinc-800");
+                cursorChar.classList.remove("is-cursor");
             }
-            nextCursor?.classList.add("border-l-2", "border-emerald-400", "bg-zinc-800");
+            nextCursor?.classList.add("is-cursor");
             cursorChar = nextCursor;
 
             let activeChar = nextCursor;
@@ -3016,6 +3020,11 @@
             lastSpeedSampleChars = netCorrectChars;
         }
 
+        // A design token's current value (src/input.css), for SVG charts.
+        function themeColor(token) {
+            return getComputedStyle(document.body).getPropertyValue(token).trim();
+        }
+
         function renderSpeedChart(elapsed, averageWpm, peakWpm) {
             const chart = document.getElementById("result-wpm-chart");
             const svgNamespace = "http://www.w3.org/2000/svg";
@@ -3025,11 +3034,10 @@
             const top = 18;
             const bottom = 202;
             const chartDuration = Math.max(elapsed, 1);
-            const isLight = document.body.classList.contains("light-mode");
-            const lineColor = getComputedStyle(document.body).getPropertyValue("--app-accent").trim() || (isLight ? "#a16207" : "#34d399");
-            const peakColor = getComputedStyle(document.body).getPropertyValue("--app-accent-hover").trim() || (isLight ? "#854d0e" : "#6ee7b7");
-            const textColor = isLight ? "#52525b" : "#a1a1aa";
-            const gridColor = isLight ? "#e4e4e7" : "#3f3f46";
+            const lineColor = themeColor("--app-accent");
+            const peakColor = themeColor("--app-accent-hover");
+            const textColor = themeColor("--color-muted");
+            const gridColor = themeColor("--color-line");
             const maxWpm = Math.max(4, Math.ceil((Math.max(peakWpm || 0, averageWpm) * 1.2) / 4) * 4);
             const yForWpm = (wpm) => bottom - (Math.min(wpm, maxWpm) / maxWpm) * (bottom - top);
             const xForTime = (time) => left + (Math.min(time, chartDuration) / chartDuration) * (right - left);
@@ -3164,7 +3172,7 @@
                     cy: peakY,
                     r: 5,
                     fill: peakColor,
-                    stroke: isLight ? "#fff" : "#18181b",
+                    stroke: themeColor("--color-surface-solid"),
                     "stroke-width": 2
                 });
             }
@@ -3382,7 +3390,7 @@
         }
 
         function isCorrectSpan(span) {
-            return span?.classList.contains("text-emerald-400") === true;
+            return span?.classList.contains("is-correct") === true;
         }
 
         function isCurrentWordCorrect(charSpans) {
@@ -3395,7 +3403,7 @@
             const span = charSpans[currentCharIndex];
             if (span) {
                 if (isCorrectSpan(span)) netCorrectChars--;
-                span.className = "char text-zinc-500";
+                span.className = "char";
             }
             return true;
         }
@@ -3455,11 +3463,11 @@
             if (currentCharIndex < charSpans.length) {
                 const charSpan = charSpans[currentCharIndex];
                 if (key === charSpan.textContent) {
-                    charSpan.className = "char text-emerald-400";
+                    charSpan.className = "char is-correct";
                     correctChars++;
                     netCorrectChars++;
                 } else {
-                    charSpan.className = "char bg-rose-500/20 text-rose-500";
+                    charSpan.className = "char is-incorrect";
                     errors++;
                 }
             } else {
@@ -3766,6 +3774,7 @@
         themeToggle.addEventListener("click", () => {
             // Mid-animation, toggle away from the theme being switched to.
             const isLight = themeTransitionTarget ?? document.body.classList.contains("light-mode");
+            storage.set("de-pindot-theme", isLight ? "dark" : "light");
             transitionTheme(!isLight);
         });
         settingsToggle.addEventListener("click", () => {
@@ -3872,7 +3881,14 @@
             storage,
         });
         currentLanguage = storage.get("de-pindot-language") === "en" ? "en" : "fil";
-        setTheme(storage.get("de-pindot-theme") === "light");
+        // Until the user picks a theme with the header button, follow the
+        // system's light or dark setting, also when it changes.
+        const systemLight = window.matchMedia("(prefers-color-scheme: light)");
+        const savedTheme = () => storage.get("de-pindot-theme");
+        setTheme(savedTheme() ? savedTheme() === "light" : systemLight.matches);
+        systemLight.addEventListener("change", () => {
+            if (!savedTheme()) transitionTheme(systemLight.matches);
+        });
         loadDisplaySettings();
         loadCachedWordBank(currentLanguage);
         activeWordBank = wordBanks[currentLanguage];

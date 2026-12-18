@@ -2,1592 +2,1466 @@
 @tailwind components;
 @tailwind utilities;
 
-        @media (min-width: 640px) {
-            html {
-                scrollbar-gutter: stable;
-            }
-        }
+/* ======================================================================
+   Design tokens
+   Every colour the app uses, by role. Tailwind maps them to classes
+   (bg-surface, text-muted, border-line, text-accent…, see
+   tailwind.config.js), and the custom CSS below uses var(). Dark is the
+   default; body.light-mode swaps the values, so components need no
+   light-mode overrides. All text pairs pass WCAG AA in both themes (the
+   accessibility tests check this). DESIGN.md explains when to use which.
+   ====================================================================== */
 
-        @media (prefers-reduced-motion: no-preference) {
-            ::view-transition-group(root) {
-                animation-duration: 500ms;
-            }
+body {
+    /* Page and surfaces, from the bottom up. */
+    --color-canvas: #18181b;
+    --color-surface: rgb(39 39 42 / 0.5); /* panels and the typing box */
+    --color-surface-raised: #27272a; /* menus, dialogs, the tour card */
+    --color-surface-sunken: rgb(24 24 27 / 0.3); /* cards and tiles inside a panel */
+    --color-surface-hover: #3f3f46; /* menu rows under the pointer */
+    --color-field: #18181b; /* inputs and selects */
+    --color-surface-solid: #202023; /* the surface over the canvas, as one opaque colour */
 
-            ::view-transition-image-pair(root) {
-                isolation: isolate;
-            }
+    /* Lines */
+    --color-line: #3f3f46;
+    --color-line-subtle: rgb(63 63 70 / 0.7);
+    --color-line-strong: #52525b; /* inputs and secondary buttons */
+    --color-icon: #d4d4d8; /* icon-only buttons */
 
-            ::view-transition-old(root) {
-                animation: none;
-                z-index: 1;
-            }
+    /* Text */
+    --color-fg: #f4f4f5;
+    --color-fg-soft: #d4d4d8; /* body copy, icon buttons */
+    --color-muted: #a1a1aa; /* labels and descriptions */
+    --color-faint: #71717a; /* words not typed yet, decorative only */
+    --color-danger: #fb7185;
+    --color-danger-line: #f43f5e;
+    --color-danger-soft: rgb(244 63 94 / 0.1);
+    --color-warning: #fde68a;
+    --color-warning-line: rgb(251 191 36 / 0.4);
+    --color-warning-soft: rgb(251 191 36 / 0.08);
+    --color-highlight: #fbbf24; /* stars, new-best badge */
 
-            ::view-transition-new(root) {
-                animation: theme-circle-reveal 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
-                z-index: 2;
-            }
+    --shadow-overlay: 0 20px 40px rgb(0 0 0 / 0.45);
+    --shadow-lift: 0 6px 16px rgb(0 0 0 / 0.18);
 
-            html[data-theme-transition="to-dark"]::view-transition-old(root) {
-                animation: theme-circle-close 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
-                z-index: 2;
-            }
+    /* Accent: emerald by default, or the one picked in Settings. */
+    --app-accent: #34d399;
+    --app-accent-hover: #6ee7b7;
+    --app-accent-soft: #064e3b;
+    --app-accent-ring: #a7f3d0;
+    --app-on-accent: #09090b; /* text on an accent background */
 
-            html[data-theme-transition="to-dark"]::view-transition-new(root) {
-                animation: none;
-                z-index: 1;
-            }
+    /* Correctly typed letters */
+    --typed-correct: var(--app-accent);
+}
 
-            @keyframes theme-circle-reveal {
-                from {
-                    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
-                }
+body.light-mode {
+    --color-canvas: #f4f4f5;
+    --color-surface: #fff;
+    --color-surface-raised: #fff;
+    --color-surface-sunken: #fafafa;
+    --color-surface-hover: #f4f4f5;
+    --color-field: #fff;
+    --color-surface-solid: #fff;
 
-                to {
-                    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
-                }
-            }
+    --color-line: #d4d4d8;
+    --color-line-subtle: #d4d4d8;
+    --color-line-strong: #d4d4d8;
+    --color-icon: #52525b;
 
-            @keyframes theme-circle-close {
-                from {
-                    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
-                }
+    --color-fg: #18181b;
+    --color-fg-soft: #3f3f46;
+    --color-muted: #52525b;
+    --color-faint: #71717a;
+    --color-danger: #be123c;
+    --color-danger-line: #f43f5e;
+    --color-danger-soft: rgb(244 63 94 / 0.1);
+    --color-warning: #78350f;
+    --color-warning-line: #f59e0b;
+    --color-warning-soft: #fffbeb;
+    --color-highlight: #f59e0b;
 
-                to {
-                    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
-                }
-            }
-        }
+    --shadow-overlay: 0 20px 40px rgb(24 24 27 / 0.2);
 
-        #typing-viewport {
-            scrollbar-width: none;
-        }
+    --app-accent: #047857;
+    --app-accent-hover: #065f46;
+    --app-accent-soft: #d1fae5;
+    --app-accent-ring: #047857;
+    --app-on-accent: #fff;
 
-        header h1,
-        #instructions,
-        #wordlist-status {
-            -webkit-user-select: none;
-            user-select: none;
-        }
+    --typed-correct: var(--app-accent-hover);
+}
 
-        #typing-frame {
-            position: relative;
-        }
+body[data-accent="sunflower"] {
+    --app-accent: #fbbf24;
+    --app-accent-hover: #fcd34d;
+    --app-accent-soft: #78350f;
+    --app-accent-ring: #fde68a;
+}
 
-        #typing-input {
-            position: absolute;
-            inset: 1px;
-            z-index: 2;
-            width: calc(100% - 2px);
-            height: calc(100% - 2px);
-            resize: none;
-            overflow: hidden;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            color: transparent;
-            caret-color: transparent;
-            -webkit-text-fill-color: transparent;
-            opacity: 1;
-            font-size: 16px;
-        }
+body.light-mode[data-accent="sunflower"] {
+    --app-accent: #a16207;
+    --app-accent-hover: #854d0e;
+    --app-accent-soft: #fef3c7;
+    --app-accent-ring: #a16207;
+}
 
-        #typing-frame::before,
-        #typing-frame::after {
-            position: absolute;
-            top: 1px;
-            bottom: 1px;
-            width: 3rem;
-            content: "";
-            pointer-events: none;
-            z-index: 1;
-        }
+body[data-accent="blue"] {
+    --app-accent: #60a5fa;
+    --app-accent-hover: #93c5fd;
+    --app-accent-soft: #172554;
+    --app-accent-ring: #bfdbfe;
+}
 
-        #typing-frame::before {
-            left: 1px;
-            border-radius: 0.75rem 0 0 0.75rem;
-            background: linear-gradient(to right, #202023, transparent);
-        }
+body.light-mode[data-accent="blue"] {
+    --app-accent: #1d4ed8;
+    --app-accent-hover: #1e40af;
+    --app-accent-soft: #dbeafe;
+    --app-accent-ring: #1d4ed8;
+}
 
-        #typing-frame::after {
-            right: 1px;
-            border-radius: 0 0.75rem 0.75rem 0;
-            background: linear-gradient(to right, transparent, #202023);
-        }
+body[data-accent="violet"] {
+    --app-accent: #c084fc;
+    --app-accent-hover: #d8b4fe;
+    --app-accent-soft: #3b0764;
+    --app-accent-ring: #e9d5ff;
+}
 
-        #typing-viewport::-webkit-scrollbar {
-            display: none;
-        }
+body.light-mode[data-accent="violet"] {
+    --app-accent: #7e22ce;
+    --app-accent-hover: #6b21a8;
+    --app-accent-soft: #f3e8ff;
+    --app-accent-ring: #7e22ce;
+}
 
-        #word-display::before,
-        #word-display::after {
-            content: "";
-            flex: 0 0 50vw;
-        }
+/* ======================================================================
+   Components
+   Shared building blocks. They live in Tailwind's components layer, so a
+   utility on the same element (mt-3, w-full, hidden) still wins.
+   ====================================================================== */
 
-        body.light-mode {
-            background-color: #f4f4f5;
-            color: #18181b;
-        }
+@layer components {
+    /* Buttons: .btn plus one variant. */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.5rem;
+        border-radius: theme("borderRadius.control");
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
 
-        .light-mode header h1,
-        .light-mode #results-panel h2 {
-            color: var(--app-accent);
-        }
+    .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
 
-        .light-mode .not-found-page p:not(.font-mono).text-zinc-400 {
-            color: #52525b;
-        }
+    .btn:focus-visible,
+    .btn-icon:focus-visible {
+        outline: 2px solid var(--app-accent-ring);
+        outline-offset: 2px;
+    }
 
-        .light-mode .not-found-page .text-emerald-400 {
-            color: var(--app-accent);
-        }
+    .btn-primary {
+        background-color: var(--app-accent);
+        color: var(--app-on-accent);
+        font-weight: 700;
+    }
 
-        .light-mode .not-found-page a:focus-visible {
-            --tw-ring-color: var(--app-accent-ring);
-        }
+    .btn-secondary {
+        border: 1px solid var(--color-line-strong);
+        color: var(--color-fg);
+    }
 
-        .light-mode #result-time {
-            color: #18181b;
-        }
+    .btn-danger {
+        padding-inline: 0.5rem;
+        color: var(--color-danger);
+    }
 
-        .light-mode #test-panel > div:first-child {
-            border-color: #d4d4d8;
-            background-color: rgb(255 255 255 / 0.8);
-        }
-
-        .light-mode #test-panel label {
-            color: #52525b;
-        }
-
-        .light-mode #test-panel select {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #mode-toggle,
-        .light-mode #duration-setting,
-        .light-mode #word-count-setting {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #52525b;
-        }
-
-        .light-mode #duration-value,
-        .light-mode #word-count-value,
-        .light-mode #word-count-value {
-            color: #18181b;
-        }
-
-        .light-mode #language-toggle {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #52525b;
-        }
-
-        @media (hover: hover) {
-            .light-mode #language-toggle:hover {
-                background-color: #e4e4e7;
-                color: #18181b;
-            }
-        }
-
-        .language-divider {
-            border-color: #52525b;
-        }
-
-        #language-toggle {
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            border: 0;
-            background-color: #27272a;
-            box-shadow: inset 0 0 0 1px rgb(161 161 170 / 0.18);
-        }
-
-        #language-toggle::before {
-            position: absolute;
-            z-index: -1;
-            inset: 3px auto 3px 3px;
-            width: calc(50% - 3px);
-            border-radius: 9999px;
-            background-color: #52525b;
-            content: "";
-            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
-        }
-
-        #language-toggle[data-language="fil"]::before {
-            transform: translateX(100%);
-        }
-
-        #language-toggle .language-short,
-        #language-toggle .language-full {
-            color: #a1a1aa;
-            transition: color 220ms ease;
-        }
-
-        #language-toggle[data-language="en"] #language-en-short,
-        #language-toggle[data-language="en"] #language-en-full,
-        #language-toggle[data-language="fil"] #language-fil-short,
-        #language-toggle[data-language="fil"] #language-fil-full {
-            color: var(--app-accent);
-        }
-
-        .light-mode #language-toggle {
-            background-color: #e4e4e7;
-            box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.08);
-        }
-
-        .light-mode #language-toggle::before {
-            background-color: #fff;
-            box-shadow: 0 1px 3px rgb(24 24 27 / 0.16);
-        }
-
-        .light-mode #language-toggle .language-short,
-        .light-mode #language-toggle .language-full {
-            color: #71717a;
-        }
-
-        .light-mode #language-toggle[data-language="en"] #language-en-short,
-        .light-mode #language-toggle[data-language="en"] #language-en-full,
-        .light-mode #language-toggle[data-language="fil"] #language-fil-short,
-        .light-mode #language-toggle[data-language="fil"] #language-fil-full {
-            color: var(--app-accent);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #language-toggle::before,
-            #language-toggle .language-short,
-            #language-toggle .language-full {
-                transition: none;
-            }
-        }
-
-        .language-divider {
-            display: none;
-        }
-
-        .language-full {
-            display: inline;
-        }
-
-        .language-short {
-            display: none;
-        }
-
-        @media (hover: hover) {
-            .light-mode #duration-setting:hover,
-            .light-mode #word-count-setting:hover {
-                border-color: var(--app-accent) !important;
-                background-color: var(--app-accent-soft);
-                color: var(--app-accent);
-            }
-        }
-
-        .light-mode #duration-value,
-        .light-mode #word-count-value {
-            color: #18181b;
-        }
-
-        .light-mode #restart-button {
-            border-color: #e4e4e7 !important;
-            background-color: #e4e4e7;
-            color: #52525b;
-        }
-
-        .light-mode #restart-button:focus,
-        .light-mode #results-restart-button:focus,
-        .light-mode #typing-viewport:focus {
-            --tw-ring-color: var(--app-accent-ring);
-        }
-
-        .light-mode #results-restart-button {
-            background-color: var(--app-accent);
-            color: #fff;
-        }
-
-        @media (hover: hover) {
-            .light-mode #results-restart-button:hover {
-                background-color: var(--app-accent-hover);
-            }
-        }
-
-        .light-mode #instructions,
-        .light-mode footer,
-        .light-mode #session-saved-status,
-        .light-mode #coaching-tip,
-        .light-mode #results-panel .text-zinc-400,
-        .light-mode #progress-panel .text-zinc-400,
-        .light-mode #progress-status {
-            color: #52525b;
-        }
-
-        .light-mode #typing-viewport,
-        .light-mode #results-panel,
-        .light-mode #progress-panel {
-            border-color: #d4d4d8;
-            background-color: #fff;
-        }
-
-        .light-mode #progress-language-filter {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #progress-panel .bg-zinc-900\/30 {
-            border-color: #d4d4d8;
-            background-color: #fafafa;
-        }
-
-        .light-mode #result-chart-container {
-            border-color: #d4d4d8;
-            background-color: #fafafa;
-        }
-
-        .light-mode #result-chart-legend .bg-emerald-400 {
-            background-color: var(--app-accent);
-        }
-
-        .light-mode #result-chart-legend .border-zinc-400 {
-            border-color: #71717a;
-        }
-
-        .light-mode #result-chart-legend .bg-amber-400 {
+    @media (hover: hover) {
+        .btn-primary:hover:not(:disabled) {
             background-color: var(--app-accent-hover);
         }
 
-        .light-mode #typing-frame::before {
-            background: linear-gradient(to right, #fff, transparent);
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--app-accent);
         }
 
-        .light-mode #typing-frame::after {
-            background: linear-gradient(to right, transparent, #fff);
+        .btn-danger:hover:not(:disabled) {
+            background-color: var(--color-danger-soft);
         }
+    }
 
-        .light-mode #word-display .bg-zinc-800 {
+    /* A square icon-only button (needs an aria-label). */
+    .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex-shrink: 0;
+        border-radius: theme("borderRadius.control");
+        color: var(--color-icon);
+    }
+
+    .btn-icon.is-active,
+    .btn-icon[aria-expanded="true"] {
+        background-color: var(--app-accent-soft);
+        color: var(--app-accent-hover);
+    }
+
+    @media (hover: hover) {
+        .btn-icon:hover:not(:disabled) {
             background-color: var(--app-accent-soft);
-        }
-
-        .light-mode #word-display .text-emerald-400 {
             color: var(--app-accent-hover);
         }
-
-        .light-mode #word-display .border-emerald-400 {
-            border-color: var(--app-accent);
-        }
-
-        .light-mode #focus-exit {
-            color: var(--app-accent);
-        }
-
-        @media (hover: hover) {
-            .light-mode #focus-exit:hover {
-                background-color: #e4e4e7;
-                color: var(--app-accent-hover);
-            }
-        }
-
-        .light-mode #practice-content-menu,
-        .light-mode #content-dialog select,
-        .light-mode #content-dialog input,
-        .light-mode #content-dialog textarea {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #content-dialog {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #practice-content-menu {
-            border-color: #d4d4d8;
-            background-color: #fff;
-        }
-
-        @media (hover: hover) {
-            .light-mode #practice-content-menu button:hover {
-                background-color: #f4f4f5;
-            }
-        }
-
-        .light-mode #practice-content-menu .text-zinc-400,
-        .light-mode #practice-content-menu .text-zinc-500 {
-            color: #52525b;
-        }
-
-        #content-dialog::backdrop,
-        #privacy-dialog::backdrop {
-            background: rgb(0 0 0 / 0.65);
-        }
-
-        #privacy-dialog h2,
-        #privacy-dialog h3 {
-            color: var(--app-accent);
-        }
-
-        .light-mode #privacy-dialog {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #privacy-dialog .text-zinc-300,
-        .light-mode #privacy-dialog .text-zinc-400 {
-            color: #3f3f46;
-        }
-
-        @media (hover: hover) {
-            .light-mode #privacy-dialog button:hover {
-                background-color: #f4f4f5;
-            }
-        }
-
-        body.focus-mode {
-            padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-            background-color: #18181b;
-            --focus-background: #18181b;
-        }
-
-        body.light-mode.focus-mode {
-            background-color: #f4f4f5;
-            --focus-background: #f4f4f5;
-        }
-
-        body.focus-mode > div {
-            max-width: none;
-            background-color: inherit;
-        }
-
-        body.focus-mode header,
-        body.focus-mode footer,
-        body.focus-mode #test-controls,
-        body.focus-mode #instructions {
-            display: none;
-        }
-
-        body.focus-mode main {
-            display: flex;
-            flex: 1;
-            align-items: center;
-            margin-top: 0;
-            margin-bottom: 0;
-        }
-
-        body.focus-mode #test-panel {
-            width: 100%;
-        }
-
-        body.focus-mode #typing-viewport {
-            height: min(55vh, 24rem);
-            border-color: transparent;
-        }
-
-        body.focus-mode #typing-frame,
-        body.focus-mode #typing-viewport {
-            background-color: var(--focus-background);
-        }
-
-        body.focus-mode #focus-exit {
-            border-color: transparent;
-            background-color: transparent;
-            box-shadow: none;
-        }
-
-        body.focus-mode #typing-frame::before,
-        body.focus-mode #typing-frame::after {
-            display: none;
-        }
-
-        body.focus-mode #word-display {
-            font-size: clamp(2rem, 6vw, 4rem);
-        }
-
-        #focus-exit {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            z-index: 30;
-        }
-
-        body {
-            --app-accent: #34d399;
-            --app-accent-hover: #6ee7b7;
-            --app-accent-soft: #064e3b;
-            --app-accent-ring: #a7f3d0;
-        }
-
-        body.light-mode {
-            --app-accent: #0f766e;
-            --app-accent-hover: #115e59;
-            --app-accent-soft: #ccfbf1;
-            --app-accent-ring: #0f766e;
-        }
-
-        body.light-mode[data-accent="sunflower"] {
-            --app-accent: #a16207;
-            --app-accent-hover: #854d0e;
-            --app-accent-soft: #fef3c7;
-            --app-accent-ring: #a16207;
-        }
-
-        body[data-accent="sunflower"]:not(.light-mode) {
-            --app-accent: #fbbf24;
-            --app-accent-hover: #fcd34d;
-            --app-accent-soft: #78350f;
-            --app-accent-ring: #fde68a;
-        }
-
-        body[data-accent="blue"]:not(.light-mode) {
-            --app-accent: #60a5fa;
-            --app-accent-hover: #93c5fd;
-            --app-accent-soft: #172554;
-            --app-accent-ring: #bfdbfe;
-        }
-
-        body.light-mode[data-accent="blue"] {
-            --app-accent: #1d4ed8;
-            --app-accent-hover: #1e40af;
-            --app-accent-soft: #dbeafe;
-            --app-accent-ring: #1d4ed8;
-        }
-
-        body[data-accent="violet"]:not(.light-mode) {
-            --app-accent: #c084fc;
-            --app-accent-hover: #d8b4fe;
-            --app-accent-soft: #3b0764;
-            --app-accent-ring: #e9d5ff;
-        }
-
-        body.light-mode[data-accent="violet"] {
-            --app-accent: #7e22ce;
-            --app-accent-hover: #6b21a8;
-            --app-accent-soft: #f3e8ff;
-            --app-accent-ring: #7e22ce;
-        }
-
-        body.light-mode[data-accent="teal"] {
-            --app-accent: #0f766e;
-            --app-accent-hover: #115e59;
-            --app-accent-soft: #ccfbf1;
-            --app-accent-ring: #0f766e;
-        }
-
-        header h1,
-        #results-title {
-            color: var(--app-accent) !important;
-        }
-
-        #word-display .text-emerald-400 {
-            color: var(--app-accent) !important;
-        }
-
-        #word-display .border-emerald-400 {
-            border-color: var(--app-accent) !important;
-        }
-
-        #restart-button {
-            border-color: #3f3f46 !important;
-            color: #d4d4d8;
-        }
-
-        #mode-toggle {
-            color: #d4d4d8 !important;
-        }
-
-        #practice-content-toggle,
-        #focus-toggle {
-            color: #d4d4d8 !important;
-        }
-
-        @media (hover: hover) {
-            #mode-toggle:hover,
-            #practice-content-toggle:hover,
-            #focus-toggle:hover,
-            #restart-button:hover {
-                border-color: var(--app-accent-soft) !important;
-                background-color: var(--app-accent-soft) !important;
-                color: var(--app-accent-hover) !important;
-            }
-        }
-
-        body.light-mode #mode-toggle,
-        body.light-mode #practice-content-toggle,
-        body.light-mode #focus-toggle,
-        body.light-mode #restart-button {
-            color: #52525b !important;
-        }
-
-        @media (hover: hover) {
-            body.light-mode #mode-toggle:hover,
-            body.light-mode #practice-content-toggle:hover,
-            body.light-mode #focus-toggle:hover,
-            body.light-mode #restart-button:hover {
-                border-color: var(--app-accent-soft) !important;
-                background-color: var(--app-accent-soft) !important;
-                color: var(--app-accent-hover) !important;
-            }
-        }
-
-        #header-actions > #study-toggle,
-        #header-actions > #progress-toggle,
-        #header-actions > #settings-container > #settings-toggle,
-        #header-actions > #theme-toggle {
-            color: #d4d4d8 !important;
-        }
-
-        body.light-mode #header-actions > #study-toggle,
-        body.light-mode #header-actions > #progress-toggle,
-        body.light-mode #header-actions > #settings-container > #settings-toggle,
-        body.light-mode #header-actions > #theme-toggle {
-            color: #52525b !important;
-        }
-
-        @media (hover: hover) {
-            #header-actions > #study-toggle:hover,
-            #header-actions > #progress-toggle:hover,
-            #header-actions > #settings-container > #settings-toggle:hover,
-            body.light-mode #header-actions > #study-toggle:hover,
-            body.light-mode #header-actions > #progress-toggle:hover,
-            body.light-mode #header-actions > #settings-container > #settings-toggle:hover,
-            #header-actions > #theme-toggle:hover,
-            body.light-mode #header-actions > #theme-toggle:hover {
-                background-color: var(--app-accent-soft) !important;
-                color: var(--app-accent-hover) !important;
-            }
-        }
-
-        #theme-toggle:focus,
-        #progress-toggle:focus,
-        #settings-toggle:focus,
-        #mode-toggle:focus,
-        #duration-setting:focus,
-        #word-count-setting:focus,
-        #language-toggle:focus,
-        #restart-button:focus,
-        #typing-viewport:focus,
-        #results-restart-button:focus,
-        #settings-menu select:focus,
-        #study-toggle:focus,
-        #settings-menu button:focus,
-        #keyboard-tester-panel :focus {
-            --tw-ring-color: var(--app-accent-ring) !important;
-        }
-
-        #results-restart-button {
-            background-color: var(--app-accent) !important;
-        }
-
-        @media (hover: hover) {
-            #results-restart-button:hover {
-                background-color: var(--app-accent-hover) !important;
-            }
-        }
-
-        #result-chart-legend .bg-emerald-400 {
-            background-color: var(--app-accent) !important;
-        }
-
-        #result-chart-legend .bg-amber-400 {
-            background-color: var(--app-accent-hover) !important;
-        }
-
-        body[data-text-size="small"] #word-display {
-            font-size: 1.25rem;
-        }
-
-        body[data-text-size="large"] #word-display {
-            font-size: 1.875rem;
-        }
-
-        @media (min-width: 640px) {
-            body[data-text-size="small"] #word-display {
-                font-size: 1.5rem;
-            }
-
-            body[data-text-size="large"] #word-display {
-                font-size: 2.25rem;
-            }
-        }
-
-        .light-mode #settings-menu {
-            border-color: #d4d4d8;
-            background-color: #fff;
-        }
-
-        .light-mode #settings-menu h2 {
-            color: #18181b;
-        }
-
-        .light-mode #settings-menu label {
-            color: #52525b;
-        }
-
-        .light-mode #settings-menu select {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-        }
-
-        #settings-menu select {
-            appearance: none;
-            padding-right: 2.5rem;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-position: right 0.75rem center;
-            background-repeat: no-repeat;
-            background-size: 1rem;
-        }
-
-        @media (max-width: 639px) {
-            /* Padding includes the safe areas (notch, Dynamic Island, home
-               bar) so the installed iPhone app's content stays clear of them. */
-            body {
-                padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) !important;
-            }
-
-            body > div {
-                justify-content: flex-start !important;
-                gap: 1.5rem;
-            }
-
-            header {
-                display: grid !important;
-                grid-template-columns: 1fr auto;
-                gap: 0.75rem;
-            }
-
-            header > div {
-                display: contents !important;
-            }
-
-            header h1 {
-                font-size: 1.25rem !important;
-                line-height: 1.75rem;
-            }
-
-            #header-actions {
-                grid-column: 2;
-                grid-row: 1;
-                justify-self: end;
-            }
-
-            #header-actions > button,
-            #header-actions #settings-toggle {
-                width: 2rem;
-                height: 2rem;
-                padding: 0.375rem;
-            }
-
-            footer {
-                margin-top: auto;
-            }
-
-            main {
-                margin-top: 0 !important;
-                margin-bottom: 0 !important;
-            }
-
-            #test-controls {
-                display: grid !important;
-                grid-template-columns: 2.25rem 2.5rem 2.25rem 2.25rem 4.5rem 2.25rem;
-                justify-content: space-between;
-                justify-items: center;
-                gap: 0.25rem;
-                width: min(100%, 20rem);
-                margin-inline: auto;
-                margin-bottom: 1.25rem;
-                border: 0;
-                background: transparent;
-                padding: 0;
-            }
-
-            #mode-toggle {
-                grid-column: 1;
-            }
-
-            #duration-setting,
-            #word-count-setting {
-                grid-column: 2;
-                justify-self: stretch;
-                width: 2.5rem;
-                min-height: 2.5rem;
-                padding-inline: 0;
-            }
-
-            #practice-content-picker {
-                grid-column: 3;
-            }
-
-            #focus-toggle {
-                grid-column: 4;
-            }
-
-            #language-toggle {
-                grid-column: 5;
-                grid-row: 1;
-                justify-self: center;
-                width: 4.5rem;
-                height: 2rem;
-                min-height: 0;
-                margin-left: 0;
-                padding: 2px;
-                gap: 0;
-            }
-
-            #restart-button {
-                grid-column: 6;
-                grid-row: 1;
-            }
-
-            #mode-toggle,
-            #practice-content-toggle,
-            #focus-toggle,
-            #restart-button {
-                width: 2.25rem;
-                height: 2.5rem;
-            }
-
-            .language-full {
-                display: none;
-            }
-
-            .language-short {
-                display: inline;
-                width: 50%;
-                padding: 0.25rem 0;
-                text-align: center;
-            }
-
-            /* translate, not transform: the opening animation (menu-pop)
-               animates transform, and replacing this one sent the menu off
-               the right edge while it played, widening the page. */
-            #practice-content-menu {
-                left: 50%;
-                translate: -50% 0;
-            }
-
-            #settings-menu {
-                position: fixed;
-                top: var(--settings-menu-top, 5rem);
-                right: 1rem;
-                left: auto;
-                width: min(18rem, calc(100vw - 2rem));
-                max-height: calc(var(--app-height, 100dvh) - var(--settings-menu-top, 5rem) - 1rem);
-                margin-top: 0;
-                overflow-y: auto;
-            }
-        }
-
-        @media (min-width: 640px) {
-            #language-toggle {
-                border: 1px solid #3f3f46;
-                background-color: rgb(39 39 42 / 0.5);
-                box-shadow: none;
-            }
-
-            #language-toggle::before {
-                inset: 3px auto 3px 3px;
-                width: calc(50% - 3px);
-            }
-
-            .light-mode #language-toggle {
-                border-color: #d4d4d8;
-                background-color: #fff;
-                box-shadow: none;
-            }
-
-            .light-mode #language-toggle::before {
-                background-color: #f4f4f5;
-                box-shadow: none;
-            }
-
-            .language-full {
-                display: inline;
-            }
-
-            .language-short {
-                display: none;
-            }
-        }
-
-        @media (min-width: 640px) and (max-width: 899px) {
-            header {
-                display: grid !important;
-                grid-template-columns: 1fr auto;
-                align-items: center;
-                gap: 0.75rem;
-            }
-
-            header > div {
-                display: contents !important;
-            }
-
-            header h1 {
-                grid-column: 1;
-                grid-row: 1;
-            }
-
-            #header-actions {
-                grid-column: 2;
-                grid-row: 1;
-            }
-        }
-
-        #keyboard-tester-panel .keyboard-board {
-            --keyboard-unit: 2.65rem;
-            display: flex;
-            width: max-content;
-            min-width: 100%;
-            align-items: flex-start;
-            gap: 0.65rem;
-        }
-
-        #keyboard-tester-panel .keyboard-board[data-layout="full"] {
-            --keyboard-unit: 2.2rem;
-        }
-
-        #keyboard-tester-panel .keyboard-section {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        #keyboard-tester-panel .keyboard-row {
-            display: flex;
-            min-height: 2.65rem;
-            gap: 0.25rem;
-        }
-
-        #keyboard-tester-panel .keyboard-row-empty {
-            pointer-events: none;
-        }
-
-        #keyboard-tester-panel .keyboard-key,
-        #keyboard-tester-panel .keyboard-gap {
-            flex: 0 0 calc(var(--keyboard-unit) - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-gap {
-            visibility: hidden;
-        }
-
-        #keyboard-tester-panel .keyboard-key {
-            position: relative;
-            display: grid;
-            height: 2.65rem;
-            place-items: center;
-            border: 1px solid #52525b;
-            border-radius: 0.375rem;
-            background: #27272a;
-            color: #d4d4d8;
-            font-size: 0.7rem;
-            line-height: 1;
-            transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-        }
-
-        #keyboard-tester-panel .keyboard-board[data-layout="full"] .keyboard-key {
-            font-size: 0.6rem;
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="0.5"] {
-            flex-basis: calc(var(--keyboard-unit) * 0.5 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="1.25"] {
-            flex-basis: calc(var(--keyboard-unit) * 1.25 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="1.5"] {
-            flex-basis: calc(var(--keyboard-unit) * 1.5 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="1.75"] {
-            flex-basis: calc(var(--keyboard-unit) * 1.75 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="2"] {
-            flex-basis: calc(var(--keyboard-unit) * 2 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="2.25"] {
-            flex-basis: calc(var(--keyboard-unit) * 2.25 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="2.75"] {
-            flex-basis: calc(var(--keyboard-unit) * 2.75 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-board [data-width="6.25"] {
-            flex-basis: calc(var(--keyboard-unit) * 6.25 - 0.25rem);
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-height="2"] {
-            height: 5.55rem;
-            margin-bottom: -2.9rem;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-detectable="false"] {
-            border-style: dashed;
-            opacity: 0.55;
-        }
-
-        #keyboard-tester-panel .keyboard-key-label {
-            overflow: hidden;
-            max-width: 100%;
-            padding: 0 0.15rem;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        #keyboard-tester-panel .keyboard-board[data-layout="full"] .keyboard-key-label {
-            padding: 0;
-        }
-
-        #keyboard-tester-panel .keyboard-key-count {
-            position: absolute;
-            right: 0.2rem;
-            bottom: 0.15rem;
-            color: #a1a1aa;
-            font-size: 0.55rem;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
-            background: color-mix(in srgb, var(--app-accent) 20%, #27272a);
-            color: #fafafa;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
-            background: color-mix(in srgb, var(--app-accent) 35%, #27272a);
-            color: #fafafa;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
-            background: color-mix(in srgb, var(--app-accent) 75%, #27272a);
-            color: #18181b;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
-            background: color-mix(in srgb, var(--app-accent) 95%, #27272a);
-            color: #18181b;
-        }
-
-        #keyboard-tester-panel .keyboard-key[data-heat-level] .keyboard-key-count {
-            color: inherit;
-        }
-
-        #keyboard-tester-panel .keyboard-key.is-held {
-            z-index: 1;
-            border-color: var(--app-accent);
-            outline: 2px solid var(--app-accent);
-            outline-offset: 1px;
-            background: var(--app-accent-soft);
-            color: #fff;
-        }
-
-        #keyboard-tester-panel .keyboard-key.is-pressed:not(.is-held) {
-            border-color: var(--app-accent);
-            box-shadow: inset 0 -3px var(--app-accent);
-        }
-
-        #keyboard-tester-panel .keyboard-key.is-chatter {
-            outline: 2px dotted #fbbf24;
-            outline-offset: 1px;
-        }
-
-        #keyboard-tester-panel .keyboard-key.is-chatter::before {
-            position: absolute;
-            top: 0.12rem;
-            left: 0.18rem;
-            color: #fbbf24;
-            content: "!";
-            font-size: 0.6rem;
-            font-weight: 700;
-        }
-
-        .light-mode #keyboard-tester-panel {
-            border-color: #d4d4d8;
-            background-color: #fff;
-        }
-
-        #keyboard-tester-panel h2 {
-            color: var(--app-accent);
-        }
-
-        #keyboard-tester-panel input[type="range"],
-        #keyboard-tester-panel input[type="checkbox"] {
-            accent-color: var(--app-accent);
-        }
-
-        @media (hover: hover) {
-            #keyboard-tester-panel button.border-zinc-600:hover {
-                border-color: var(--app-accent);
-            }
-        }
-
-        .light-mode #keyboard-tester-panel .bg-zinc-900\/30 {
-            border-color: #d4d4d8;
-            background-color: #fafafa;
-        }
-
-        .light-mode #keyboard-tester-panel .text-zinc-400,
-        .light-mode #keyboard-tester-panel .text-zinc-500 {
-            color: #52525b;
-        }
-
-        .light-mode #keyboard-tester-panel .text-zinc-200,
-        .light-mode #keyboard-tester-panel .text-zinc-300 {
-            color: #27272a;
-        }
-
-        .light-mode #keyboard-tester-panel .border-zinc-600 {
-            border-color: #d4d4d8;
-        }
-
-        .light-mode #keyboard-layout-select {
-            border-color: #d4d4d8;
-            background-color: #fff;
-            color: #18181b;
-        }
-
-        .light-mode #keyboard-chatter-list .bg-amber-500\/10 {
-            border-color: #f59e0b;
-            background-color: #fffbeb;
-            color: #78350f;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key {
-            border-color: #a1a1aa;
-            background: #f4f4f5;
-            color: #27272a;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key-count {
-            color: #52525b;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
-            background: color-mix(in srgb, var(--app-accent) 12%, #f4f4f5);
-            color: #18181b;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
-            background: color-mix(in srgb, var(--app-accent) 25%, #f4f4f5);
-            color: #18181b;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
-            background: color-mix(in srgb, var(--app-accent) 40%, #f4f4f5);
-            color: #18181b;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
-            background: var(--app-accent);
-            color: #fff;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key.is-held {
-            background: var(--app-accent-soft);
-            color: #18181b;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key.is-chatter {
-            outline-color: #b45309;
-        }
-
-        .light-mode #keyboard-tester-panel .keyboard-key.is-chatter::before {
-            color: #b45309;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #keyboard-tester-panel .keyboard-key {
-                transition: none;
-            }
-        }
-
-        @media (hover: hover) {
-            #tour-replay:hover {
-                border-color: var(--app-accent);
-                color: var(--app-accent);
-            }
-        }
-
-        #tour-replay:focus {
-            --tw-ring-color: var(--app-accent-ring) !important;
-        }
-
-        .light-mode #tour-replay {
-            border-color: #d4d4d8;
-            color: #3f3f46;
-        }
-
-        @media (hover: hover) {
-            .light-mode #tour-replay:hover {
-                border-color: var(--app-accent);
-                color: var(--app-accent);
-            }
-        }
-
-        #tour {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-
-        #tour.is-open {
-            opacity: 1;
-        }
-
-        #tour .tour-blocker {
-            position: absolute;
-            inset: 0;
-        }
-
-        #tour .tour-spotlight {
-            position: absolute;
-            top: 0;
-            left: 0;
-            border-radius: 0.6rem;
-            outline: 2px solid var(--app-accent);
-            box-shadow: 0 0 0 200vmax rgba(9, 9, 11, 0.72);
-            pointer-events: none;
-        }
-
-        #tour .tour-spotlight.is-empty {
-            outline-color: transparent;
-        }
-
-        #tour .tour-card {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: min(22rem, calc(100vw - 2rem));
-            border: 1px solid #3f3f46;
-            border-radius: 0.75rem;
-            background: #27272a;
-            padding: 1rem;
-            color: #f4f4f5;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-        }
-
-        #tour.is-open .tour-spotlight {
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1), outline-color 0.2s ease;
-        }
-
-        #tour.is-open .tour-card {
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        #tour .tour-card.is-swapped .tour-body,
-        #tour .tour-card.is-swapped-actions .tour-actions {
-            animation: tour-text-in 0.35s ease;
-        }
-
-        #tour .tour-card {
-            overflow: hidden;
-        }
-
-        #tour .tour-count[hidden],
-        #tour .tour-languages[hidden] {
-            display: none;
-        }
-
-        #tour .tour-card.is-language-choice .tour-actions {
-            flex-wrap: wrap;
-        }
-
-        #tour .tour-languages {
-            display: flex;
-            flex-basis: 100%;
-            order: -1;
-            gap: 0.5rem;
-        }
-
-        #tour .tour-actions .tour-language {
-            flex: 1;
-            padding-block: 0.5rem;
-        }
-
-        #tour .tour-skip {
-            white-space: nowrap;
-        }
-
-        #tour .tour-actions .tour-language {
-            border: 1px solid #52525b;
-            color: #f4f4f5;
-            font-weight: 600;
-            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-        }
-
-        @media (hover: hover) {
-            #tour .tour-actions .tour-language:hover,
-            #tour .tour-actions .tour-language:focus-visible {
-                border-color: var(--app-accent);
-                background: var(--app-accent);
-                color: #18181b;
-            }
-        }
-
-        .light-mode #tour .tour-actions .tour-language {
-            border-color: #d4d4d8;
-            color: #18181b;
-        }
-
-        @media (hover: hover) {
-            .light-mode #tour .tour-actions .tour-language:hover,
-            .light-mode #tour .tour-actions .tour-language:focus-visible {
-                border-color: var(--app-accent);
-                color: #fff;
-            }
-        }
-
-        @keyframes tour-text-in {
-            from {
-                opacity: 0;
-                transform: translateY(0.25rem);
-            }
-
-            to {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        #tour .tour-count {
-            margin-bottom: 0.25rem;
-            color: #a1a1aa;
-            font-size: 0.75rem;
-        }
-
-        #tour h2 {
-            margin-bottom: 0.375rem;
-            color: var(--app-accent);
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        #tour #tour-text {
-            color: #d4d4d8;
-            font-size: 0.875rem;
-            line-height: 1.5;
-        }
-
-        #tour .tour-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        #tour .tour-actions button {
-            border-radius: 0.375rem;
-            padding: 0.375rem 0.75rem;
-            font-size: 0.875rem;
-        }
-
-        #tour .tour-actions button[hidden] {
-            display: none;
-        }
-
-        #tour .tour-actions button:focus-visible {
-            outline: 2px solid var(--app-accent-ring);
-            outline-offset: 2px;
-        }
-
-        #tour .tour-skip,
-        #tour .tour-back {
-            color: #a1a1aa;
-        }
-
-        #tour .tour-skip {
-            margin-right: auto;
-        }
-
-        @media (hover: hover) {
-            #tour .tour-skip:hover,
-            #tour .tour-back:hover {
-                color: #f4f4f5;
-            }
-        }
-
-        #tour .tour-next {
-            margin-left: auto;
-            background: var(--app-accent);
-            color: #18181b;
-            font-weight: 600;
-        }
-
-        @media (hover: hover) {
-            #tour .tour-next:hover {
-                background: var(--app-accent-hover);
-            }
-        }
-
-        .light-mode #tour .tour-spotlight {
-            box-shadow: 0 0 0 200vmax rgba(24, 24, 27, 0.55);
-        }
-
-        .light-mode #tour .tour-card {
-            border-color: #d4d4d8;
-            background: #fff;
-            color: #18181b;
-            box-shadow: 0 20px 40px rgba(24, 24, 27, 0.2);
-        }
-
-        .light-mode #tour .tour-count,
-        .light-mode #tour .tour-skip,
-        .light-mode #tour .tour-back {
-            color: #52525b;
-        }
-
-        .light-mode #tour #tour-text {
-            color: #3f3f46;
-        }
-
-        @media (hover: hover) {
-            .light-mode #tour .tour-skip:hover,
-            .light-mode #tour .tour-back:hover {
-                color: #18181b;
-            }
-        }
-
-        .light-mode #tour .tour-next {
-            color: #fff;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #tour,
-            #tour.is-open .tour-spotlight,
-            #tour.is-open .tour-card {
-                transition: none;
-            }
-
-            #tour .tour-card.is-swapped .tour-body,
-            #tour .tour-card.is-swapped-actions .tour-actions {
-                animation: none;
-            }
-        }
-
-        #test-controls {
-            transition: border-color 0.3s ease, background-color 0.3s ease;
-        }
-
-        #test-controls > * {
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
-
-        #duration-value,
-        #word-count-value {
-            display: inline-block;
-            transform-origin: left center;
-            transition: color 0.3s ease, translate 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        #test-controls > #restart-button {
-            transform-origin: right center;
-            transition: opacity 0.3s ease, visibility 0.3s ease, translate 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        body.is-typing #duration-value,
-        body.is-typing #word-count-value {
-            translate: var(--live-counter-shift, 0) 0;
-            scale: 1.75;
-        }
-
-        body.is-typing #test-controls > #restart-button {
-            translate: var(--live-restart-shift, 0) 0;
-            scale: 1.15;
-        }
-
-        .counter-digit {
-            display: inline-block;
-        }
-
-        .counter-digit.is-ticking {
-            animation: live-counter-tick 0.3s cubic-bezier(0.2, 0, 0, 1);
-        }
-
-        @keyframes live-counter-tick {
-            from {
-                opacity: 0.35;
-                transform: translateY(-0.3em);
-            }
-
-            to {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        body.is-typing #test-controls,
-        body.is-typing.light-mode #test-panel > #test-controls {
-            border-color: transparent;
-            background-color: transparent;
-        }
-
-        body.is-typing #test-controls > :not(#duration-setting):not(#word-count-setting):not(#restart-button) {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        body.is-typing #duration-setting,
-        body.is-typing #word-count-setting {
-            pointer-events: none;
-        }
-
-        body.is-typing #duration-value,
-        body.is-typing #word-count-value {
-            color: var(--app-accent);
-        }
-
-        #word-count-setting.is-revealed {
-            animation: tour-text-in 0.3s ease;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #test-controls,
-            #test-controls > *,
-            #test-controls > #restart-button,
-            #duration-value,
-            #word-count-value {
-                transition: none;
-            }
-
-            #word-count-setting.is-revealed,
-            .counter-digit.is-ticking {
-                animation: none;
-            }
-        }
-
-/* ---------- Dictation ---------- */
-
-#dictation-panel h2 {
+    }
+
+    /* A box on the page (Study, Progress, the study tools, results). */
+    .panel {
+        border: 1px solid var(--color-line);
+        border-radius: theme("borderRadius.card");
+        background-color: var(--color-surface);
+        color: var(--color-fg);
+    }
+
+    /* A list item or choice inside a panel. */
+    .card {
+        border: 1px solid var(--color-line-subtle);
+        border-radius: theme("borderRadius.card");
+        background-color: var(--color-surface-sunken);
+        padding: 0.75rem 1rem;
+    }
+
+    /* Text inputs, selects and text areas. */
+    .field {
+        border: 1px solid var(--color-line-strong);
+        border-radius: theme("borderRadius.control");
+        background-color: var(--color-field);
+        padding: 0.5rem 0.75rem;
+        color: var(--color-fg);
+        font-size: 1rem;
+    }
+
+    /* A dropdown menu, and a dialog. */
+    .menu {
+        border: 1px solid var(--color-line);
+        border-radius: theme("borderRadius.tile");
+        background-color: var(--color-surface-raised);
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+
+    .menu-row {
+        border-radius: theme("borderRadius.control");
+    }
+
+    @media (hover: hover) {
+        .menu-row:hover {
+            background-color: var(--color-surface-hover);
+        }
+    }
+
+    .dialog {
+        border: 1px solid var(--color-line);
+        border-radius: theme("borderRadius.card");
+        background-color: var(--color-surface-raised);
+        color: var(--color-fg);
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    }
+
+    /* A tinted box: the typing tip (accent), and warnings. */
+    .callout {
+        border: 1px solid color-mix(in srgb, var(--app-accent) 30%, transparent);
+        border-radius: theme("borderRadius.tile");
+        background-color: color-mix(in srgb, var(--app-accent) 5%, transparent);
+    }
+
+    .notice {
+        border: 1px solid var(--color-warning-line);
+        border-radius: theme("borderRadius.tile");
+        background-color: var(--color-warning-soft);
+        color: var(--color-warning);
+    }
+
+    /* Headings: one class per level. */
+    .heading-page {
+        color: var(--app-accent);
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 2rem;
+    }
+
+    .heading-dialog {
+        color: var(--app-accent);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.75rem;
+    }
+
+    .heading-section {
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.75rem;
+    }
+
+    .heading-small {
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.5rem;
+    }
+}
+
+/* ---------- Page ---------- */
+
+@media (min-width: 640px) {
+    html {
+        scrollbar-gutter: stable;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(root) {
+        animation-duration: 500ms;
+    }
+
+    ::view-transition-image-pair(root) {
+        isolation: isolate;
+    }
+
+    ::view-transition-old(root) {
+        animation: none;
+        z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+        animation: theme-circle-reveal 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        z-index: 2;
+    }
+
+    html[data-theme-transition="to-dark"]::view-transition-old(root) {
+        animation: theme-circle-close 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        z-index: 2;
+    }
+
+    html[data-theme-transition="to-dark"]::view-transition-new(root) {
+        animation: none;
+        z-index: 1;
+    }
+
+    @keyframes theme-circle-reveal {
+        from {
+            clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+        }
+
+        to {
+            clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+        }
+    }
+
+    @keyframes theme-circle-close {
+        from {
+            clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+        }
+
+        to {
+            clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+        }
+    }
+}
+
+/* ---------- Typing area ---------- */
+
+#typing-viewport {
+    scrollbar-width: none;
+}
+
+header h1,
+#instructions,
+#wordlist-status {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#typing-frame {
+    position: relative;
+}
+
+#typing-input {
+    position: absolute;
+    inset: 1px;
+    z-index: 2;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    resize: none;
+    overflow: hidden;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    -webkit-text-fill-color: transparent;
+    opacity: 1;
+    font-size: 16px;
+}
+
+#typing-frame::before,
+#typing-frame::after {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 3rem;
+    content: "";
+    pointer-events: none;
+    z-index: 1;
+}
+
+#typing-frame::before {
+    left: 1px;
+    border-radius: 0.75rem 0 0 0.75rem;
+    background: linear-gradient(to right, var(--color-surface-solid), transparent);
+}
+
+#typing-frame::after {
+    right: 1px;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: linear-gradient(to right, transparent, var(--color-surface-solid));
+}
+
+#typing-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+#word-display::before,
+#word-display::after {
+    content: "";
+    flex: 0 0 50vw;
+}
+
+/* Letters of the words to type: not typed yet, correct, wrong, and the
+   one the cursor is on. app.js sets these state classes. */
+#word-display .char {
+    color: var(--color-faint);
+}
+
+#word-display .char.is-correct {
+    color: var(--typed-correct);
+}
+
+#word-display .char.is-incorrect {
+    background-color: rgb(244 63 94 / 0.2);
+    color: var(--color-danger-line);
+}
+
+#word-display .char.is-cursor {
+    border-left: 2px solid var(--app-accent);
+    background-color: var(--color-surface-raised);
+}
+
+.light-mode #word-display .char.is-cursor {
+    background-color: var(--app-accent-soft);
+}
+
+/* ---------- Test controls ----------
+   The row above the typing box: mode, length, practice content, focus,
+   language and restart. */
+#test-controls {
+    border-color: var(--color-line-subtle);
+    background-color: rgb(39 39 42 / 0.3);
+}
+
+.light-mode #test-controls {
+    background-color: rgb(255 255 255 / 0.8);
+}
+
+.control-button {
+    color: var(--color-icon);
+}
+
+#mode-toggle {
+    border-color: var(--color-line);
+    background-color: var(--color-field);
+}
+
+#restart-button {
+    border-color: var(--color-line);
+    background-color: var(--color-surface-hover);
+}
+
+.light-mode #restart-button {
+    border-color: #e4e4e7;
+    background-color: #e4e4e7;
+}
+
+#duration-setting,
+#word-count-setting {
+    color: var(--color-muted);
+}
+
+.light-mode #duration-setting,
+.light-mode #word-count-setting {
+    background-color: var(--color-field);
+}
+
+@media (hover: hover) {
+    #test-controls .control-button:hover,
+    #test-controls #duration-setting:hover,
+    #test-controls #word-count-setting:hover {
+        border-color: var(--app-accent-soft);
+        background-color: var(--app-accent-soft);
+        color: var(--app-accent-hover);
+    }
+}
+
+/* Show that the practice-content menu is open, on touch screens too. */
+#test-controls #practice-content-toggle[aria-expanded="true"] {
+    background-color: var(--app-accent-soft);
+    color: var(--app-accent-hover);
+}
+
+@media (hover: hover) {
+    .light-mode #language-toggle:hover {
+        background-color: #e4e4e7;
+        color: #18181b;
+    }
+}
+
+/* ---------- Language switch ---------- */
+
+.language-divider {
+    border-color: #52525b;
+}
+
+#language-toggle {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 0;
+    background-color: #27272a;
+    box-shadow: inset 0 0 0 1px rgb(161 161 170 / 0.18);
+}
+
+#language-toggle::before {
+    position: absolute;
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    width: calc(50% - 3px);
+    border-radius: 9999px;
+    background-color: #52525b;
+    content: "";
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+#language-toggle[data-language="fil"]::before {
+    transform: translateX(100%);
+}
+
+#language-toggle .language-short,
+#language-toggle .language-full {
+    color: #a1a1aa;
+    transition: color 220ms ease;
+}
+
+#language-toggle[data-language="en"] #language-en-short,
+#language-toggle[data-language="en"] #language-en-full,
+#language-toggle[data-language="fil"] #language-fil-short,
+#language-toggle[data-language="fil"] #language-fil-full {
     color: var(--app-accent);
 }
+
+.light-mode #language-toggle {
+    background-color: #e4e4e7;
+    box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.08);
+}
+
+.light-mode #language-toggle::before {
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgb(24 24 27 / 0.16);
+}
+
+.light-mode #language-toggle .language-short,
+.light-mode #language-toggle .language-full {
+    color: #71717a;
+}
+
+.light-mode #language-toggle[data-language="en"] #language-en-short,
+.light-mode #language-toggle[data-language="en"] #language-en-full,
+.light-mode #language-toggle[data-language="fil"] #language-fil-short,
+.light-mode #language-toggle[data-language="fil"] #language-fil-full {
+    color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #language-toggle::before,
+    #language-toggle .language-short,
+    #language-toggle .language-full {
+        transition: none;
+    }
+}
+
+.language-divider {
+    display: none;
+}
+
+.language-full {
+    display: inline;
+}
+
+.language-short {
+    display: none;
+}
+
+#typing-viewport {
+    border-color: var(--color-line-subtle);
+    background-color: var(--color-surface);
+}
+
+/* ---------- Dialogs ---------- */
+
+#content-dialog::backdrop,
+#privacy-dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+}
+
+/* ---------- Focus mode ---------- */
+
+body.focus-mode {
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    background-color: var(--color-canvas);
+    --focus-background: var(--color-canvas);
+}
+
+body.focus-mode > div {
+    max-width: none;
+    background-color: inherit;
+}
+
+body.focus-mode header,
+body.focus-mode footer,
+body.focus-mode #test-controls,
+body.focus-mode #instructions {
+    display: none;
+}
+
+body.focus-mode main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+body.focus-mode #test-panel {
+    width: 100%;
+}
+
+body.focus-mode #typing-viewport {
+    height: min(55vh, 24rem);
+    border-color: transparent;
+}
+
+body.focus-mode #typing-frame,
+body.focus-mode #typing-viewport {
+    background-color: var(--focus-background);
+}
+
+body.focus-mode #focus-exit {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+body.focus-mode #typing-frame::before,
+body.focus-mode #typing-frame::after {
+    display: none;
+}
+
+body.focus-mode #word-display {
+    font-size: clamp(2rem, 6vw, 4rem);
+}
+
+#focus-exit {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 30;
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface-raised);
+    color: var(--app-accent);
+}
+
+@media (hover: hover) {
+    #focus-exit:hover {
+        background-color: var(--color-surface-hover);
+    }
+}
+
+/* The four header buttons: Study, Progress, Settings, theme. */
+.header-button {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+
+/* ---------- Text size and the Settings menu ---------- */
+
+body[data-text-size="small"] #word-display {
+    font-size: 1.25rem;
+}
+
+body[data-text-size="large"] #word-display {
+    font-size: 1.875rem;
+}
+
+@media (min-width: 640px) {
+    body[data-text-size="small"] #word-display {
+        font-size: 1.5rem;
+    }
+
+    body[data-text-size="large"] #word-display {
+        font-size: 2.25rem;
+    }
+}
+
+.light-mode #settings-menu select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+#settings-menu select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+}
+
+/* ---------- Phones and tablets ---------- */
+
+@media (max-width: 639px) {
+    /* Padding includes the safe areas (notch, Dynamic Island, home
+       bar) so the installed iPhone app's content stays clear of them. */
+    body {
+        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) !important;
+    }
+
+    body > div {
+        justify-content: flex-start !important;
+        gap: 1.5rem;
+    }
+
+    header {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        gap: 0.75rem;
+    }
+
+    header > div {
+        display: contents !important;
+    }
+
+    header h1 {
+        font-size: 1.25rem !important;
+        line-height: 1.75rem;
+    }
+
+    #header-actions {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    #header-actions > button,
+    #header-actions #settings-toggle {
+        width: 2rem;
+        height: 2rem;
+        padding: 0.375rem;
+    }
+
+    footer {
+        margin-top: auto;
+    }
+
+    main {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    #test-controls {
+        display: grid !important;
+        grid-template-columns: 2.25rem 2.5rem 2.25rem 2.25rem 4.5rem 2.25rem;
+        justify-content: space-between;
+        justify-items: center;
+        gap: 0.25rem;
+        width: min(100%, 20rem);
+        margin-inline: auto;
+        margin-bottom: 1.25rem;
+        border: 0;
+        background: transparent;
+        padding: 0;
+    }
+
+    #mode-toggle {
+        grid-column: 1;
+    }
+
+    #duration-setting,
+    #word-count-setting {
+        grid-column: 2;
+        justify-self: stretch;
+        width: 2.5rem;
+        min-height: 2.5rem;
+        padding-inline: 0;
+    }
+
+    #practice-content-picker {
+        grid-column: 3;
+    }
+
+    #focus-toggle {
+        grid-column: 4;
+    }
+
+    #language-toggle {
+        grid-column: 5;
+        grid-row: 1;
+        justify-self: center;
+        width: 4.5rem;
+        height: 2rem;
+        min-height: 0;
+        margin-left: 0;
+        padding: 2px;
+        gap: 0;
+    }
+
+    #restart-button {
+        grid-column: 6;
+        grid-row: 1;
+    }
+
+    #mode-toggle,
+    #practice-content-toggle,
+    #focus-toggle,
+    #restart-button {
+        width: 2.25rem;
+        height: 2.5rem;
+    }
+
+    .language-full {
+        display: none;
+    }
+
+    .language-short {
+        display: inline;
+        width: 50%;
+        padding: 0.25rem 0;
+        text-align: center;
+    }
+
+    /* translate, not transform: the opening animation (menu-pop)
+       animates transform, and replacing this one sent the menu off
+       the right edge while it played, widening the page. */
+    #practice-content-menu {
+        left: 50%;
+        translate: -50% 0;
+    }
+
+    #settings-menu {
+        position: fixed;
+        top: var(--settings-menu-top, 5rem);
+        right: 1rem;
+        left: auto;
+        width: min(18rem, calc(100vw - 2rem));
+        max-height: calc(var(--app-height, 100dvh) - var(--settings-menu-top, 5rem) - 1rem);
+        margin-top: 0;
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 640px) {
+    #language-toggle {
+        border: 1px solid #3f3f46;
+        background-color: rgb(39 39 42 / 0.5);
+        box-shadow: none;
+    }
+
+    #language-toggle::before {
+        inset: 3px auto 3px 3px;
+        width: calc(50% - 3px);
+    }
+
+    .light-mode #language-toggle {
+        border-color: #d4d4d8;
+        background-color: #fff;
+        box-shadow: none;
+    }
+
+    .light-mode #language-toggle::before {
+        background-color: #f4f4f5;
+        box-shadow: none;
+    }
+
+    .language-full {
+        display: inline;
+    }
+
+    .language-short {
+        display: none;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+    header {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    header > div {
+        display: contents !important;
+    }
+
+    header h1 {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #header-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+/* ---------- Keyboard tester ---------- */
+
+#keyboard-tester-panel .keyboard-board {
+    --keyboard-unit: 2.65rem;
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    align-items: flex-start;
+    gap: 0.65rem;
+}
+
+#keyboard-tester-panel .keyboard-board[data-layout="full"] {
+    --keyboard-unit: 2.2rem;
+}
+
+#keyboard-tester-panel .keyboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+#keyboard-tester-panel .keyboard-row {
+    display: flex;
+    min-height: 2.65rem;
+    gap: 0.25rem;
+}
+
+#keyboard-tester-panel .keyboard-row-empty {
+    pointer-events: none;
+}
+
+#keyboard-tester-panel .keyboard-key,
+#keyboard-tester-panel .keyboard-gap {
+    flex: 0 0 calc(var(--keyboard-unit) - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-gap {
+    visibility: hidden;
+}
+
+#keyboard-tester-panel .keyboard-key {
+    position: relative;
+    display: grid;
+    height: 2.65rem;
+    place-items: center;
+    border: 1px solid #52525b;
+    border-radius: 0.375rem;
+    background: #27272a;
+    color: #d4d4d8;
+    font-size: 0.7rem;
+    line-height: 1;
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+#keyboard-tester-panel .keyboard-board[data-layout="full"] .keyboard-key {
+    font-size: 0.6rem;
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="0.5"] {
+    flex-basis: calc(var(--keyboard-unit) * 0.5 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="1.25"] {
+    flex-basis: calc(var(--keyboard-unit) * 1.25 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="1.5"] {
+    flex-basis: calc(var(--keyboard-unit) * 1.5 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="1.75"] {
+    flex-basis: calc(var(--keyboard-unit) * 1.75 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="2"] {
+    flex-basis: calc(var(--keyboard-unit) * 2 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="2.25"] {
+    flex-basis: calc(var(--keyboard-unit) * 2.25 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="2.75"] {
+    flex-basis: calc(var(--keyboard-unit) * 2.75 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-board [data-width="6.25"] {
+    flex-basis: calc(var(--keyboard-unit) * 6.25 - 0.25rem);
+}
+
+#keyboard-tester-panel .keyboard-key[data-height="2"] {
+    height: 5.55rem;
+    margin-bottom: -2.9rem;
+}
+
+#keyboard-tester-panel .keyboard-key[data-detectable="false"] {
+    border-style: dashed;
+    opacity: 0.55;
+}
+
+#keyboard-tester-panel .keyboard-key-label {
+    overflow: hidden;
+    max-width: 100%;
+    padding: 0 0.15rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#keyboard-tester-panel .keyboard-board[data-layout="full"] .keyboard-key-label {
+    padding: 0;
+}
+
+#keyboard-tester-panel .keyboard-key-count {
+    position: absolute;
+    right: 0.2rem;
+    bottom: 0.15rem;
+    color: #a1a1aa;
+    font-size: 0.55rem;
+}
+
+#keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
+    background: color-mix(in srgb, var(--app-accent) 20%, #27272a);
+    color: #fafafa;
+}
+
+#keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
+    background: color-mix(in srgb, var(--app-accent) 35%, #27272a);
+    color: #fafafa;
+}
+
+#keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
+    background: color-mix(in srgb, var(--app-accent) 75%, #27272a);
+    color: #18181b;
+}
+
+#keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
+    background: color-mix(in srgb, var(--app-accent) 95%, #27272a);
+    color: #18181b;
+}
+
+#keyboard-tester-panel .keyboard-key[data-heat-level] .keyboard-key-count {
+    color: inherit;
+}
+
+#keyboard-tester-panel .keyboard-key.is-held {
+    z-index: 1;
+    border-color: var(--app-accent);
+    outline: 2px solid var(--app-accent);
+    outline-offset: 1px;
+    background: var(--app-accent-soft);
+    color: #fff;
+}
+
+#keyboard-tester-panel .keyboard-key.is-pressed:not(.is-held) {
+    border-color: var(--app-accent);
+    box-shadow: inset 0 -3px var(--app-accent);
+}
+
+#keyboard-tester-panel .keyboard-key.is-chatter {
+    outline: 2px dotted #fbbf24;
+    outline-offset: 1px;
+}
+
+#keyboard-tester-panel .keyboard-key.is-chatter::before {
+    position: absolute;
+    top: 0.12rem;
+    left: 0.18rem;
+    color: #fbbf24;
+    content: "!";
+    font-size: 0.6rem;
+    font-weight: 700;
+}
+
+#keyboard-tester-panel input[type="range"],
+#keyboard-tester-panel input[type="checkbox"] {
+    accent-color: var(--app-accent);
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key {
+    border-color: #a1a1aa;
+    background: #f4f4f5;
+    color: #27272a;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key-count {
+    color: #52525b;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="1"] {
+    background: color-mix(in srgb, var(--app-accent) 12%, #f4f4f5);
+    color: #18181b;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="2"] {
+    background: color-mix(in srgb, var(--app-accent) 25%, #f4f4f5);
+    color: #18181b;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="3"] {
+    background: color-mix(in srgb, var(--app-accent) 40%, #f4f4f5);
+    color: #18181b;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key[data-heat-level="4"] {
+    background: var(--app-accent);
+    color: #fff;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key.is-held {
+    background: var(--app-accent-soft);
+    color: #18181b;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key.is-chatter {
+    outline-color: #b45309;
+}
+
+.light-mode #keyboard-tester-panel .keyboard-key.is-chatter::before {
+    color: #b45309;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #keyboard-tester-panel .keyboard-key {
+        transition: none;
+    }
+}
+
+/* ---------- First-visit guide ---------- */
+
+#tour {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+#tour.is-open {
+    opacity: 1;
+}
+
+#tour .tour-blocker {
+    position: absolute;
+    inset: 0;
+}
+
+#tour .tour-spotlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 0.6rem;
+    outline: 2px solid var(--app-accent);
+    box-shadow: 0 0 0 200vmax rgba(9, 9, 11, 0.72);
+    pointer-events: none;
+}
+
+#tour .tour-spotlight.is-empty {
+    outline-color: transparent;
+}
+
+#tour .tour-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(22rem, calc(100vw - 2rem));
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface-raised);
+    padding: 1rem;
+    color: var(--color-fg);
+    box-shadow: var(--shadow-overlay);
+}
+
+#tour.is-open .tour-spotlight {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1), outline-color 0.2s ease;
+}
+
+#tour.is-open .tour-card {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#tour .tour-card.is-swapped .tour-body,
+#tour .tour-card.is-swapped-actions .tour-actions {
+    animation: tour-text-in 0.35s ease;
+}
+
+#tour .tour-card {
+    overflow: hidden;
+}
+
+#tour .tour-count[hidden],
+#tour .tour-languages[hidden] {
+    display: none;
+}
+
+#tour .tour-card.is-language-choice .tour-actions {
+    flex-wrap: wrap;
+}
+
+#tour .tour-languages {
+    display: flex;
+    flex-basis: 100%;
+    order: -1;
+    gap: 0.5rem;
+}
+
+#tour .tour-actions .tour-language {
+    flex: 1;
+    padding-block: 0.5rem;
+}
+
+#tour .tour-skip {
+    white-space: nowrap;
+}
+
+#tour .tour-actions .tour-language {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-fg);
+    font-weight: 600;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) {
+    #tour .tour-actions .tour-language:hover,
+    #tour .tour-actions .tour-language:focus-visible {
+        border-color: var(--app-accent);
+        background: var(--app-accent);
+        color: var(--app-on-accent);
+    }
+}
+
+@keyframes tour-text-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.25rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#tour .tour-count {
+    margin-bottom: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+#tour h2 {
+    margin-bottom: 0.375rem;
+    color: var(--app-accent);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+#tour #tour-text {
+    color: var(--color-fg-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+#tour .tour-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+#tour .tour-actions button {
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+#tour .tour-actions button[hidden] {
+    display: none;
+}
+
+#tour .tour-actions button:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: 2px;
+}
+
+#tour .tour-skip,
+#tour .tour-back {
+    color: var(--color-muted);
+}
+
+#tour .tour-skip {
+    margin-right: auto;
+}
+
+@media (hover: hover) {
+    #tour .tour-skip:hover,
+    #tour .tour-back:hover {
+        color: var(--color-fg);
+    }
+}
+
+#tour .tour-next {
+    margin-left: auto;
+    background: var(--app-accent);
+    color: var(--app-on-accent);
+    font-weight: 600;
+}
+
+@media (hover: hover) {
+    #tour .tour-next:hover {
+        background: var(--app-accent-hover);
+    }
+}
+
+.light-mode #tour .tour-spotlight {
+    box-shadow: 0 0 0 200vmax rgba(24, 24, 27, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tour,
+    #tour.is-open .tour-spotlight,
+    #tour.is-open .tour-card {
+        transition: none;
+    }
+
+    #tour .tour-card.is-swapped .tour-body,
+    #tour .tour-card.is-swapped-actions .tour-actions {
+        animation: none;
+    }
+}
+
+/* ---------- Live counter while typing ---------- */
+
+#test-controls {
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+#test-controls > * {
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#duration-value,
+#word-count-value {
+    display: inline-block;
+    transform-origin: left center;
+    transition: color 0.3s ease, translate 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#test-controls > #restart-button {
+    transform-origin: right center;
+    transition: opacity 0.3s ease, visibility 0.3s ease, translate 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.is-typing #duration-value,
+body.is-typing #word-count-value {
+    translate: var(--live-counter-shift, 0) 0;
+    scale: 1.75;
+}
+
+body.is-typing #test-controls > #restart-button {
+    translate: var(--live-restart-shift, 0) 0;
+    scale: 1.15;
+}
+
+.counter-digit {
+    display: inline-block;
+}
+
+.counter-digit.is-ticking {
+    animation: live-counter-tick 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes live-counter-tick {
+    from {
+        opacity: 0.35;
+        transform: translateY(-0.3em);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.is-typing #test-controls {
+    border-color: transparent;
+    background-color: transparent;
+}
+
+body.is-typing #test-controls > :not(#duration-setting):not(#word-count-setting):not(#restart-button) {
+    opacity: 0;
+    visibility: hidden;
+}
+
+body.is-typing #duration-setting,
+body.is-typing #word-count-setting {
+    pointer-events: none;
+}
+
+body.is-typing #duration-value,
+body.is-typing #word-count-value {
+    color: var(--app-accent);
+}
+
+#word-count-setting.is-revealed {
+    animation: tour-text-in 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #test-controls,
+    #test-controls > *,
+    #test-controls > #restart-button,
+    #duration-value,
+    #word-count-value {
+        transition: none;
+    }
+
+    #word-count-setting.is-revealed,
+    .counter-digit.is-ticking {
+        animation: none;
+    }
+}
+
+/* ---------- Dictation ---------- */
 
 /* During practice, give the word and the answer box the space. */
 #dictation-panel.is-practicing #dictation-description {
     display: none;
-}
-
-.light-mode #dictation-panel {
-    border-color: #d4d4d8;
-    background-color: #fff;
-    color: #18181b;
-}
-
-.dictation-muted {
-    color: #a1a1aa;
-}
-
-.light-mode #dictation-panel .text-zinc-400,
-.light-mode .dictation-muted {
-    color: #52525b;
 }
 
 #dictation-panel :focus-visible {
@@ -1599,106 +1473,10 @@
     accent-color: var(--app-accent);
 }
 
-.dictation-primary,
-.dictation-secondary,
-.dictation-danger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 0.375rem;
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    min-height: 2.5rem;
-}
-
-.dictation-primary {
-    background-color: var(--app-accent);
-    color: #09090b;
-    font-weight: 700;
-}
-
-@media (hover: hover) {
-    .dictation-primary:hover:not(:disabled) {
-        background-color: var(--app-accent-hover);
-    }
-}
-
-.light-mode .dictation-primary {
-    color: #fff;
-}
-
-.dictation-secondary {
-    border: 1px solid #52525b;
-    color: #e4e4e7;
-}
-
-@media (hover: hover) {
-    .dictation-secondary:hover:not(:disabled) {
-        border-color: var(--app-accent);
-        color: #fff;
-    }
-}
-
-.light-mode .dictation-secondary {
-    border-color: #d4d4d8;
-    color: #27272a;
-}
-
-@media (hover: hover) {
-    .light-mode .dictation-secondary:hover:not(:disabled) {
-        border-color: var(--app-accent);
-        color: #18181b;
-    }
-}
-
-.dictation-danger {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-    color: #fb7185;
-}
-
-@media (hover: hover) {
-    .dictation-danger:hover {
-        background-color: rgb(244 63 94 / 0.1);
-    }
-}
-
-.light-mode .dictation-danger {
-    color: #be123c;
-}
-
-.dictation-icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    border-radius: 0.375rem;
-    color: #d4d4d8;
-}
-
-@media (hover: hover) {
-    .dictation-icon-button:hover:not(:disabled) {
-        background-color: var(--app-accent-soft);
-        color: var(--app-accent-hover);
-    }
-}
-
-.light-mode .dictation-icon-button {
-    color: #52525b;
-}
-
-.dictation-icon-button.is-recording {
+.btn-icon.is-recording {
     background-color: rgb(244 63 94 / 0.15);
-    color: #fb7185;
+    color: var(--color-danger);
     animation: dictation-pulse 1.2s ease-in-out infinite;
-}
-
-.light-mode .dictation-icon-button.is-recording {
-    color: #be123c;
 }
 
 @keyframes dictation-pulse {
@@ -1710,21 +1488,6 @@
 #dictation-panel button:disabled {
     cursor: not-allowed;
     opacity: 0.4;
-}
-
-.dictation-input {
-    border: 1px solid #52525b;
-    border-radius: 0.375rem;
-    background-color: #18181b;
-    padding: 0.5rem 0.75rem;
-    color: #f4f4f5;
-    font-size: 1rem;
-}
-
-.light-mode .dictation-input {
-    border-color: #d4d4d8;
-    background-color: #fff;
-    color: #18181b;
 }
 
 .dictation-answer-input {
@@ -1739,23 +1502,7 @@
 }
 
 .dictation-answer-input.is-incorrect {
-    border-color: #f43f5e;
-}
-
-.dictation-card {
-    border: 1px solid rgb(63 63 70 / 0.7);
-    border-radius: 0.5rem;
-    background-color: rgb(24 24 27 / 0.3);
-    padding: 0.75rem 1rem;
-}
-
-.light-mode .dictation-card {
-    border-color: #d4d4d8;
-    background-color: #fafafa;
-}
-
-.light-mode .dictation-divider {
-    border-color: #e4e4e7;
+    border-color: var(--color-danger-line);
 }
 
 .dictation-play {
@@ -1795,25 +1542,13 @@
 .dictation-letter-wrong {
     border-radius: 0.125rem;
     background-color: rgb(244 63 94 / 0.2);
-    color: #fb7185;
+    color: var(--color-danger);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
 
-.light-mode .dictation-letter-wrong {
-    color: #be123c;
-}
-
-.dictation-error {
-    color: #fb7185;
-}
-
-.light-mode .dictation-error {
-    color: #be123c;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .dictation-icon-button.is-recording {
+    .btn-icon.is-recording {
         animation: none;
     }
 }
@@ -1822,37 +1557,6 @@
 
 .panel-close {
     margin: -0.5rem -0.5rem 0 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    border-radius: 0.375rem;
-    color: #a1a1aa;
-}
-
-@media (hover: hover) {
-    .panel-close:hover {
-        background-color: var(--app-accent-soft);
-        color: var(--app-accent-hover);
-    }
-}
-
-.panel-close:focus-visible {
-    outline: 2px solid var(--app-accent-ring);
-    outline-offset: 2px;
-}
-
-.light-mode .panel-close {
-    color: #52525b;
-}
-
-/* Section headings follow the accent color, which keeps enough contrast in
-   both themes (the fixed light green failed on white). */
-#coaching-title,
-#progress-title {
-    color: var(--app-accent);
 }
 
 /* The de-pindot name doubles as a home link; it keeps the heading's look. */
@@ -1867,12 +1571,6 @@
     }
 }
 
-/* Show that the practice-content menu is open, on touch screens too. */
-#practice-content-toggle[aria-expanded="true"] {
-    background-color: var(--app-accent-soft) !important;
-    color: var(--app-accent-hover) !important;
-}
-
 /* ---------- Settings menu rows (sound, dark mode, keyboard tester) ---------- */
 
 .settings-row {
@@ -1884,13 +1582,18 @@
     border-radius: 0.375rem;
     padding: 0.5rem;
     font-size: 0.875rem;
-    color: #e4e4e7;
+    color: var(--color-fg);
 }
 
 /* Rows can be hidden with Tailwind's "hidden" class (the Install row is
    shown only when installing is possible); this rule comes after it. */
 .settings-row.hidden {
     display: none;
+}
+
+.settings-row:focus-visible {
+    outline: 2px solid var(--app-accent-ring);
+    outline-offset: -2px;
 }
 
 .settings-row:disabled {
@@ -1900,16 +1603,8 @@
 
 @media (hover: hover) {
     .settings-row:hover:not(:disabled) {
-        background-color: #3f3f46;
+        background-color: var(--color-surface-hover);
     }
-
-    .light-mode .settings-row:hover:not(:disabled) {
-        background-color: #f4f4f5;
-    }
-}
-
-.light-mode .settings-row {
-    color: #27272a;
 }
 
 /* An on/off switch drawn after the label; the button's aria-checked drives it. */
@@ -1947,10 +1642,6 @@
     background-color: #a1a1aa;
 }
 
-.light-mode [aria-checked="true"] > .settings-switch {
-    background-color: var(--app-accent);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .settings-switch,
     .settings-switch::after {
@@ -1960,33 +1651,14 @@
 
 /* ---------- Study hub ---------- */
 
-#study-panel h2 {
-    color: var(--app-accent);
-}
-
-.light-mode #study-panel {
-    border-color: #d4d4d8;
-    background-color: #fff;
-    color: #18181b;
-}
-
-.light-mode #study-panel .text-zinc-400 {
-    color: #52525b;
-}
-
-#header-actions > #study-toggle.is-active {
-    background-color: var(--app-accent-soft) !important;
-    color: var(--app-accent-hover) !important;
-}
-
 .study-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.375rem;
-    border: 1px solid rgb(63 63 70 / 0.7);
+    border: 1px solid var(--color-line-subtle);
     border-radius: 0.75rem;
-    background-color: rgb(24 24 27 / 0.3);
+    background-color: var(--color-surface-sunken);
     padding: 1rem 1.125rem;
     text-align: left;
 }
@@ -2002,11 +1674,6 @@
     outline-offset: 2px;
 }
 
-.light-mode .study-card {
-    border-color: #d4d4d8;
-    background-color: #fafafa;
-}
-
 .study-card-icon {
     color: var(--app-accent);
 }
@@ -2018,60 +1685,14 @@
 
 .study-card-text {
     font-size: 0.875rem;
-    color: #a1a1aa;
-}
-
-.light-mode .study-card-text {
-    color: #52525b;
+    color: var(--color-muted);
 }
 
 /* ---------- Recall ---------- */
 
-#recall-panel h2 {
-    color: var(--app-accent);
-}
-
-.light-mode #recall-panel {
-    border-color: #d4d4d8;
-    background-color: #fff;
-    color: #18181b;
-}
-
-.light-mode #recall-panel .text-zinc-400 {
-    color: #52525b;
-}
-
 /* While typing from memory, give the answer box the space. */
 #recall-panel.is-practicing #recall-description {
     display: none;
-}
-
-.recall-muted {
-    color: #a1a1aa;
-}
-
-.light-mode .recall-muted {
-    color: #52525b;
-}
-
-.recall-error {
-    color: #fb7185;
-}
-
-.light-mode .recall-error {
-    color: #be123c;
-}
-
-.recall-card {
-    border: 1px solid rgb(63 63 70 / 0.7);
-    border-radius: 0.5rem;
-    background-color: rgb(24 24 27 / 0.3);
-    padding: 0.75rem 1rem;
-}
-
-.light-mode .recall-card {
-    border-color: #d4d4d8;
-    background-color: #fafafa;
 }
 
 .recall-answer {
@@ -2089,16 +1710,16 @@
     align-items: center;
     gap: 0.25rem;
     min-height: 2.25rem;
-    border: 1px solid #52525b;
+    border: 1px solid var(--color-line-strong);
     border-radius: 9999px;
     padding: 0.25rem 0.75rem;
     font-size: 0.875rem;
-    color: #e4e4e7;
+    color: var(--color-fg);
 }
 
+/* Chips need a visible outline; the light theme's line colour is too pale. */
 .light-mode .recall-chip {
     border-color: #a1a1aa;
-    color: #27272a;
 }
 
 .recall-chip.is-selected {
@@ -2107,21 +1728,13 @@
     color: var(--app-accent-hover);
 }
 
-.light-mode .recall-chip.is-selected {
-    color: var(--app-accent-hover);
-}
-
 .recall-chip.is-found {
     border-color: var(--app-accent);
     color: var(--app-accent-hover);
 }
 
-.light-mode .recall-chip.is-found {
-    color: var(--app-accent-hover);
-}
-
 .recall-chip.is-missed {
-    border-color: #f43f5e;
+    border-color: var(--color-danger-line);
     color: #fda4af;
 }
 
@@ -2141,11 +1754,7 @@
     font-size: 0.8125rem;
     text-decoration: underline;
     text-underline-offset: 3px;
-    color: #d4d4d8;
-}
-
-.light-mode .recall-got-it {
-    color: #3f3f46;
+    color: var(--color-fg-soft);
 }
 
 #recall-panel :focus-visible {
@@ -2168,7 +1777,7 @@
 
 .recall-mark.is-missed {
     background-color: rgb(244 63 94 / 0.18);
-    box-shadow: inset 0 -2px 0 #f43f5e;
+    box-shadow: inset 0 -2px 0 var(--color-danger-line);
 }
 
 /* The theme button shows the mode it switches to: a sun in dark mode, a
@@ -2440,11 +2049,8 @@ body.is-paused .pause-notice {
         min-height: 2.75rem;
     }
 
-    .dictation-primary,
-    .dictation-secondary,
-    .panel-close,
-    #progress-back-button,
-    #progress-clear-button,
+    .btn,
+    .btn-icon,
     #progress-language-filter {
         min-height: 2.75rem;
     }
@@ -2454,9 +2060,7 @@ body.is-paused .pause-notice {
         min-height: 2.75rem;
     }
 
-    .panel-close,
-    #privacy-close,
-    .dictation-icon-button {
+    .btn-icon {
         min-width: 2.75rem;
         min-height: 2.75rem;
     }
@@ -2650,20 +2254,6 @@ body.is-paused .pause-notice {
 /* ---------- Dictation: device voice ----------
    The note shown when the device has no voice for a set's language, and the
    Slower button (aria-pressed) under Play again. */
-.dictation-notice {
-    border: 1px solid rgb(251 191 36 / 0.4);
-    border-radius: 0.5rem;
-    background-color: rgb(251 191 36 / 0.08);
-    padding: 0.5rem 0.75rem;
-    color: #fde68a;
-}
-
-.light-mode .dictation-notice {
-    border-color: #f59e0b;
-    background-color: #fffbeb;
-    color: #78350f;
-}
-
 .dictation-slower {
     border: 1px solid transparent;
 }
@@ -2749,10 +2339,6 @@ body.is-paused .pause-notice {
     padding-right: 0;
 }
 
-.dictation-card {
-    border-radius: 0.75rem;
-}
-
 /* Start, Try again and other actions: side by side on wider screens, one
    full-width button per row on phones, so they line up. */
 .dictation-actions {
@@ -2785,7 +2371,7 @@ body.is-paused .pause-notice {
     align-items: center;
     gap: 0.625rem;
     min-height: 2.75rem;
-    border: 1px solid rgb(63 63 70 / 0.7);
+    border: 1px solid var(--color-line-subtle);
     border-radius: 0.75rem;
     padding: 0.5rem 0.875rem;
     font-size: 0.875rem;
@@ -2794,10 +2380,6 @@ body.is-paused .pause-notice {
 
 .dictation-option input {
     accent-color: var(--app-accent);
-}
-
-.light-mode .dictation-option {
-    border-color: #d4d4d8;
 }
 
 /* The big Play again button: rounder and bouncier. */
@@ -2823,12 +2405,8 @@ body.is-paused .pause-notice {
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 9999px;
-    background-color: #3f3f46;
+    background-color: var(--color-line);
     transition: background-color 0.3s ease, transform 0.3s ease;
-}
-
-.light-mode .dictation-dot {
-    background-color: #d4d4d8;
 }
 
 .dictation-dot.is-current {
@@ -2851,11 +2429,7 @@ body.is-paused .pause-notice {
     max-width: 100%;
     overflow: hidden;
     border-radius: 9999px;
-    background-color: #3f3f46;
-}
-
-.light-mode .dictation-bar {
-    background-color: #d4d4d8;
+    background-color: var(--color-line);
 }
 
 .dictation-bar-fill {
@@ -2905,12 +2479,8 @@ body.is-paused .pause-notice {
 /* Results: up to three stars and a headline. */
 .dictation-results-hero {
     border-radius: 1rem;
-    background-color: rgb(24 24 27 / 0.35);
+    background-color: var(--color-surface-sunken);
     padding: 1.25rem 1rem;
-}
-
-.light-mode .dictation-results-hero {
-    background-color: #fafafa;
 }
 
 .dictation-stars {
@@ -2920,24 +2490,16 @@ body.is-paused .pause-notice {
 }
 
 .dictation-star {
-    color: #52525b;
-}
-
-.light-mode .dictation-star {
-    color: #d4d4d8;
+    color: var(--color-line-strong);
 }
 
 .dictation-star.is-earned {
-    color: #fbbf24;
+    color: var(--color-highlight);
     animation: dictation-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .dictation-star.is-earned svg {
     fill: currentColor;
-}
-
-.light-mode .dictation-star.is-earned {
-    color: #f59e0b;
 }
 
 .dictation-star:nth-child(2).is-earned {
@@ -2970,10 +2532,6 @@ body.is-paused .pause-notice {
         padding-left: 0;
         padding-right: 0;
     }
-}
-
-.recall-card {
-    border-radius: 0.75rem;
 }
 
 /* ======================================================================
@@ -3112,17 +2670,15 @@ body.is-paused .pause-notice {
 
     /* Cards lift a little under the pointer; their picture wiggles. */
     .study-card,
-    .dictation-card,
-    .recall-card {
+    .card {
         transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     @media (hover: hover) {
         .study-card:hover,
-        .dictation-card:hover,
-        .recall-card:hover {
+        .card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+            box-shadow: var(--shadow-lift);
         }
     }
 
@@ -3251,11 +2807,11 @@ body.is-paused .pause-notice {
 
 @keyframes speaking-pulse {
     from {
-        box-shadow: 0 0 0 0 rgb(52 211 153 / 0.45);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-accent) 45%, transparent);
     }
 
     to {
-        box-shadow: 0 0 0 18px rgb(52 211 153 / 0);
+        box-shadow: 0 0 0 18px transparent;
     }
 }
 
@@ -3365,35 +2921,17 @@ body.is-paused .pause-notice {
    When the system asks for more contrast, outlines that are normally faint
    (the control bar, the typing box, cards and menus) get a clear border. */
 @media (prefers-contrast: more) {
-    #test-controls,
-    #typing-viewport,
-    #settings-menu,
-    #practice-content-menu,
-    #study-panel,
-    #progress-panel,
-    .study-card,
-    .dictation-card,
-    .recall-card {
-        border-color: #a1a1aa !important;
+    body {
+        --color-line: #a1a1aa;
+        --color-line-subtle: #a1a1aa;
+        --color-line-strong: #a1a1aa;
+        --color-muted: #d4d4d8;
     }
 
-    .light-mode #test-controls,
-    .light-mode #typing-viewport,
-    .light-mode #settings-menu,
-    .light-mode #practice-content-menu,
-    .light-mode #study-panel,
-    .light-mode #progress-panel,
-    .light-mode .study-card,
-    .light-mode .dictation-card,
-    .light-mode .recall-card {
-        border-color: #52525b !important;
-    }
-
-    #instructions {
-        color: #d4d4d8;
-    }
-
-    .light-mode #instructions {
-        color: #3f3f46;
+    body.light-mode {
+        --color-line: #52525b;
+        --color-line-subtle: #52525b;
+        --color-line-strong: #52525b;
+        --color-muted: #3f3f46;
     }
 }
