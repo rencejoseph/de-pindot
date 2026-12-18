@@ -134,7 +134,7 @@ function createRecall(app) {
 
     function setStatus(message = "", isError = false) {
         statusMessage.textContent = message;
-        statusMessage.classList.toggle("recall-error", isError);
+        statusMessage.classList.toggle("text-danger", isError);
         statusMessage.classList.toggle("hidden", message === "");
     }
 
@@ -243,21 +243,21 @@ function createRecall(app) {
     function renderTopicItem(topic) {
         const text = app.text();
         const details = [app.languageName(topic.language), text.recallTermCount(topic.keyTerms.length), lastScoreText(topic)].filter(Boolean);
-        return el("li", { className: "recall-card flex flex-wrap items-center justify-between gap-3", "data-topic-id": topic.id }, [
+        return el("li", { className: "card flex flex-wrap items-center justify-between gap-3", "data-topic-id": topic.id }, [
             el("div", { className: "min-w-0" }, [
                 el("p", { className: "break-words font-semibold", text: topic.title }),
-                el("p", { className: "recall-muted mt-1 text-xs", text: details.join(" · ") }),
+                el("p", { className: "text-muted mt-1 text-xs", text: details.join(" · ") }),
             ]),
             el("div", { className: "flex items-center gap-2" }, [
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary",
+                    className: "btn btn-secondary",
                     "aria-label": text.recallEditTopic(topic.title),
                     onClick: () => openEditor(topic),
                 }, [icon("Pencil"), el("span", { text: text.dictationEdit })]),
                 el("button", {
                     type: "button",
-                    className: "dictation-primary",
+                    className: "btn btn-primary",
                     "aria-label": text.recallPracticeTopic(topic.title),
                     onClick: () => openPractice(topic),
                 }, [icon("Play"), el("span", { text: text.dictationPractice })]),
@@ -267,22 +267,22 @@ function createRecall(app) {
 
     function renderSampleItem(sample) {
         const text = app.text();
-        return el("li", { className: "recall-card flex items-center justify-between gap-3", "data-sample-id": sample.id }, [
+        return el("li", { className: "card flex items-center justify-between gap-3", "data-sample-id": sample.id }, [
             el("div", { className: "min-w-0" }, [
                 el("p", { className: "break-words font-semibold", text: sample.title }),
-                el("p", { className: "recall-muted mt-1 text-xs", text: text.recallTermCount(sample.keyTerms.length) }),
+                el("p", { className: "text-muted mt-1 text-xs", text: text.recallTermCount(sample.keyTerms.length) }),
             ]),
             el("div", { className: "flex shrink-0 items-center gap-2" }, [
                 el("button", {
                     type: "button",
-                    className: "dictation-secondary dictation-square-phone",
+                    className: "btn btn-secondary dictation-square-phone",
                     "aria-label": text.recallAddSampleLabel(sample.title),
                     title: text.recallAddSampleLabel(sample.title),
                     onClick: () => addSample(sample),
                 }, [icon("Plus"), el("span", { className: "hidden sm:inline", text: text.dictationAddSample })]),
                 el("button", {
                     type: "button",
-                    className: "dictation-primary dictation-square",
+                    className: "btn btn-primary dictation-square",
                     "aria-label": text.recallPracticeSample(sample.title),
                     title: text.recallPracticeSample(sample.title),
                     onClick: () => openPractice(sample),
@@ -301,17 +301,17 @@ function createRecall(app) {
                 el("h3", { className: "text-lg font-semibold", text: text.recallTopicsHeading }),
                 el("button", {
                     type: "button",
-                    className: "dictation-primary",
+                    className: "btn btn-primary",
                     "data-focus": "new-topic",
                     onClick: () => openEditor(null),
                 }, [icon("Plus"), el("span", { text: text.recallNewTopic })]),
             ]),
             state.topics.length === 0
-                ? el("p", { className: "recall-card recall-muted text-sm", text: text.recallEmpty })
+                ? el("p", { className: "card text-muted text-sm", text: text.recallEmpty })
                 : el("ul", { className: "space-y-3 stagger" }, state.topics.map(renderTopicItem)),
             el("section", { className: "mt-8", "aria-labelledby": "recall-samples-heading" }, [
                 el("h3", { id: "recall-samples-heading", className: "text-lg font-semibold", text: text.recallSamplesHeading }),
-                el("p", { className: "recall-muted mb-4 mt-1 text-sm", text: text.recallSamplesHelp }),
+                el("p", { className: "text-muted mb-4 mt-1 text-sm", text: text.recallSamplesHelp }),
                 el("ul", { className: "space-y-3 stagger" }, sampleTopics.filter((sample) => sample.language === current).map(renderSampleItem)),
                 el("details", { className: "mt-3" }, [
                     el("summary", { className: "cursor-pointer py-2 text-sm font-semibold", text: text.recallOtherSamples(app.languageName(other), otherSamples.length) }),
@@ -415,7 +415,7 @@ function createRecall(app) {
         const text = app.text();
         const editor = state.editor;
         if (editor.candidates.length === 0) {
-            return [el("p", { className: "recall-muted text-sm", text: text.recallTermsEmpty })];
+            return [el("p", { className: "text-muted text-sm", text: text.recallTermsEmpty })];
         }
         return editor.candidates.map((term) => {
             const selected = editor.keyTerms.some((chosen) => sameTerm(chosen, term));
@@ -434,7 +434,7 @@ function createRecall(app) {
         const addInput = el("input", {
             type: "text",
             id: "recall-add-term",
-            className: "dictation-input min-w-0 flex-1",
+            className: "field min-w-0 flex-1",
             maxLength: maxTermLength,
             autocomplete: "off",
             "aria-label": text.recallAddTermLabel,
@@ -457,11 +457,11 @@ function createRecall(app) {
             el("h3", { className: "text-lg font-semibold", text: editor.isNew ? text.recallEditorNew : text.recallEditorEdit }),
             el("div", { className: "grid gap-4 sm:grid-cols-[1fr_auto]" }, [
                 el("label", { className: "block text-sm" }, [
-                    el("span", { className: "recall-muted mb-1 block", text: text.recallTitleLabel }),
+                    el("span", { className: "text-muted mb-1 block", text: text.recallTitleLabel }),
                     el("input", {
                         type: "text",
                         id: "recall-title-input",
-                        className: "dictation-input w-full",
+                        className: "field w-full",
                         value: editor.title,
                         maxLength: maxTitleLength,
                         placeholder: text.recallTitlePlaceholder,
@@ -473,10 +473,10 @@ function createRecall(app) {
                     }),
                 ]),
                 el("label", { className: "block text-sm" }, [
-                    el("span", { className: "recall-muted mb-1 block", text: text.dictationLanguageLabel }),
+                    el("span", { className: "text-muted mb-1 block", text: text.dictationLanguageLabel }),
                     el("select", {
                         id: "recall-language-select",
-                        className: "dictation-input w-full",
+                        className: "field w-full",
                         onChange: (event) => {
                             editor.language = event.target.value === "en" ? "en" : "fil";
                         },
@@ -485,10 +485,10 @@ function createRecall(app) {
             ]),
             el("label", { className: "block text-sm" }, [
                 el("span", { className: "mb-1 block font-semibold", text: text.recallNotesLabel }),
-                el("span", { className: "recall-muted mb-2 block", text: text.recallNotesHelp }),
+                el("span", { className: "text-muted mb-2 block", text: text.recallNotesHelp }),
                 el("textarea", {
                     id: "recall-notes-input",
-                    className: "dictation-input w-full",
+                    className: "field w-full",
                     rows: "8",
                     maxLength: maxNotesLength,
                     value: editor.notes,
@@ -505,22 +505,22 @@ function createRecall(app) {
             el("div", {}, [
                 el("div", { className: "mb-1 flex flex-wrap items-baseline justify-between gap-2" }, [
                     el("h4", { className: "text-sm font-semibold", text: text.recallTermsLabel }),
-                    el("span", { id: "recall-term-count", className: "recall-muted text-xs", "aria-live": "polite", text: text.recallSelectedCount(editor.keyTerms.length) }),
+                    el("span", { id: "recall-term-count", className: "text-muted text-xs", "aria-live": "polite", text: text.recallSelectedCount(editor.keyTerms.length) }),
                 ]),
-                el("p", { className: "recall-muted mb-3 text-sm", text: text.recallTermsHelp }),
+                el("p", { className: "text-muted mb-3 text-sm", text: text.recallTermsHelp }),
                 el("div", { id: "recall-term-chips", className: "flex flex-wrap gap-2" }, buildTermChips()),
                 el("div", { className: "mt-3 flex gap-2" }, [
                     addInput,
-                    el("button", { type: "button", className: "dictation-secondary", onClick: () => addCustomTerm(addInput) }, [icon("Plus"), el("span", { text: text.dictationAddSample })]),
+                    el("button", { type: "button", className: "btn btn-secondary", onClick: () => addCustomTerm(addInput) }, [icon("Plus"), el("span", { text: text.dictationAddSample })]),
                 ]),
             ]),
-            el("div", { className: "flex flex-wrap items-center justify-between gap-3 border-t border-zinc-700 pt-4 dictation-divider" }, [
+            el("div", { className: "flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4" }, [
                 editor.isNew
                     ? el("span")
-                    : el("button", { type: "button", className: "dictation-danger", onClick: deleteEditorTopic }, [icon("Trash2"), el("span", { text: text.recallDelete })]),
+                    : el("button", { type: "button", className: "btn btn-danger", onClick: deleteEditorTopic }, [icon("Trash2"), el("span", { text: text.recallDelete })]),
                 el("div", { className: "flex gap-2" }, [
-                    el("button", { type: "button", className: "dictation-secondary", onClick: () => showList(), text: text.dictationCancel }),
-                    el("button", { type: "submit", className: "dictation-primary", text: text.dictationSave }),
+                    el("button", { type: "button", className: "btn btn-secondary", onClick: () => showList(), text: text.dictationCancel }),
+                    el("button", { type: "submit", className: "btn btn-primary", text: text.dictationSave }),
                 ]),
             ]),
         ]);
@@ -666,12 +666,12 @@ function createRecall(app) {
             return el("div", { className: "space-y-5" }, [
                 el("div", {}, [
                     el("h3", { className: "break-words text-lg font-semibold", text: topic.title }),
-                    el("p", { className: "recall-muted mt-1 text-sm", text: text.recallReadFirst }),
+                    el("p", { className: "text-muted mt-1 text-sm", text: text.recallReadFirst }),
                 ]),
-                el("div", { className: "recall-card" }, renderNotes(topic)),
+                el("div", { className: "card" }, renderNotes(topic)),
                 el("div", { className: "flex flex-wrap gap-2" }, [
-                    el("button", { type: "button", className: "dictation-primary", "data-focus": "start", onClick: startWriting }, [icon("EyeOff"), el("span", { text: text.recallStart })]),
-                    el("button", { type: "button", className: "dictation-secondary", onClick: () => showList(), text: text.recallBackToTopics }),
+                    el("button", { type: "button", className: "btn btn-primary", "data-focus": "start", onClick: startWriting }, [icon("EyeOff"), el("span", { text: text.recallStart })]),
+                    el("button", { type: "button", className: "btn btn-secondary", onClick: () => showList(), text: text.recallBackToTopics }),
                 ]),
             ]);
         }
@@ -690,7 +690,7 @@ function createRecall(app) {
             el("label", { className: "sr-only", for: "recall-answer", text: text.recallAnswerLabel }),
             el("textarea", {
                 id: "recall-answer",
-                className: "dictation-input recall-answer w-full",
+                className: "field recall-answer w-full",
                 rows: "10",
                 maxLength: maxNotesLength,
                 placeholder: text.recallAnswerPlaceholder,
@@ -703,10 +703,10 @@ function createRecall(app) {
                 },
             }),
             el("div", { className: "flex flex-wrap items-center justify-between gap-3" }, [
-                el("p", { id: "recall-stats", className: "recall-muted text-sm", "aria-live": "off", text: text.recallStats(wordCount(practice.answer), formatTime(elapsed(practice))) }),
+                el("p", { id: "recall-stats", className: "text-muted text-sm", "aria-live": "off", text: text.recallStats(wordCount(practice.answer), formatTime(elapsed(practice))) }),
                 el("div", { className: "flex gap-2" }, [
-                    el("button", { type: "button", className: "dictation-secondary", onClick: () => showList(), text: text.dictationQuit }),
-                    el("button", { type: "submit", className: "dictation-primary", text: text.recallCheck }),
+                    el("button", { type: "button", className: "btn btn-secondary", onClick: () => showList(), text: text.dictationQuit }),
+                    el("button", { type: "submit", className: "btn btn-primary", text: text.recallCheck }),
                 ]),
             ]),
         ]);
@@ -769,21 +769,21 @@ function createRecall(app) {
             el("div", {}, [
                 el("h3", { className: "break-words text-lg font-semibold", text: topic.title }),
                 el("p", { id: "recall-score", className: "recall-score mt-2 text-2xl font-bold", text: text.recallScore(recalled.length, attempt.total) }),
-                el("p", { className: "recall-muted mt-1 text-sm", text: missed.length === 0 ? text.recallAllFound : text.recallKeepGoing }),
-                el("p", { className: "recall-muted mt-1 text-sm", text: text.recallStats(attempt.words, formatTime(attempt.seconds)) }),
-                history.length > 1 ? el("p", { id: "recall-history", className: "recall-muted mt-1 text-sm", text: text.recallHistory(history.join(" → ")) }) : null,
+                el("p", { className: "text-muted mt-1 text-sm", text: missed.length === 0 ? text.recallAllFound : text.recallKeepGoing }),
+                el("p", { className: "text-muted mt-1 text-sm", text: text.recallStats(attempt.words, formatTime(attempt.seconds)) }),
+                history.length > 1 ? el("p", { id: "recall-history", className: "text-muted mt-1 text-sm", text: text.recallHistory(history.join(" → ")) }) : null,
             ]),
             el("div", { className: "grid gap-4 sm:grid-cols-2" }, [
                 el("div", {}, [
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallFoundHeading }),
                     recalled.length === 0
-                        ? el("p", { className: "recall-muted text-sm", text: "—" })
+                        ? el("p", { className: "text-muted text-sm", text: "—" })
                         : el("ul", { id: "recall-found", className: "flex flex-wrap gap-2 stagger" }, recalled.map((term) => el("li", { className: "recall-chip is-found" }, [icon("Check", "h-3.5 w-3.5"), el("span", { text: term })]))),
                 ]),
                 el("div", {}, [
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallMissedHeading }),
                     missed.length === 0
-                        ? el("p", { className: "recall-muted text-sm", text: "—" })
+                        ? el("p", { className: "text-muted text-sm", text: "—" })
                         : el("ul", { id: "recall-missed", className: "space-y-2 stagger" }, missed.map((term, index) => el("li", { className: "flex flex-wrap items-center justify-between gap-2" }, [
                             el("span", { className: "recall-chip is-missed", text: term }),
                             el("button", {
@@ -800,16 +800,16 @@ function createRecall(app) {
             el("div", { className: "grid gap-4 sm:grid-cols-2" }, [
                 el("div", {}, [
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallNotesHeading }),
-                    el("div", { className: "recall-card" }, renderNotes(topic, recalled)),
+                    el("div", { className: "card" }, renderNotes(topic, recalled)),
                 ]),
                 el("div", {}, [
                     el("h4", { className: "mb-2 text-sm font-semibold", text: text.recallAnswerHeading }),
-                    el("div", { className: "recall-card whitespace-pre-wrap break-words text-sm leading-relaxed", text: answer }),
+                    el("div", { className: "card whitespace-pre-wrap break-words text-sm leading-relaxed", text: answer }),
                 ]),
             ]),
             el("div", { className: "flex flex-wrap gap-2" }, [
-                el("button", { type: "button", className: "dictation-primary", "data-focus": "results-primary", onClick: () => openPractice(topic) }, [icon("RotateCcw"), el("span", { text: text.recallTryAgain })]),
-                el("button", { type: "button", className: "dictation-secondary", onClick: () => showList(), text: text.recallBackToTopics }),
+                el("button", { type: "button", className: "btn btn-primary", "data-focus": "results-primary", onClick: () => openPractice(topic) }, [icon("RotateCcw"), el("span", { text: text.recallTryAgain })]),
+                el("button", { type: "button", className: "btn btn-secondary", onClick: () => showList(), text: text.recallBackToTopics }),
             ]),
         ]);
     }

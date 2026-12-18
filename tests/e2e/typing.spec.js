@@ -94,11 +94,11 @@ test.describe("typing test", () => {
 
     await page.keyboard.type(wrong);
     const firstChar = page.locator("#word-display .word").first().locator(".char").first();
-    await expect(firstChar).toHaveClass(/text-rose-500/);
+    await expect(firstChar).toHaveClass(/\bis-incorrect\b/);
 
     await page.keyboard.press("Backspace");
     await page.keyboard.type(firstWord[0]);
-    await expect(firstChar).toHaveClass(/text-emerald-400/);
+    await expect(firstChar).toHaveClass(/\bis-correct\b/);
   });
 
   test("restart clears a test in progress", async ({ page }) => {
@@ -109,7 +109,7 @@ test.describe("typing test", () => {
 
     await page.locator("#restart-button").click();
     await expect(page.locator("body")).not.toHaveClass(/is-typing/);
-    await expect(page.locator("#word-display .char.text-emerald-400")).toHaveCount(0);
+    await expect(page.locator("#word-display .char.is-correct")).toHaveCount(0);
   });
 });
 
@@ -152,7 +152,7 @@ test.describe("mobile @mobile", () => {
     await page.keyboard.insertText(secondWord[0]);
 
     const words = page.locator("#word-display .word");
-    await expect(words.nth(0).locator(".char.text-emerald-400")).toHaveCount(firstWord.length);
-    await expect(words.nth(1).locator(".char").first()).toHaveClass(/text-emerald-400/);
+    await expect(words.nth(0).locator(".char.is-correct")).toHaveCount(firstWord.length);
+    await expect(words.nth(1).locator(".char").first()).toHaveClass(/\bis-correct\b/);
   });
 });

@@ -23,7 +23,7 @@ A typing trainer and study tool in Filipino and English. It works offline, insta
 
 ## Tech and decisions
 
-Plain JavaScript with no framework or bundler, Tailwind CSS, and static JSON word lists, deployed on Vercel. Scoring and text rules are pure functions in [`public/typing-core.js`](public/typing-core.js), so they can be unit-tested without a browser. [DECISIONS.md](DECISIONS.md) explains the main trade-offs (for example, why the original FastAPI backend was dropped in favour of static files), and [SPEC.md](SPEC.md) describes every screen.
+Plain JavaScript with no framework or bundler, Tailwind CSS, and static JSON word lists, deployed on Vercel. Scoring and text rules are pure functions in [`public/typing-core.js`](public/typing-core.js), so they can be unit-tested without a browser. [DECISIONS.md](DECISIONS.md) explains the main trade-offs (for example, why the original FastAPI backend was dropped in favour of static files), and [SPEC.md](SPEC.md) describes every screen. Colours, spacing and components come from a small design system (tokens for both themes, shared buttons, cards and headings), described in [DESIGN.md](DESIGN.md).
 
 ---
 
@@ -42,7 +42,7 @@ These are project-maintained lists of common everyday words (about 1,550 English
 
 ## Navigation and test settings
 
-The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a short reveal animation from the button (tapping it again mid-animation switches straight back). Settings holds the **Key sound** switch, the font, text size and accent color, the **Keyboard tester**, **Privacy** (a notice in English and Filipino saying what is stored on the device, that nothing is uploaded, how Dictation handles children's voice recordings, how to delete your data, and who runs de-pindot with an email and GitHub issues link for privacy questions), and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
+The header has four buttons, the same on phones and computers: **Study** (the study tools: Dictation and Recall), **Progress**, **Settings**, and the **sun/moon** button that switches between dark and light mode with a short reveal animation from the button (tapping it again mid-animation switches straight back). On a first visit the app uses the device's light or dark setting and follows it until you pick a theme with that button. Settings holds the **Key sound** switch, the font, text size and accent color (emerald by default, or sunflower, blue or violet, remembered separately for each theme), the **Keyboard tester**, **Privacy** (a notice in English and Filipino saying what is stored on the device, that nothing is uploaded, how Dictation handles children's voice recordings, how to delete your data, and who runs de-pindot with an email and GitHub issues link for privacy questions), and **Show guide**. The Study button stays highlighted while any study screen is open, and closing a study tool returns to the typing test.
 
 Click or tap the **de-pindot** name in the header to go back to a fresh typing test from any screen; it closes menus, panels and focus mode. Changing the test length or switching between timed and word-count tests keeps the words already shown (adding or removing words to fit); **Restart**, a language change, or new practice content draws new words.
 
@@ -163,7 +163,7 @@ Open `http://localhost:5500`. `npm run serve` (`scripts/serve.js`) serves `publi
 
 The project has two test suites:
 
-- `tests/unit` uses Node's built-in test runner on `public/typing-core.js` (WPM, raw WPM, accuracy, text normalization, word-list validation, Recall matching) and on the word lists themselves (shape, duplicates, malformed words).
+- `tests/unit` uses Node's built-in test runner on `public/typing-core.js` (WPM, raw WPM, accuracy, text normalization, word-list validation, Recall matching) and on the word lists themselves (shape, duplicates, malformed words). It also checks that the markup and scripts use design tokens rather than fixed palette colours, and that every token has a value in both themes.
 - `tests/e2e` uses Playwright to drive the app in Chromium, served by `scripts/serve.js` under the production Content Security Policy. It covers the first-visit guide, loading the word lists and the fallback, complete tests in English and Filipino, input handling on desktop and phones (including Android-style word composition), dictation and Recall, the installable app (manifest, icons, offline use, the Install row), regression tests for past issues, cross-device layout (phones upright and sideways, 200% text, touch target sizes, menus and pausing), key sound timing, and an axe-core WCAG A/AA scan of every screen in both themes.
 - `tests/e2e/browsers.spec.js` is a smoke test of every screen that CI also runs in Firefox and WebKit (Safari's engine, on desktop and as an iPhone). To run it locally, install those browsers and set `CROSS_BROWSER=1`: `npx playwright install firefox webkit`, then `CROSS_BROWSER=1 npx playwright test --project=firefox --project=webkit --project=webkit-iphone`.
 

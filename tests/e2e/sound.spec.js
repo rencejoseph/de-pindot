@@ -65,6 +65,6 @@ test.describe("key sound on a phone @mobile", () => {
     await page.waitForTimeout(80);
     // Committing the word types it, silently: the clicks already happened.
     expect(await page.evaluate(() => window.soundLog.starts.length)).toBe(word.length);
-    await expect(page.locator("#word-display .word").first().locator(".text-emerald-400")).toHaveCount(word.length);
+    await expect(page.locator("#word-display .word").first().locator(".is-correct")).toHaveCount(word.length);
   });
 });

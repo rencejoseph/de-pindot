@@ -90,7 +90,7 @@ test.describe("input handling", () => {
     const [first] = await displayedWords(page);
     await page.keyboard.type(first.slice(0, 3));
     await page.keyboard.press("Control+Backspace");
-    await expect(page.locator("#word-display .word").first().locator(".text-emerald-400")).toHaveCount(0);
+    await expect(page.locator("#word-display .word").first().locator(".is-correct")).toHaveCount(0);
   });
 
   test("TYPE-004: curly quotes, dashes and ellipses in passages can be typed", async ({ page }) => {
@@ -185,7 +185,7 @@ test.describe("on a phone @mobile", () => {
     const cdp = await context.newCDPSession(page);
     await cdp.send("Input.imeSetComposition", { text: first.slice(0, 2), selectionStart: 2, selectionEnd: 2 });
     await cdp.send("Input.insertText", { text: first.slice(0, 2) });
-    await expect(page.locator("#word-display .word").first().locator(".text-emerald-400")).toHaveCount(2);
+    await expect(page.locator("#word-display .word").first().locator(".is-correct")).toHaveCount(2);
     await expect(page.locator("body")).toHaveClass(/is-typing/);
   });
 });
@@ -234,7 +234,7 @@ test.describe("test controls and navigation", () => {
     await expect(page.locator("#results-panel")).toBeVisible();
     await home.click();
     await expect(page.locator("#test-panel")).toBeVisible();
-    await expect(page.locator("#word-display .text-emerald-400")).toHaveCount(0);
+    await expect(page.locator("#word-display .is-correct")).toHaveCount(0);
 
     await page.locator("#focus-toggle").click();
     await expect(page.locator("body")).toHaveClass(/focus-mode/);
@@ -597,5 +597,35 @@ test.describe("interface polish on a phone @mobile", () => {
     await openApp(page, { language: "fil" });
     const align = await page.locator("#instructions").evaluate((element) => getComputedStyle(element).textAlign);
     expect(align).not.toBe("justify");
+  });
+});
+
+test.describe("design audit, December 2026", () => {
+  test("the hidden typing box's screen reader label follows the interface language", async ({ page }) => {
+    await openApp(page, { language: "fil" });
+    await expect(page.locator("#typing-input")).toHaveAttribute("aria-label", "I-type ang mga salitang nakikita");
+    await page.locator("#language-toggle").click();
+    await expect(page.locator("#typing-input")).toHaveAttribute("aria-label", "Type the displayed words");
+  });
+
+  test("a first visit follows the system's light theme, and the header button's choice sticks", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await openApp(page, { language: "en" });
+    await expect(page.locator("body")).toHaveClass(/light-mode/);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("body")).not.toHaveClass(/light-mode/);
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("body")).toHaveClass(/light-mode/);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.reload();
+    await expect(page.locator("body")).toHaveClass(/light-mode/);
+  });
+
+  test("emerald is the default accent in both themes, and a saved teal becomes emerald", async ({ page }) => {
+    await openApp(page, { language: "en", storage: { "de-pindot-accent-light": "teal", "de-pindot-theme": "light" } });
+    await expect(page.locator("body")).toHaveAttribute("data-accent", "emerald");
+    await expect(page.locator("#accent-setting")).toHaveValue("emerald");
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("body")).toHaveAttribute("data-accent", "emerald");
   });
 });

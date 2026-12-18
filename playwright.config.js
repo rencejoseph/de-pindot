@@ -20,6 +20,9 @@ module.exports = defineConfig({
     // The offline service worker would serve saved copies and hide
     // requests from page.route; only tests/e2e/pwa.spec.js turns it on.
     serviceWorkers: "block",
+    // The app follows the system theme until the user picks one, and most
+    // tests expect the dark theme; tests that need light set it themselves.
+    colorScheme: "dark",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
